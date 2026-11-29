@@ -1,4 +1,4 @@
-import { UIHelpers } from '../../ui/helpers.js?v=297';
+import { UIHelpers } from '../../ui/helpers.js';
 
 const VCF_C1_FREQ = 440 * Math.pow(2, (24 - 69) / 12); // 0.0V = C1 (MIDI 24 ≈ 32.70Hz)
 const hzToOctV = (hz) => Math.log2(Math.max(10, hz) / VCF_C1_FREQ);

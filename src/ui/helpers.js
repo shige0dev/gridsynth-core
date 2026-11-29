@@ -1,4 +1,4 @@
-import { NOTES, midiToNoteName, midiToFreq, freqToMidi, cvToNoteName } from '../core/musical.js?v=367';
+import { NOTES, midiToNoteName, midiToFreq, freqToMidi, cvToNoteName } from '../core/musical.js';
 
 export const UIHelpers = {
     NOTES,
@@ -6,10 +6,26 @@ export const UIHelpers = {
     midiToFreq,
     freqToMidi,
     cvToNoteName,
+    hasAnyPort: (ctxOrPatched, ports) => {
+        const set = ctxOrPatched?.patched ?? ctxOrPatched;
+        return Boolean(set && ports.some(p => set.has(p)));
+    },
     formatTime: (v) => {
         if (v < 0.01) return (v * 1000).toFixed(1) + 'ms';
         if (v < 1.0) return Math.round(v * 1000) + 'ms';
         return v.toFixed(2) + 's';
+    },
+    valToExpNorm: (val, min, max) => {
+        const safeMin = Math.max(1e-6, min);
+        const safeMax = Math.max(safeMin * 1.0001, max);
+        const clamped = Math.max(safeMin, Math.min(safeMax, val));
+        return Math.log(clamped / safeMin) / Math.log(safeMax / safeMin);
+    },
+    expNormToVal: (u, min, max) => {
+        const safeMin = Math.max(1e-6, min);
+        const safeMax = Math.max(safeMin * 1.0001, max);
+        const clampedU = Math.max(0, Math.min(1, u));
+        return safeMin * Math.pow(safeMax / safeMin, clampedU);
     },
     /**
      * Standardized 2D canvas grid and crosshair renderer
@@ -84,16 +100,15 @@ export const UIHelpers = {
         return `<div class="pointer-events-none absolute inset-y-[6px] left-1/2 -translate-x-1/2 ${widthCls} z-0">${lines.join('')}</div>`;
     },
 
-    createVSliderHTML: (id, label, min, max, step, val, unitStr, accentColor = 'cyan', isPatched = false, customDisp = null, power = 1, options = {}) => {
+    createVSliderHTML: (id, label, min, max, step, val, unitStr, accentColor = 'cyan', isPatched = false, customDisp = null, exp = false, options = {}) => {
         const isSm = (typeof options === 'string' ? options === 'sm' : options?.size === 'sm');
         const containerH = isSm ? 'h-12 min-h-[48px]' : 'h-24 min-h-[96px]';
         const sliderCls = isSm ? 'native-vslider-sm' : 'native-vslider';
         const disp = customDisp ?? (Math.abs(val) < 10 && step < 1 ? Number(val).toFixed(2) : Math.round(val));
         let sMin = min, sMax = max, sStep = step, sVal = val;
-        if (power && power !== 1) {
+        if (exp) {
             sMin = 0; sMax = 1; sStep = 0.001;
-            const norm = Math.max(0, Math.min(1, (val - min) / (max - min)));
-            sVal = Math.pow(norm, 1 / power);
+            sVal = UIHelpers.valToExpNorm(val, min, max);
         }
         const unitHtml = (unitStr !== undefined && unitStr !== null && unitStr !== '') ? unitStr : '&nbsp;';
         return `
@@ -108,7 +123,7 @@ export const UIHelpers = {
             </div>`;
     },
     _activeRoot: null,
-    bindScrubber: (dispId, sliderId, formatter, cb, power = 1, min = null, max = null, root = null) => {
+    bindScrubber: (dispId, sliderId, formatter, cb, exp = false, min = null, max = null, root = null) => {
         const activeRoot = root || UIHelpers._activeRoot || document;
         const disp = typeof dispId === 'string' ? (activeRoot.querySelector?.('#' + dispId) || document.getElementById(dispId)) : dispId;
         const slider = typeof sliderId === 'string' ? (activeRoot.querySelector?.('#' + sliderId) || document.getElementById(sliderId)) : sliderId;
@@ -124,11 +139,11 @@ export const UIHelpers = {
             const sMin = (min !== null && min !== undefined) ? min : (parseFloat(slider.min) || 0);
             const sMax = (max !== null && max !== undefined) ? max : (parseFloat(slider.max) || 100);
             const sStep = parseFloat(slider.step) || 1;
-            if (power && power !== 1) {
+            if (exp) {
                 const delta = (startY - e.clientY) / 400;
                 let u = Math.max(0, Math.min(1, startVal + delta));
                 slider.value = u;
-                let v = sMin + (sMax - sMin) * Math.pow(u, power);
+                let v = UIHelpers.expNormToVal(u, sMin, sMax);
                 disp.textContent = formatter ? formatter(v) : (v < 1 ? v.toFixed(3) : v.toFixed(2));
                 cb(v);
             } else if (sStep >= 1) {
@@ -171,23 +186,23 @@ export const UIHelpers = {
             window.addEventListener('pointercancel', stop);
         });
     },
-    bindSlider: (id, formatter, cb, power = 1, min = null, max = null, root = null) => {
+    bindSlider: (id, formatter, cb, exp = false, min = null, max = null, root = null) => {
         const activeRoot = root || UIHelpers._activeRoot || document;
         const el = typeof id === 'string' ? (activeRoot.querySelector?.('#' + id) || document.getElementById(id)) : id;
         if (!el) return;
         el.addEventListener('input', (e) => {
             const raw = parseFloat(e.target.value);
             let v = raw;
-            if (power && power !== 1) {
+            if (exp) {
                 const sMin = (min !== null && min !== undefined) ? min : (parseFloat(el.min) || 0);
                 const sMax = (max !== null && max !== undefined) ? max : (parseFloat(el.max) || 100);
-                v = sMin + (sMax - sMin) * Math.pow(Math.max(0, Math.min(1, raw)), power);
+                v = UIHelpers.expNormToVal(raw, sMin, sMax);
             }
             const disp = activeRoot.querySelector?.(`#${id}-disp`) || document.getElementById(`${id}-disp`);
             if (disp) disp.textContent = formatter(v);
             cb(v);
         });
-        UIHelpers.bindScrubber(`${id}-disp`, id, formatter, cb, power, min, max, activeRoot);
+        UIHelpers.bindScrubber(`${id}-disp`, id, formatter, cb, exp, min, max, activeRoot);
     },
     bindButtonGroup: (selector, activeCls, inactiveCls, cb, root = null) => {
         const activeRoot = root || UIHelpers._activeRoot || document;
@@ -323,7 +338,7 @@ export const UIHelpers = {
                     sl.color || s.color,
                     state.isDisabled,
                     state.customText,
-                    sl.power || 1
+                    Boolean(sl.exp)
                 );
             });
             html += `</div>`;
@@ -420,7 +435,7 @@ export const UIHelpers = {
                     if (sl.reRender) ctx.reRenderModal();
                     onChange();
                 },
-                sl.power || 1,
+                Boolean(sl.exp),
                 sl.min,
                 sl.max
             );

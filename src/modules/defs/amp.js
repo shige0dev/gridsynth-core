@@ -1,4 +1,4 @@
-import { UIHelpers } from '../../ui/helpers.js?v=187';
+import { UIHelpers } from '../../ui/helpers.js';
 
 export const VCA = {
     color: 'emerald',

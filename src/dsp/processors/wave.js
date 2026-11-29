@@ -1,5 +1,5 @@
 // src/dsp/processors/wave.js
-import { WaveGrainShifter } from '../wave-grain-shifter.js?v=297';
+import { WaveGrainShifter } from '../wave-grain-shifter.js';
 
 export class WaveProcessor extends AudioWorkletProcessor {
     constructor() {

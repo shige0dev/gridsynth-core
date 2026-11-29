@@ -196,7 +196,7 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
 - **MIX** | IN: `wave_in1`, `wave_in2`, `wave_in3`(ch≥3), `wave_in4`(ch=4) | OUT: `wave_out`
   `channels` 2〜4 (2) / `lvl1..4` 0〜1 (1.0) / `mute1..4` bool (false)
 - **DELAY** | IN: `wave_in` | OUT: `wave_out`(Dry+Wet)
-  `delayTime` .02〜1.5s または音価文字列 (.3) / `feedback` 0〜.95 (.4) / `mix` 0〜1 (.5)
+  `delayTime` .005〜5.0s または音価文字列 (.3) / `feedback` 0〜.95 (.4) / `mix` 0〜1 (.5)
 - **REVERB** | IN: `wave_in`, `cv_in`(Wet量) | OUT: `wave_out`(L), `wave_out_r`(R)
   `mode` room|hall|plate|space (space) / `time` .2〜10 (2.8。`decay` ではない) / `damp` 500〜16000 (6500) / `mix` 0〜1 (.45) / `cvDepth` 0〜2 (1.0)
   `cv_in` 結線時: Dry=0.85固定、Wet = `cv_in * cvDepth * 1.4`（`mix` を置換）。

@@ -1,5 +1,5 @@
-import { STRUDEL_PRESETS } from '../../core/strudel-parser.js';
 import {
+    STRUDEL_PRESETS,
     noteToMidiNum,
     midiNumToNote,
     genTokenId as genId,

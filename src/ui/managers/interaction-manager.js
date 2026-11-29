@@ -1,7 +1,7 @@
 // src/ui/managers/interaction-manager.js
-import { safeClone, parseConn, generateModuleId, HIGHLIGHT_CLASSES, isSubModule } from '../../core/utils.js?v=854';
-import { MODULE_REGISTRY } from '../../modules/registry.js?v=854';
-import { RowManager } from './row-manager.js?v=459';
+import { safeClone, generateModuleId, HIGHLIGHT_CLASSES } from '../../core/utils.js';
+import { MODULE_REGISTRY } from '../../modules/registry.js';
+import { RowManager } from './row-manager.js';
 
 export class InteractionManager {
     constructor(ui) {
@@ -91,27 +91,6 @@ export class InteractionManager {
         this.lastHighlightedCells.forEach(c => c.classList.remove('drop-highlight-valid', 'drop-highlight-invalid', 'drop-highlight-copy-valid'));
         this.lastHighlightedCells = [];
         this.dropTargetIndex = null;
-    }
-
-    async deleteSelectedModules() {
-        if (!this.selectedModuleIds || this.selectedModuleIds.length === 0) return;
-        const hasLocked = this.selectedModuleIds.some(id => this.ui.modules[id]?.type === 'SUB_IO');
-        if (hasLocked) {
-            this.selectedModuleIds = [];
-            this.updateSelectionClasses();
-            return this.ui.showToast('SUB_IO モジュールは削除できません（保護中）');
-        }
-        this.ui.saveHistory();
-        const targets = [...this.selectedModuleIds];
-        this.selectedModuleIds = [];
-        this.updateSelectionClasses();
-        this.ui._destroyCount = 0;
-        for (const id of targets) {
-            await this.ui.destroyModule(this.ui.currentPageId, id);
-        }
-        this.ui.updateAllCells();
-        this.ui.renderCables();
-        this.ui.showToast(`モジュールを削除しました (${this.ui._destroyCount}個)`);
     }
 
     resetAllInteractions({ keepSelection = false } = {}) {
@@ -684,24 +663,8 @@ export class InteractionManager {
             document.body.classList.remove('is-module-dragging', 'is-row-dragging');
             const container = document.getElementById('canvas-container');
             if (container) container.style.overflowY = 'auto';
-            if (this._pTimer) {
-                clearTimeout(this._pTimer);
-                this._pTimer = null;
-            }
-            if (this._lpTimer) {
-                clearTimeout(this._lpTimer);
-                this._lpTimer = null;
-            }
-            if (this._rowLpTimer) {
-                clearTimeout(this._rowLpTimer);
-                this._rowLpTimer = null;
-            }
-            if (this._copyTimer) {
-                clearTimeout(this._copyTimer);
-                this._copyTimer = null;
-            }
+            this.cancelPendingPresses();
             if (this._isScrollDragging) {
-                const container = document.getElementById('canvas-container');
                 if (container && this._scrollVelocity && Math.abs(this._scrollVelocity) > 0.25) {
                     let vel = this._scrollVelocity * 14;
                     const inertiaStep = () => {
@@ -726,16 +689,10 @@ export class InteractionManager {
                 this._justLongPressedTimestamp = Date.now();
                 setTimeout(() => { this.moduleLongPressed = false; }, 150);
             }
-            if (this.rowLongPressed) {
-                this._justLongPressedTimestamp = Date.now();
-                setTimeout(() => { this.rowLongPressed = false; }, 150);
-            }
             if (this.isDragging) {
                 this.isDragging = false;
                 this._wasModuleDragging = true;
                 setTimeout(() => { this._wasModuleDragging = false; }, 250);
-                const container = document.getElementById('canvas-container');
-                if (container) container.style.overflowY = 'auto';
                 this.lastHighlightedCells.forEach(c => c.classList.remove('drop-highlight-valid', 'drop-highlight-invalid', 'drop-highlight-copy-valid'));
                 this.lastHighlightedCells = [];
                 if (this.dropTargetIndex !== null && this.dragGroupValid) {

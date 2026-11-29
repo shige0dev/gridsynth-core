@@ -1,6 +1,6 @@
 // src/modules/defs/scatter.js
 // SCATTER - Replicates Child 3D Object onto Vertices of Base Mesh
-import { UIHelpers } from '../../ui/helpers.js?v=351';
+import { UIHelpers } from '../../ui/helpers.js';
 
 export const SCATTER = {
     color: 'purple',

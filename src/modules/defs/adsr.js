@@ -234,10 +234,10 @@ export const ADSR = {
 
             <!-- Sliders A, D, S, R (Vertical) -->
             <div class="flex items-center justify-around py-1 bg-slate-950/60 p-1 rounded-xl border border-slate-800/80 gap-1 mt-1">
-                ${UIHelpers.createVSliderHTML('adsr-slider-attack', 'A', 0.0005, 2.0, 0.001, m.attack ?? 0.02, 'time', 'blue', false, UIHelpers.formatTime(m.attack ?? 0.02), 2.5)}
-                ${UIHelpers.createVSliderHTML('adsr-slider-decay', 'D', 0.005, 3.0, 0.005, m.decay ?? 0.2, 'time', 'blue', false, UIHelpers.formatTime(m.decay ?? 0.2), 2.5)}
-                ${UIHelpers.createVSliderHTML('adsr-slider-sustain', 'S', 0.0, 1.0, 0.01, m.sustain ?? 0.6, 'lvl', 'blue', false, (m.sustain ?? 0.6).toFixed(2), 1)}
-                ${UIHelpers.createVSliderHTML('adsr-slider-release', 'R', 0.005, 5.0, 0.005, m.release ?? 0.4, 'time', 'blue', false, UIHelpers.formatTime(m.release ?? 0.4), 2.5)}
+                ${UIHelpers.createVSliderHTML('adsr-slider-attack', 'A', 0.0005, 2.0, 0.001, m.attack ?? 0.02, 'time', 'blue', false, UIHelpers.formatTime(m.attack ?? 0.02), true)}
+                ${UIHelpers.createVSliderHTML('adsr-slider-decay', 'D', 0.005, 3.0, 0.005, m.decay ?? 0.2, 'time', 'blue', false, UIHelpers.formatTime(m.decay ?? 0.2), true)}
+                ${UIHelpers.createVSliderHTML('adsr-slider-sustain', 'S', 0.0, 1.0, 0.01, m.sustain ?? 0.6, 'lvl', 'blue', false, (m.sustain ?? 0.6).toFixed(2), false)}
+                ${UIHelpers.createVSliderHTML('adsr-slider-release', 'R', 0.005, 5.0, 0.005, m.release ?? 0.4, 'time', 'blue', false, UIHelpers.formatTime(m.release ?? 0.4), true)}
             </div>
         `;
     },
@@ -273,10 +273,10 @@ export const ADSR = {
             cb();
         };
 
-        UIHelpers.bindSlider('adsr-slider-attack', UIHelpers.formatTime, v => { m.attack = v; onSliderChange(); }, 2.5, 0.0005, 2.0);
-        UIHelpers.bindSlider('adsr-slider-decay', UIHelpers.formatTime, v => { m.decay = v; onSliderChange(); }, 2.5, 0.005, 3.0);
-        UIHelpers.bindSlider('adsr-slider-sustain', v => v.toFixed(2), v => { m.sustain = v; onSliderChange(); }, 1, 0.0, 1.0);
-        UIHelpers.bindSlider('adsr-slider-release', UIHelpers.formatTime, v => { m.release = v; onSliderChange(); }, 2.5, 0.005, 5.0);
+        UIHelpers.bindSlider('adsr-slider-attack', UIHelpers.formatTime, v => { m.attack = v; onSliderChange(); }, true, 0.0005, 2.0);
+        UIHelpers.bindSlider('adsr-slider-decay', UIHelpers.formatTime, v => { m.decay = v; onSliderChange(); }, true, 0.005, 3.0);
+        UIHelpers.bindSlider('adsr-slider-sustain', v => v.toFixed(2), v => { m.sustain = v; onSliderChange(); }, false, 0.0, 1.0);
+        UIHelpers.bindSlider('adsr-slider-release', UIHelpers.formatTime, v => { m.release = v; onSliderChange(); }, true, 0.005, 5.0);
     },
     renderGrid: (m) => `<div class="flex items-center justify-center w-full h-full pointer-events-none">${UIHelpers.renderPanelBars(
         [m.attack ?? 0.02, m.decay ?? 0.2, m.sustain ?? 0.6, m.release ?? 0.4].map((v, i) => ({

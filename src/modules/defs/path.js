@@ -1,6 +1,6 @@
 // src/modules/defs/path.js
 // PATH - 2D Line, Arc/Circle, Polygon & Planar Geometry Generator (with CV modulation)
-import { UIHelpers } from '../../ui/helpers.js?v=351';
+import { UIHelpers } from '../../ui/helpers.js';
 
 export const PATH_SHAPES = [
     { id: 'line', label: 'LINE' },

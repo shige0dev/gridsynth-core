@@ -1,9 +1,10 @@
 // src/ui/managers/modal-manager.js
-import { MODULE_REGISTRY } from '../../modules/registry.js?v=854';
-import { UIHelpers } from '../helpers.js?v=619';
-import { openAddModal } from '../dialogs/add-module-dialog.js?v=771';
-import { openNumpadPrompt } from '../dialogs/numpad-dialog.js?v=873';
-import { openCustomAlert } from '../dialogs/alert-dialog.js?v=679';
+import { MODULE_REGISTRY } from '../../modules/registry.js';
+import { UIHelpers } from '../helpers.js';
+import { openAddModal } from '../dialogs/add-module-dialog.js';
+import { openNumpadPrompt } from '../dialogs/numpad-dialog.js';
+import { openCustomAlert } from '../dialogs/alert-dialog.js';
+import { DockManager, DOCK_TITLES } from './dock-manager.js';
 
 export const MODAL_WIDTHS = {
     // Complex Synthesizers
@@ -61,8 +62,6 @@ export const MODAL_WIDTHS = {
     DISPLAY: 'w-[200px]'
 };
 
-import { DockManager, DOCK_TITLES } from './dock-manager.js?v=618';
-
 export class ModalManager {
     constructor(ui) {
         this.ui = ui;
@@ -85,12 +84,8 @@ export class ModalManager {
     }
 
     get openDocks() { return this.dockManager.openDocks; }
-    get highestZIndex() { return this.dockManager.highestZIndex; }
-    set highestZIndex(v) { this.dockManager.highestZIndex = v; }
     get activeDockModuleId() { return this.dockManager.activeDockModuleId; }
     set activeDockModuleId(v) { this.dockManager.activeDockModuleId = v; }
-    get isDockLocked() { return this.dockManager.isDockLocked; }
-    set isDockLocked(v) { this.dockManager.isDockLocked = v; }
 
     getDialogElement(mId) {
         if (!mId) return null;
@@ -124,7 +119,7 @@ export class ModalManager {
             if (this.openDocks.size === 0) return;
             if (this.isSubDialogGuarded()) return;
             const targetEl = e.target instanceof Element ? e.target : e.target?.parentElement;
-            if (targetEl?.closest?.('.dock-dialog') || targetEl?.closest?.('#custom-prompt-modal') || targetEl?.closest?.('#custom-numpad-modal') || targetEl?.closest?.('#alert-modal') || targetEl?.closest?.('#custom-alert-modal') || targetEl?.closest?.('#about-modal')) return;
+            if (targetEl?.closest?.('.dock-dialog') || targetEl?.closest?.('#custom-prompt-modal') || targetEl?.closest?.('#custom-numpad-modal') || targetEl?.closest?.('#custom-alert-modal') || targetEl?.closest?.('#json-io-modal') || targetEl?.closest?.('#about-modal')) return;
             const hasUnlocked = Array.from(this.openDocks.values()).some(d => !d.isLocked);
             if (hasUnlocked) {
                 this.closeUnlockedDocks();

@@ -1,6 +1,6 @@
 // src/core/utils.js
 
-import { isSubModule, normalizeSubPort } from './sub-utils.js?v=847';
+import { isSubModule, normalizeSubPort } from './sub-utils.js';
 
 export const safeClone = (obj) =>
     typeof structuredClone === 'function' ? structuredClone(obj) : JSON.parse(JSON.stringify(obj));
@@ -128,5 +128,5 @@ export const HIGHLIGHT_CLASSES = {
 };
 
 // Re-export subpatch utilities & signal definitions for seamless backward compatibility
-export * from './sub-utils.js?v=847';
-export * from './signals.js?v=861';
+export * from './sub-utils.js';
+export * from './signals.js';

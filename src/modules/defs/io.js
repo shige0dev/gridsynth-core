@@ -1,4 +1,4 @@
-import { UIHelpers } from '../../ui/helpers.js?v=297';
+import { UIHelpers } from '../../ui/helpers.js';
 
 let spkRecState = {
     isRecording: false,

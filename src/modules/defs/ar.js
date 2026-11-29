@@ -82,8 +82,8 @@ export const AR = {
         ], { gapCls: 'gap-2', theme: 'cv' })}</div>`;
     },
     renderModal: (m, ctx) => {
-        const isAPatched = ctx?.patched?.has('attack_in') || ctx?.patched?.has('a_cv') || ctx?.patched?.has('cv_a') || ctx?.patched?.has('attack_cv');
-        const isRPatched = ctx?.patched?.has('release_in') || ctx?.patched?.has('r_cv') || ctx?.patched?.has('cv_r') || ctx?.patched?.has('release_cv');
+        const isAPatched = UIHelpers.hasAnyPort(ctx, ['attack_in', 'a_cv', 'cv_a', 'attack_cv']);
+        const isRPatched = UIHelpers.hasAnyPort(ctx, ['release_in', 'r_cv', 'cv_r', 'release_cv']);
 
         const attDisp = isAPatched ? 'EXT' : UIHelpers.formatTime(m.attack ?? 0.05);
         const relDisp = isRPatched ? 'EXT' : UIHelpers.formatTime(m.release ?? 0.2);
@@ -104,9 +104,9 @@ export const AR = {
 
                 <!-- Vertical Sliders: ATTACK, RELEASE, LEVEL (Standard GridSynth VSlider Rule) -->
                 <div class="flex items-center justify-around py-1 bg-slate-950/60 p-1 rounded-xl border border-slate-800/80 gap-1">
-                    ${UIHelpers.createVSliderHTML('ar-slider-attack', 'ATTACK', 0.005, 2.0, 0.001, m.attack ?? 0.05, 'time', 'sky', isAPatched, attDisp, 2.5)}
-                    ${UIHelpers.createVSliderHTML('ar-slider-release', 'RELEASE', 0.005, 3.0, 0.005, m.release ?? 0.2, 'time', 'sky', isRPatched, relDisp, 2.5)}
-                    ${UIHelpers.createVSliderHTML('ar-slider-level', 'LEVEL', 0.0, 1.0, 0.01, m.level ?? 1.0, 'lvl', 'sky', false, lvlDisp, 1)}
+                    ${UIHelpers.createVSliderHTML('ar-slider-attack', 'ATTACK', 0.005, 2.0, 0.001, m.attack ?? 0.05, 'time', 'sky', isAPatched, attDisp, true)}
+                    ${UIHelpers.createVSliderHTML('ar-slider-release', 'RELEASE', 0.005, 3.0, 0.005, m.release ?? 0.2, 'time', 'sky', isRPatched, relDisp, true)}
+                    ${UIHelpers.createVSliderHTML('ar-slider-level', 'LEVEL', 0.0, 1.0, 0.01, m.level ?? 1.0, 'lvl', 'sky', false, lvlDisp, false)}
                 </div>
 
                 <div class="text-[7.5px] text-slate-500 px-1 italic text-center">
@@ -123,18 +123,18 @@ export const AR = {
             cb();
         };
 
-        const isAPatched = ctx?.patched?.has('attack_in') || ctx?.patched?.has('a_cv') || ctx?.patched?.has('cv_a') || ctx?.patched?.has('attack_cv');
-        const isRPatched = ctx?.patched?.has('release_in') || ctx?.patched?.has('r_cv') || ctx?.patched?.has('cv_r') || ctx?.patched?.has('release_cv');
+        const isAPatched = UIHelpers.hasAnyPort(ctx, ['attack_in', 'a_cv', 'cv_a', 'attack_cv']);
+        const isRPatched = UIHelpers.hasAnyPort(ctx, ['release_in', 'r_cv', 'cv_r', 'release_cv']);
 
         if (!isAPatched) {
-            UIHelpers.bindSlider('ar-slider-attack', UIHelpers.formatTime, v => { m.attack = v; onSliderChange(); }, 2.5, 0.005, 2.0);
+            UIHelpers.bindSlider('ar-slider-attack', UIHelpers.formatTime, v => { m.attack = v; onSliderChange(); }, true, 0.005, 2.0);
         }
 
         if (!isRPatched) {
-            UIHelpers.bindSlider('ar-slider-release', UIHelpers.formatTime, v => { m.release = v; onSliderChange(); }, 2.5, 0.005, 3.0);
+            UIHelpers.bindSlider('ar-slider-release', UIHelpers.formatTime, v => { m.release = v; onSliderChange(); }, true, 0.005, 3.0);
         }
 
-        UIHelpers.bindSlider('ar-slider-level', v => `${Math.round(v * 100)}%`, v => { m.level = v; onSliderChange(); }, 1, 0.0, 1.0);
+        UIHelpers.bindSlider('ar-slider-level', v => `${Math.round(v * 100)}%`, v => { m.level = v; onSliderChange(); }, false, 0.0, 1.0);
     },
     updateLive: (cell, data, isPlaying, targetModal, m) => {
         const stage = data?.stage ?? -1;

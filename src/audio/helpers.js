@@ -219,10 +219,12 @@ export const AudioHelpers = {
         if (!g.attributes.normal) g.computeVertexNormals();
         if (srcGeom !== g) srcGeom.dispose();
         return g;
+    },
+    connectSilentSink: (eng, ...nodes) => {
+        if (!eng?.silentSink) return;
+        for (const n of nodes) {
+            if (n) n.connect(eng.silentSink);
+        }
     }
 };
-
-if (typeof window !== 'undefined') {
-    window.AudioHelpers = AudioHelpers;
-}
 

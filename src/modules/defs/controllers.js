@@ -1,5 +1,5 @@
-import { UIHelpers } from '../../ui/helpers.js?v=354';
-import { NOTES, SCALE_PRESETS, SCALE_KEYS, snapToScale, parseKeyNoteToCv, getScaleNotesInOctave } from '../../core/musical.js?v=367';
+import { UIHelpers } from '../../ui/helpers.js';
+import { NOTES, SCALE_PRESETS, SCALE_KEYS, snapToScale, parseKeyNoteToCv, getScaleNotesInOctave } from '../../core/musical.js';
 export { parseKeyNoteToCv };
 
 // 16 Keys: 前2セミトーン (A#, B) + 12半音 (C〜B) + 後2セミトーン (C, C#) = -2 .. 13

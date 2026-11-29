@@ -1,8 +1,8 @@
 // src/ui/managers/page-manager.js
-import { safeClone, generateModuleId, parseConn } from '../../core/utils.js?v=854';
-import { parsePatch, resolveSubpatchTemplate } from '../../core/patch.js?v=854';
-import { MODULE_REGISTRY } from '../../modules/registry.js?v=854';
-import { WaveCodec } from '../../audio/wave-codec.js?v=459';
+import { safeClone, generateModuleId, parseConn } from '../../core/utils.js';
+import { parsePatch, resolveSubpatchTemplate } from '../../core/patch.js';
+import { MODULE_REGISTRY } from '../../modules/registry.js';
+import { WaveCodec } from '../../audio/wave-codec.js';
 
 export class PageManager {
     constructor(ui) {
@@ -134,7 +134,6 @@ export class PageManager {
         const isMain = curId === "0";
         const backBtn = document.getElementById('page-nav-back-btn');
         const titleEl = document.getElementById('page-nav-title');
-        const renameBtn = document.getElementById('page-nav-rename-btn');
         const saveBtn = document.getElementById('page-nav-save-btn');
 
         if (backBtn) {
@@ -145,10 +144,6 @@ export class PageManager {
                 const parentName = parentId === "0" ? "MAIN" : (this.pagesData[parentId]?.name || `SUB ${parentId}`);
                 backBtn.innerHTML = `<i data-lucide="arrow-left" class="w-3 h-3"></i><span>${parentName}</span>`;
             }
-        }
-        if (renameBtn) {
-            renameBtn.style.display = isMain ? 'none' : 'inline-flex';
-            renameBtn.classList.toggle('hidden', isMain);
         }
         if (saveBtn) {
             saveBtn.style.display = isMain ? 'none' : 'inline-flex';

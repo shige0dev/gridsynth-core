@@ -125,7 +125,7 @@ export const LFO = {
                 label: 'TIME',
                 min: 0.01, max: 120.0, step: 0.001, default: 0.5,
                 unit: 's',
-                power: 3.0,
+                exp: true,
                 getVal: (mod) => {
                     if (mod.period !== undefined) return mod.period;
                     if (mod.rate) return 1.0 / Math.max(0.001, mod.rate);

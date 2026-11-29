@@ -1,4 +1,4 @@
-import { UIHelpers } from '../../ui/helpers.js?v=351';
+import { UIHelpers } from '../../ui/helpers.js';
 
 const bindStepPair = (downId, upId, steps, m, prop, defVal, ctx, cb) => {
     const root = ctx?.getDialogElement ? (ctx.getDialogElement() || document) : document;

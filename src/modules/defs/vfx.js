@@ -1,6 +1,6 @@
 // src/modules/defs/vfx.js
 // VFX - Video Post-Processing Effects Processor (Mosaic, CRT, Invert, RGB Split, with CV modulation)
-import { UIHelpers } from '../../ui/helpers.js?v=351';
+import { UIHelpers } from '../../ui/helpers.js';
 
 export const EFFECT_MODES = [
     { id: 'blur', label: 'BLUR' },

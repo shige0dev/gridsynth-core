@@ -1,5 +1,5 @@
-// src/ui/json-io-dialog.js
-import { safeClone } from '../core/utils.js?v=297';
+// src/ui/dialogs/json-io-dialog.js
+import { safeClone } from '../../core/utils.js';
 
 export function analyzeJsonError(rawText, err) {
     let cleanText = (rawText || '').trim();
@@ -128,7 +128,7 @@ export const JsonIoDialog = {
 
         const toast = (msg) => {
             if (typeof showToast === 'function') showToast(msg);
-            else window.__GS_UI__?.showToast?.(msg);
+            else window.__GS_APP__?.showToast?.(msg);
         };
 
         if (titleEl) titleEl.textContent = title;
@@ -214,7 +214,7 @@ export const JsonIoDialog = {
 
         const toast = (msg) => {
             if (typeof showToast === 'function') showToast(msg);
-            else window.__GS_UI__?.showToast?.(msg);
+            else window.__GS_APP__?.showToast?.(msg);
         };
 
         if (titleEl) titleEl.textContent = title;

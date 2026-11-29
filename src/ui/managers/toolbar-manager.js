@@ -150,11 +150,7 @@ export class ToolbarManager {
         const bpmBox = document.getElementById('master-bpm-container'), bpmDisp = document.getElementById('master-bpm-disp');
         let bpmDrag = false, startY = 0, startBpm = 120;
 
-        const onBpmMove = (e) => {
-            if (!bpmDrag) return;
-            e.preventDefault();
-            const delta = Math.round((startY - e.clientY) / 5);
-            const n = Math.max(40, Math.min(260, startBpm + delta));
+        const applyBpm = (n) => {
             bpmDisp.textContent = n;
             this.ui.synth.setBPM(n);
             Object.values(this.ui.modules).forEach(m => {
@@ -163,6 +159,13 @@ export class ToolbarManager {
             if (this.ui.activePopupModuleId && this.ui.modules[this.ui.activePopupModuleId]?.type === 'CLK') {
                 this.ui.reRenderModal();
             }
+        };
+
+        const onBpmMove = (e) => {
+            if (!bpmDrag) return;
+            e.preventDefault();
+            const delta = Math.round((startY - e.clientY) / 5);
+            applyBpm(Math.max(40, Math.min(260, startBpm + delta)));
         };
 
         const stopBpm = (e) => {
@@ -197,15 +200,7 @@ export class ToolbarManager {
             e.stopPropagation();
             const curBpm = this.ui.synth.masterBPM || 120;
             const delta = e.deltaY < 0 ? 1 : -1;
-            const n = Math.max(40, Math.min(260, curBpm + delta));
-            bpmDisp.textContent = n;
-            this.ui.synth.setBPM(n);
-            Object.values(this.ui.modules).forEach(m => {
-                if (m.type === 'CLK') this.ui.renderCell(m.row * this.ui.COLS + m.col);
-            });
-            if (this.ui.activePopupModuleId && this.ui.modules[this.ui.activePopupModuleId]?.type === 'CLK') {
-                this.ui.reRenderModal();
-            }
+            applyBpm(Math.max(40, Math.min(260, curBpm + delta)));
         }, { passive: false });
 
         // Prevent vertical swipe gestures on top menus from bubbling/scrolling the grid container
@@ -248,7 +243,6 @@ export class ToolbarManager {
             }
         };
         document.getElementById('page-nav-title')?.addEventListener('click', handleRenameSubpatch);
-        document.getElementById('page-nav-rename-btn')?.addEventListener('click', handleRenameSubpatch);
         document.getElementById('page-nav-save-btn')?.addEventListener('click', async (e) => {
             e.stopPropagation();
             if (this.ui.currentPageId === "0") return;

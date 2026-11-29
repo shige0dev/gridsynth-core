@@ -1,8 +1,8 @@
 // src/ui/wave-modal.js
-import { UIHelpers } from './helpers.js?v=297';
-import { WaveCodec } from '../audio/wave-codec.js?v=297';
-import { WaveView } from './wave-view.js?v=297';
-import { JsonIoDialog } from './json-io-dialog.js?v=297';
+import { UIHelpers } from './helpers.js';
+import { WaveCodec } from '../audio/wave-codec.js';
+import { WaveView } from './wave-view.js';
+import { JsonIoDialog } from './dialogs/json-io-dialog.js';
 
 /**
  * WAVE Module Modal Renderer & Event Controller
@@ -24,7 +24,7 @@ export const WaveModal = {
 
     async ensureSynthReady(ctx, m) {
         const synth = ctx?.synth || window.__GS_SYNTH__;
-        const ui = ctx?.ui || window.__GS_UI__;
+        const ui = ctx?.ui || window.__GS_APP__;
         if (ui?.setPowerState) {
             await ui.setPowerState(true);
         } else if (synth) {
@@ -204,7 +204,7 @@ export const WaveModal = {
     },
 
     propagateLinks(ctx) {
-        const ui = ctx?.ui || window.__GS_UI__;
+        const ui = ctx?.ui || window.__GS_APP__;
         const synth = ctx?.synth || window.__GS_SYNTH__;
         const pId = String(ctx?.currentPageId ?? ui?.currentPageId ?? '0');
         const pData = ui?.pagesData?.[pId] || ctx?.pagesData?.[pId] || (ui ? { modules: ui.modules, connections: ui.connections } : null);

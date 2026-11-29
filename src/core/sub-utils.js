@@ -126,15 +126,3 @@ export const getSubPortAlias = (port, modIdOrType = null, manifest = null) => {
     return { pin: pinBare, physicalPort: norm, alias: null, aliasUpper: null, label: norm, desc: null, signal: null };
 };
 
-export const isSubPortOutput = (port, modIdOrType = null, manifest = null) => {
-    const norm = normalizeSubPort(port, modIdOrType, manifest);
-    const m = norm.match(/^PIN([1-9]|1[0-4])_(in|out)$/i);
-    return m ? m[2].toLowerCase() === 'out' : false;
-};
-
-export const isSubPortInput = (port, modIdOrType = null, manifest = null) => {
-    const norm = normalizeSubPort(port, modIdOrType, manifest);
-    const m = norm.match(/^PIN([1-9]|1[0-4])_(in|out)$/i);
-    return m ? m[2].toLowerCase() === 'in' : false;
-};
-

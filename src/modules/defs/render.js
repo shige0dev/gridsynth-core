@@ -1,6 +1,6 @@
 // src/modules/defs/render.js
 // RENDER - 3D Graphics Renderer & Framebuffer Generator (1:1 Square Master Buffer)
-import { UIHelpers } from '../../ui/helpers.js?v=351';
+import { UIHelpers } from '../../ui/helpers.js';
 
 export const STYLE_OVERRIDES = [
     { id: 'auto', label: 'AUTO' },

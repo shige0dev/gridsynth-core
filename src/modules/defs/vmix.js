@@ -1,6 +1,6 @@
 // src/modules/defs/vmix.js
 // VMIX - Two-Source Video Mixer & GPU Transition Processor
-import { UIHelpers } from '../../ui/helpers.js?v=351';
+import { UIHelpers } from '../../ui/helpers.js';
 
 export const VMIX_MODES = [
     { id: 'dissolve', label: 'DISSOLVE' },

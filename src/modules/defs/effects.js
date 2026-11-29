@@ -1,3 +1,5 @@
+import { UIHelpers } from '../../ui/helpers.js';
+
 export const DELAY = {
     color: 'teal',
     defaults: () => ({ type: 'DELAY', delayTime: 0.3, feedback: 0.4, mix: 0.5 }),
@@ -8,12 +10,12 @@ export const DELAY = {
     schema: {
         color: 'teal',
         sliders: [
-            { key: 'delayTime', label: 'TIME', min: 0.02, max: 1.5, step: 0.01, default: 0.3, unit: 's', format: v => v.toFixed(2) + 's' },
+            { key: 'delayTime', label: 'TIME', min: 0.005, max: 5.0, step: 0.001, default: 0.3, unit: 's', exp: true, format: UIHelpers.formatTime },
             { key: 'feedback', label: 'FEEDBACK', min: 0, max: 0.95, step: 0.01, default: 0.4, unit: 'fb', format: v => v.toFixed(2) },
             { key: 'mix', label: 'MIX', min: 0, max: 1.0, step: 0.02, default: 0.5, unit: 'wet', format: v => v.toFixed(2) }
         ]
     },
-    renderGrid: (m) => `<div class="flex flex-col items-center justify-center leading-tight pointer-events-none text-cyan-400"><span class="text-[13px] font-mono font-bold">${Math.round((m.delayTime??0.3)*1000)}ms</span><span class="text-[9px] font-mono">fb:${(m.feedback??0.4).toFixed(2)}</span></div>`
+    renderGrid: (m) => `<div class="flex flex-col items-center justify-center leading-tight pointer-events-none text-cyan-400"><span class="text-[13px] font-mono font-bold">${UIHelpers.formatTime(m.delayTime ?? 0.3)}</span><span class="text-[9px] font-mono">fb:${(m.feedback??0.4).toFixed(2)}</span></div>`
 };
 
 export const LAG = {

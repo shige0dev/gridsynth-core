@@ -108,20 +108,9 @@ export const getPortSignalType = (portName = '', modId = '') => {
     if (p.includes('reset') || p.includes('trans')) {
         return SIGNAL_TYPES.TRIGGER;
     }
-    if (p.includes('trig') || p.includes('gate') || p.includes('power') || p.includes('run')) {
-        return SIGNAL_TYPES.GATE;
-    }
     if (m.startsWith('SLCT4') || m.startsWith('DIST4') || m.startsWith('MATRIX')) {
         if (p.includes('gate') || p.includes('clk')) return SIGNAL_TYPES.GATE_SEQ;
         if (p.includes('cv') || p.startsWith('out') || p.startsWith('in_')) return SIGNAL_TYPES.CV;
-    }
-
-    if (p.includes('power') || p.includes('run')) {
-        return SIGNAL_TYPES.GATE;
-    }
-
-    if (m.startsWith('CLK') || p.includes('clk')) {
-        return SIGNAL_TYPES.CLOCK;
     }
     if (
         (p.includes('gate') && (m.startsWith('SEQ8') || m.startsWith('SEQ16') || m.startsWith('MARKOV') || m.startsWith('DIST4'))) ||
@@ -129,11 +118,11 @@ export const getPortSignalType = (portName = '', modId = '') => {
     ) {
         return SIGNAL_TYPES.GATE_SEQ;
     }
-    if (p.includes('trig') || p.includes('transition') || p.includes('reset')) {
-        return SIGNAL_TYPES.TRIGGER;
-    }
-    if (p.includes('gate')) {
+    if (p.includes('trig') || p.includes('gate') || p.includes('power') || p.includes('run')) {
         return SIGNAL_TYPES.GATE;
+    }
+    if (m.startsWith('CLK') || p.includes('clk')) {
+        return SIGNAL_TYPES.CLOCK;
     }
     if (m.startsWith('FMCORE') && (p === 'mod_in' || p === 'wave_in')) {
         return SIGNAL_TYPES.AUDIO;
@@ -163,7 +152,8 @@ export const resolveConnectionSignalType = (conn) => {
     if (fType.id === 'trans' || tType.id === 'trans') return SIGNAL_TYPES.TRANS;
     if (fType.id === 'clock' || tType.id === 'clock') return SIGNAL_TYPES.CLOCK;
     if (fType.id === 'gate_seq' || tType.id === 'gate_seq') return SIGNAL_TYPES.GATE_SEQ;
-    if (fType.id === 'trigger' || tType.id === 'trigger') return SIGNAL_TYPES.TRIGGER;
+    if (fType.id === 'eos' || tType.id === 'eos') return SIGNAL_TYPES.EOS;
+    if (fType.id === 'reset_eos' || tType.id === 'reset_eos') return SIGNAL_TYPES.TRIGGER;
     if (fType.id === 'gate' || tType.id === 'gate') return SIGNAL_TYPES.GATE;
     if (fType.id === 'cv' || tType.id === 'cv') return SIGNAL_TYPES.CV;
     if (fType.id === 'audio' || tType.id === 'audio') return SIGNAL_TYPES.AUDIO;

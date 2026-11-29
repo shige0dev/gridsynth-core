@@ -1,8 +1,8 @@
 // src/ui/managers/cable-manager.js
-import { parseConn, isSameConn, getPortSignalType, resolveConnectionSignalType, isSubModule, normalizeSubPort, getOppositeSubPort, getPortAliases, isPortMatching, getSubPortAlias } from '../../core/utils.js?v=864';
-import { resolveModManifest } from '../../core/patch.js?v=864';
-import { MODULE_REGISTRY } from '../../modules/registry.js?v=871';
-import { WaveCodec } from '../../audio/wave-codec.js?v=459';
+import { parseConn, isSameConn, getPortSignalType, resolveConnectionSignalType, isSubModule, normalizeSubPort, getOppositeSubPort, getPortAliases, isPortMatching, getSubPortAlias } from '../../core/utils.js';
+import { resolveModManifest } from '../../core/patch.js';
+import { MODULE_REGISTRY } from '../../modules/registry.js';
+import { WaveCodec } from '../../audio/wave-codec.js';
 
 export class CableManager {
     constructor(ui) {

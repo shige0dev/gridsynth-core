@@ -1,6 +1,6 @@
 // src/modules/defs/wave3d.js
 // WAVE3D - 3D Scrolling Audio Oscilloscope / Waterfall Buffer Generator
-import { UIHelpers } from '../../ui/helpers.js?v=811';
+import { UIHelpers } from '../../ui/helpers.js';
 
 export const WAVE3D_MODES = [
     { id: 'wave', label: 'WAVE' },
@@ -144,11 +144,11 @@ export const WAVE3D = {
             });
         });
 
-        UIHelpers.bindSlider('w3d-slices', v => String(Math.round(v)), v => { m.slices = Math.round(v); cb(); }, 1, 16, 64, root);
-        UIHelpers.bindSlider('w3d-cols', v => String(Math.round(v)), v => { m.cols = Math.round(v); cb(); }, 1, 24, 96, root);
-        UIHelpers.bindSlider('w3d-gain', v => Number(v).toFixed(2), v => { m.gain = Number(v); cb(); }, 1, 0.2, 4.0, root);
-        UIHelpers.bindSlider('w3d-speed', v => Number(v).toFixed(2), v => { m.speed = Number(v); cb(); }, 1, 0.2, 2.0, root);
-        UIHelpers.bindSlider('w3d-glow', v => Number(v).toFixed(2), v => { m.glow = Number(v); cb(); }, 1, 0.0, 1.0, root);
+        UIHelpers.bindSlider('w3d-slices', v => String(Math.round(v)), v => { m.slices = Math.round(v); cb(); }, false, 16, 64, root);
+        UIHelpers.bindSlider('w3d-cols', v => String(Math.round(v)), v => { m.cols = Math.round(v); cb(); }, false, 24, 96, root);
+        UIHelpers.bindSlider('w3d-gain', v => Number(v).toFixed(2), v => { m.gain = Number(v); cb(); }, false, 0.2, 4.0, root);
+        UIHelpers.bindSlider('w3d-speed', v => Number(v).toFixed(2), v => { m.speed = Number(v); cb(); }, false, 0.2, 2.0, root);
+        UIHelpers.bindSlider('w3d-glow', v => Number(v).toFixed(2), v => { m.glow = Number(v); cb(); }, false, 0.0, 1.0, root);
     }
 };
 

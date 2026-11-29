@@ -1,4 +1,4 @@
-import { UIHelpers } from '../../ui/helpers.js?v=803';
+import { UIHelpers } from '../../ui/helpers.js';
 
 const FM_OPERATORS = [
     { num: 3, key: 'op3', label: 'OP 3', sub: 'MOD 2', color: 'amber', hasWave: true, hasFb: true },
@@ -90,12 +90,11 @@ export const FMx3 = {
         const rootM = m.rootMidi || 48;
         const rootName = UIHelpers.midiToNoteName(rootM);
 
-        const renderMiniVSlider = (id, label, min, max, step, val, accentColor, formattedDisp, power = 1) => {
+        const renderMiniVSlider = (id, label, min, max, step, val, accentColor, formattedDisp, exp = false) => {
             let sMin = min, sMax = max, sStep = step, sVal = val;
-            if (power && power !== 1) {
+            if (exp) {
                 sMin = 0; sMax = 1; sStep = 0.001;
-                const norm = Math.max(0, Math.min(1, (val - min) / (max - min)));
-                sVal = Math.pow(norm, 1 / power);
+                sVal = UIHelpers.valToExpNorm(val, min, max);
             }
             return `
                 <div class="flex flex-col items-center justify-start gap-0 h-full min-w-[17px] flex-1 shrink-0">
@@ -176,10 +175,10 @@ export const FMx3 = {
                         ${renderMiniVSlider(`fm-${op.key}-ratio`, 'RATIO', 0.25, 16.0, 0.25, opData.ratio, c, Number(opData.ratio).toFixed(2))}
                         ${op.hasFb ? renderMiniVSlider(`fm-${op.key}-fb`, 'FB', 0.0, 1.0, 0.02, opData.feedback || 0, c, Math.round((opData.feedback || 0) * 100) + '%') : renderMiniPlaceholder('FB')}
                         <div class="w-[1px] h-[52px] bg-slate-800/60 mx-0.5 shrink-0"></div>
-                        ${renderMiniVSlider(`fm-${op.key}-a`, 'A', 0.0005, 2.0, 0.001, opData.attack, c, UIHelpers.formatTime(opData.attack), 2.5)}
-                        ${renderMiniVSlider(`fm-${op.key}-d`, 'D', 0.005, 3.0, 0.005, opData.decay, c, UIHelpers.formatTime(opData.decay), 2.5)}
+                        ${renderMiniVSlider(`fm-${op.key}-a`, 'A', 0.0005, 2.0, 0.001, opData.attack, c, UIHelpers.formatTime(opData.attack), true)}
+                        ${renderMiniVSlider(`fm-${op.key}-d`, 'D', 0.005, 3.0, 0.005, opData.decay, c, UIHelpers.formatTime(opData.decay), true)}
                         ${renderMiniVSlider(`fm-${op.key}-s`, 'S', 0.0, 1.0, 0.01, opData.sustain, c, Number(opData.sustain).toFixed(2))}
-                        ${renderMiniVSlider(`fm-${op.key}-r`, 'R', 0.005, 5.0, 0.005, opData.release, c, UIHelpers.formatTime(opData.release), 2.5)}
+                        ${renderMiniVSlider(`fm-${op.key}-r`, 'R', 0.005, 5.0, 0.005, opData.release, c, UIHelpers.formatTime(opData.release), true)}
                     </div>
 
                     ${renderCurveBlock(op.num, opData, c)}
@@ -270,18 +269,18 @@ export const FMx3 = {
             UIHelpers.bindSlider(`fm-${op.key}-level`, v => v.toFixed(2), v => {
                 opData.level = v;
                 cb();
-            }, 1, 0.0, isCarrier ? 1.0 : 5.0);
+            }, false, 0.0, isCarrier ? 1.0 : 5.0);
 
             UIHelpers.bindSlider(`fm-${op.key}-ratio`, v => v.toFixed(2), v => {
                 opData.ratio = v;
                 cb();
-            }, 1, 0.25, 16.0);
+            }, false, 0.25, 16.0);
 
             if (op.hasFb) {
                 UIHelpers.bindSlider(`fm-${op.key}-fb`, v => Math.round(v * 100) + '%', v => {
                     opData.feedback = v;
                     cb();
-                }, 1, 0.0, 1.0);
+                }, false, 0.0, 1.0);
             }
 
             const envStages = [
@@ -293,20 +292,20 @@ export const FMx3 = {
                 UIHelpers.bindSlider(`fm-${op.key}-${st.id}`, UIHelpers.formatTime, v => {
                     opData[st.prop] = v;
                     cb();
-                }, 2.5, st.min, st.max);
+                }, true, st.min, st.max);
             });
 
             UIHelpers.bindSlider(`fm-${op.key}-s`, v => v.toFixed(2), v => {
                 opData.sustain = v;
                 cb();
-            }, 1, 0.0, 1.0);
+            }, false, 0.0, 1.0);
         });
 
         // Vertical Root Midi Slider
         UIHelpers.bindSlider('fm-root-slider', UIHelpers.midiToNoteName, v => {
             m.rootMidi = Math.round(v);
             cb();
-        }, 1, 24, 72);
+        }, false, 24, 72);
     }
 };
 
@@ -364,82 +363,21 @@ export const FMCORE = {
                 </div>
             </div>`;
     },
-    renderModal: (m, ctx) => {
-        FMCORE.onNormalize?.(m);
-        const isModPatched = ctx?.patched?.has('mod_in') || ctx?.patched?.has('wave_in');
-
-        const rootState = UIHelpers.resolveSliderState({
-            key: 'rootMidi',
-            min: 24, max: 72, default: 48,
-            cvPort: ['pitch_in', 'cv_in'],
-            patchedText: 'EXT',
-            format: v => UIHelpers.midiToNoteName(Math.round(v))
-        }, m, ctx);
-
-        const idxState = UIHelpers.resolveSliderState({
-            key: 'index',
-            min: 0.0, max: 5.0, default: 1.0,
-            unit: 'idx',
-            requirePort: ['mod_in', 'wave_in'],
-            cvPort: ['index_cv', 'idx_cv'],
-            patchedText: 'EXT CV',
-            format: v => Number(v).toFixed(2)
-        }, m, ctx);
-
-        return `
-            <div class="space-y-1.5 select-none">
-                <!-- Top Info Header -->
-                <div class="flex items-center justify-between pb-1 border-b border-slate-800">
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-[8.5px] font-bold text-cyan-400 uppercase tracking-wider">PM OPERATOR</span>
-                        ${isModPatched ? '<span class="px-1 py-0.2 rounded bg-cyan-950 border border-cyan-500/40 text-[6.5px] font-mono text-cyan-300 font-bold">MOD IN</span>' : ''}
-                    </div>
-                    <button id="fmcore-wave-btn" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-[7.5px] font-mono font-bold text-cyan-300 cursor-pointer transition-colors">${(m.wave || 'sine') === 'triangle' ? 'TRI' : 'SINE'}</button>
-                </div>
-
-                <!-- 6 Vertical Sliders: ROOT -> LEVEL -> RATIO -> INDEX -> FB -> FINE -->
-                <div class="flex items-center justify-around py-1 bg-slate-950/60 p-1 rounded-xl border border-slate-800/80 gap-1">
-                    ${UIHelpers.createVSliderHTML('fmcore-root', 'ROOT', 24, 72, 1, rootState.val, 'note', 'yellow', rootState.isDisabled, rootState.customText)}
-                    ${UIHelpers.createVSliderHTML('fmcore-level', 'LEVEL', 0.0, 1.0, 0.01, m.level ?? 0.85, 'lvl', 'cyan', false, Number(m.level ?? 0.85).toFixed(2))}
-                    ${UIHelpers.createVSliderHTML('fmcore-ratio', 'RATIO', 0.25, 16.0, 0.25, m.ratio ?? 1.0, 'rat', 'cyan', false, Number(m.ratio ?? 1.0).toFixed(2))}
-                    ${UIHelpers.createVSliderHTML('fmcore-index', 'INDEX', 0.0, 5.0, 0.05, idxState.val, idxState.unitText, 'amber', idxState.isDisabled, idxState.customText)}
-                    ${UIHelpers.createVSliderHTML('fmcore-fb', 'FB', 0.0, 1.0, 0.01, m.feedback ?? 0.0, 'fb', 'amber', false, Math.round((m.feedback ?? 0) * 100) + '%')}
-                    ${UIHelpers.createVSliderHTML('fmcore-fine', 'FINE', -50, 50, 1, m.fine ?? 0, 'cent', 'cyan', false, ((m.fine ?? 0) > 0 ? '+' : '') + Math.round(m.fine ?? 0) + 'c')}
-                </div>
-            </div>
-        `;
-    },
-    bindEvents: (m, ctx, cb) => {
-        const rootState = UIHelpers.resolveSliderState({
-            key: 'rootMidi',
-            cvPort: ['pitch_in', 'cv_in']
-        }, m, ctx);
-
-        const idxState = UIHelpers.resolveSliderState({
-            key: 'index',
-            requirePort: ['mod_in', 'wave_in'],
-            cvPort: ['index_cv', 'idx_cv']
-        }, m, ctx);
-
-        const waveBtn = document.getElementById('fmcore-wave-btn');
-        if (waveBtn) {
-            waveBtn.addEventListener('click', () => {
-                m.wave = (m.wave || 'sine') === 'sine' ? 'triangle' : 'sine';
-                waveBtn.textContent = m.wave === 'triangle' ? 'TRI' : 'SINE';
-                cb();
-            });
-        }
-
-        if (!rootState.isDisabled) {
-            UIHelpers.bindSlider('fmcore-root', UIHelpers.midiToNoteName, v => { m.rootMidi = Math.round(v); cb(); }, 1, 24, 72);
-        }
-        UIHelpers.bindSlider('fmcore-level', v => v.toFixed(2), v => { m.level = v; cb(); }, 1, 0.0, 1.0);
-        UIHelpers.bindSlider('fmcore-ratio', v => v.toFixed(2), v => { m.ratio = v; cb(); }, 1, 0.25, 16.0);
-        if (!idxState.isDisabled) {
-            UIHelpers.bindSlider('fmcore-index', v => v.toFixed(2), v => { m.index = v; cb(); }, 1, 0.0, 5.0);
-        }
-        UIHelpers.bindSlider('fmcore-fb', v => Math.round(v * 100) + '%', v => { m.feedback = v; cb(); }, 1, 0.0, 1.0);
-        UIHelpers.bindSlider('fmcore-fine', v => ((v > 0 ? '+' : '') + Math.round(v) + 'c'), v => { m.fine = Math.round(v); cb(); }, 1, -50, 50);
+    schema: {
+        color: 'cyan',
+        header: {
+            groups: [
+                { key: 'wave', options: [{ val: 'sine', label: 'SINE' }, { val: 'triangle', label: 'TRI' }] }
+            ]
+        },
+        sliders: [
+            { key: 'rootMidi', label: 'ROOT', min: 24, max: 72, step: 1, default: 48, unit: 'note', color: 'yellow', cvPort: ['pitch_in', 'cv_in'], patchedText: 'EXT', format: v => UIHelpers.midiToNoteName(Math.round(v)), setVal: (m, v) => { m.rootMidi = Math.round(v); } },
+            { key: 'level', label: 'LEVEL', min: 0.0, max: 1.0, step: 0.01, default: 0.85, unit: 'lvl', color: 'cyan', format: v => Number(v).toFixed(2) },
+            { key: 'ratio', label: 'RATIO', min: 0.25, max: 16.0, step: 0.25, default: 1.0, unit: 'rat', color: 'cyan', format: v => Number(v).toFixed(2) },
+            { key: 'index', label: 'INDEX', min: 0.0, max: 5.0, step: 0.05, default: 1.0, unit: 'idx', color: 'amber', requirePort: ['mod_in', 'wave_in'], cvPort: ['index_cv', 'idx_cv'], patchedText: 'EXT CV', format: v => Number(v).toFixed(2) },
+            { key: 'feedback', label: 'FB', min: 0.0, max: 1.0, step: 0.01, default: 0.0, unit: 'fb', color: 'amber', format: v => Math.round(v * 100) + '%' },
+            { key: 'fine', label: 'FINE', min: -50, max: 50, step: 1, default: 0, unit: 'cent', color: 'cyan', format: v => ((v > 0 ? '+' : '') + Math.round(v) + 'c'), setVal: (m, v) => { m.fine = Math.round(v); } }
+        ]
     }
 };
 

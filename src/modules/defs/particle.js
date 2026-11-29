@@ -1,6 +1,6 @@
 // src/modules/defs/particle.js
 // PARTICLE - Dedicated 3D Point Cloud / Particle Generator Module
-import { UIHelpers } from '../../ui/helpers.js?v=351';
+import { UIHelpers } from '../../ui/helpers.js';
 
 export const PARTICLE_DISTS = [
     { id: 'sphere', label: 'SPHERE' },

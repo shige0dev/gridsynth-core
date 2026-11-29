@@ -1,5 +1,5 @@
 // src/ui/dialogs/add-module-dialog.js
-import { MODULE_REGISTRY } from '../../modules/registry.js?v=679';
+import { MODULE_REGISTRY } from '../../modules/registry.js';
 import { FACTORY_SUBPATCHES } from '../../presets/subpatches.js';
 
 /**
@@ -14,12 +14,10 @@ export function openAddModal(slotIdx, modalManager, ui) {
         let currentTab = 'basic'; // 'basic' | 'factory' | 'user'
         let factoryCategory = 'ALL'; // 'ALL' | 'Synth Voice' | 'Percussion' | 'Effect'
 
-        const ALIAS_TYPES = new Set(['CVDELAY']);
         const renderContent = () => {
             const basicTypes = Object.keys(MODULE_REGISTRY).filter(t => {
                 if (t === 'SUB') return false; // Placed under User Subpatch area
                 if (t === 'SUB_IO') return !isMain;
-                if (ALIAS_TYPES.has(t)) return false;
                 return true;
             });
 

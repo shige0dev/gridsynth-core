@@ -1,6 +1,6 @@
 // src/modules/defs/vertex.js
 // VERTEX - Dynamic 3D Vertex Displacement / Deformation Modifier
-import { UIHelpers } from '../../ui/helpers.js?v=351';
+import { UIHelpers } from '../../ui/helpers.js';
 
 export const VERTEX_MODES = [
     { id: 'wave', label: 'WAVE' },

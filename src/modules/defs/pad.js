@@ -1,5 +1,5 @@
 // src/modules/defs/pad.js
-import { UIHelpers } from '../../ui/helpers.js?v=351';
+import { UIHelpers } from '../../ui/helpers.js';
 
 function drawPadCanvas(ctx2d, w, h, state, isModal = false, hasX = false, hasY = false, polX = 'bi', polY = 'bi') {
     ctx2d.clearRect(0, 0, w, h);
@@ -391,9 +391,9 @@ export const PAD = {
         bindPol('.pad-pol-toggle-y', 'polY');
 
         // HUE / SAT / BRIGHTNESS Sliders
-        UIHelpers.bindSlider('pad-hue-slider', v => v.toFixed(2), v => { m.hue = v; onChange(); }, 1, 0.0, 1.0);
-        UIHelpers.bindSlider('pad-sat-slider', v => v.toFixed(2), v => { m.sat = v; onChange(); }, 1, 0.0, 1.0);
-        UIHelpers.bindSlider('pad-bright-slider', v => v.toFixed(2), v => { m.bright = v; onChange(); }, 1, 0.0, 1.0);
+        UIHelpers.bindSlider('pad-hue-slider', v => v.toFixed(2), v => { m.hue = v; onChange(); }, false, 0.0, 1.0);
+        UIHelpers.bindSlider('pad-sat-slider', v => v.toFixed(2), v => { m.sat = v; onChange(); }, false, 0.0, 1.0);
+        UIHelpers.bindSlider('pad-bright-slider', v => v.toFixed(2), v => { m.bright = v; onChange(); }, false, 0.0, 1.0);
 
         // Touch Pad interactions in Modal
         const touchArea = root.querySelector('#pad-modal-touch-area');

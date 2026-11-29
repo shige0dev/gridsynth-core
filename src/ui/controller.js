@@ -1,15 +1,14 @@
-import { isSubModule } from '../core/utils.js?v=864';
-import { parsePatch } from '../core/patch.js?v=864';
-import { MODULE_REGISTRY } from '../modules/registry.js?v=871';
-import { UIHelpers } from './helpers.js?v=854';
-import { PresetManager } from './managers/preset-manager.js?v=868';
-import { ModalManager } from './managers/modal-manager.js?v=873';
-import { CableManager } from './managers/cable-manager.js?v=864';
-import { PageManager } from './managers/page-manager.js?v=854';
-import { InteractionManager } from './managers/interaction-manager.js?v=872';
-import { ToolbarManager } from './managers/toolbar-manager.js?v=857';
+import { isSubModule } from '../core/utils.js';
+import { MODULE_REGISTRY } from '../modules/registry.js';
+import { UIHelpers } from './helpers.js';
+import { PresetManager } from './managers/preset-manager.js';
+import { ModalManager } from './managers/modal-manager.js';
+import { CableManager } from './managers/cable-manager.js';
+import { PageManager } from './managers/page-manager.js';
+import { InteractionManager } from './managers/interaction-manager.js';
+import { ToolbarManager } from './managers/toolbar-manager.js';
 
-export const LIVE_TYPES = ['VCA', 'MATH1', 'MATH2', 'SH', 'SCOPE', 'LISS', 'SPEC', 'SEQ8', 'SEQ16', 'ADSR', 'PAT', 'MARKOV', 'SPK', 'MIX', 'DIST4', 'SLCT4', 'KEY', 'RF', 'AR', 'WAVE', 'PAD', 'COUNT', 'LUT', 'MATRIX', 'GSENSOR', 'OBJECT', 'PATH', 'ROTATE', 'MOVE', 'SCALE', 'VERTEX', 'SCATTER', 'RENDER', 'VFX', 'VMIX', 'DISPLAY'];
+const LIVE_TYPES = ['VCA', 'MATH1', 'MATH2', 'SH', 'SCOPE', 'LISS', 'SPEC', 'SEQ8', 'SEQ16', 'ADSR', 'PAT', 'MARKOV', 'SPK', 'MIX', 'DIST4', 'SLCT4', 'KEY', 'RF', 'AR', 'WAVE', 'PAD', 'COUNT', 'LUT', 'MATRIX', 'GSENSOR', 'OBJECT', 'PATH', 'ROTATE', 'MOVE', 'SCALE', 'VERTEX', 'SCATTER', 'RENDER', 'VFX', 'VMIX', 'DISPLAY'];
 
 export class UIController {
     constructor(synth) {
@@ -68,10 +67,6 @@ export class UIController {
     set isPerformanceMode(v) { this.toolbarManager.isPerformanceMode = v; }
     get cableOpacity() { return this.toolbarManager.cableOpacity; }
     set cableOpacity(v) { this.toolbarManager.cableOpacity = v; }
-
-    static parsePatch(patchData, cols = 4, userSubpatches = null, errorSink = null) {
-        return parsePatch(patchData, cols, userSubpatches, errorSink);
-    }
 
     initDOM() {
         this.gridBoard = document.getElementById('grid-board');

@@ -1,8 +1,8 @@
-import { AUDIO_REGISTRY } from './registry.js?v=867';
-import { AudioHelpers } from './helpers.js?v=839';
-import { parseConn, normalizeSubPort, PORT_ALIASES } from '../core/utils.js?v=864';
+import { AUDIO_REGISTRY } from './registry.js';
+import { AudioHelpers } from './helpers.js';
+import { parseConn, normalizeSubPort, PORT_ALIASES } from '../core/utils.js';
 
-export const WORKLET_MODULE_TYPES = ['CLK', 'SEQ8', 'SEQ16', 'PAT', 'ADSR', 'LFO', 'MATH1', 'MATH2', 'SH', 'FOLD', 'LAG', 'CVDELAY', 'SCOPE', 'LISS', 'MARKOV', 'CHORD', 'FMx3', 'FMCORE', 'DIST4', 'SLCT4', 'KEY', 'RF', 'AR', 'WAVE', 'PAD', 'COUNT', 'LUT', 'MATRIX'];
+export const WORKLET_MODULE_TYPES = ['CLK', 'SEQ8', 'SEQ16', 'PAT', 'ADSR', 'LFO', 'MATH1', 'MATH2', 'SH', 'FOLD', 'LAG', 'SCOPE', 'LISS', 'MARKOV', 'CHORD', 'FMx3', 'FMCORE', 'DIST4', 'SLCT4', 'KEY', 'RF', 'AR', 'WAVE', 'PAD', 'COUNT', 'LUT', 'MATRIX'];
 
 
 export class SynthEngine {
@@ -30,7 +30,7 @@ export class SynthEngine {
 
             if (this.ctx.audioWorklet) {
                 try {
-                    const workletUrl = new URL('../dsp/worklet-processors.js?v=873', import.meta.url).href;
+                    const workletUrl = new URL('../dsp/worklet-processors.js?v=878', import.meta.url).href;
                     await this.ctx.audioWorklet.addModule(workletUrl);
                     this.audioWorkletReady = true;
                 } catch (e) {
@@ -98,7 +98,7 @@ export class SynthEngine {
                 m.nodes.w?.port.postMessage({ type: 'RESET' });
             }
             m.clear?.();
-            if (m.type === 'LAG' || m.type === 'CVDELAY' || m.type === 'ADSR' || m.type === 'SH' || m.type === 'CLK' || m.type === 'LFO') {
+            if (m.type === 'LAG' || m.type === 'ADSR' || m.type === 'SH' || m.type === 'CLK' || m.type === 'LFO') {
                 m.nodes.w?.port?.postMessage({ type: 'RESET' });
             }
         });
@@ -108,7 +108,6 @@ export class SynthEngine {
         Object.values(this.modules).forEach(m => {
             m.clear?.();
             m.nodes?.w?.port?.postMessage({ type: 'RESET' });
-            if (m.type === 'ADSR') m.resetStage?.();
         });
     }
 
@@ -145,6 +144,7 @@ export class SynthEngine {
         if (fullId && this.modules[fullId]) {
             const inst = this.modules[fullId];
             AUDIO_REGISTRY[inst.type]?.destroy?.(inst);
+            inst.destroy?.();
             AudioHelpers.cleanup(inst.nodes);
             delete this.modules[fullId];
         }
@@ -205,13 +205,8 @@ export class SynthEngine {
             case 'NOTE_OFF': {
                 const isDown = event.isDown ?? (event.type !== 'NOTE_OFF');
                 const midi = event.midi ?? 60;
-                if (inst.type === 'KEY') {
-                    if (inst.nodes?.w) {
-                        inst.nodes.w.port.postMessage({ type: 'NOTE', midi, isDown, legato: event.legato });
-                    } else if (inst.nodes?.p && inst.nodes?.g && this.ctx) {
-                        inst.nodes.p.offset.setTargetAtTime((midi - 24) / 12.0, this.ctx.currentTime, 0.005);
-                        inst.nodes.g.offset.setTargetAtTime(isDown ? 1.0 : 0.0, this.ctx.currentTime, 0.005);
-                    }
+                if (inst.type === 'KEY' && inst.nodes?.w) {
+                    inst.nodes.w.port.postMessage({ type: 'NOTE', midi, isDown, legato: event.legato });
                 }
                 break;
             }

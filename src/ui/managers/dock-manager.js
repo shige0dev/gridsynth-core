@@ -1,6 +1,5 @@
 // src/ui/managers/dock-manager.js
-import { MODULE_REGISTRY } from '../../modules/registry.js?v=854';
-import { UIHelpers } from '../helpers.js?v=854';
+import { MODULE_REGISTRY } from '../../modules/registry.js';
 
 export const DOCK_TITLES = {
     KEY: 'KEYBOARD',
@@ -55,15 +54,6 @@ export class DockManager {
         if (id && this.openDocks.has(id)) {
             this.bringToFront(id);
         }
-    }
-
-    get isDockLocked() {
-        if (this.openDocks.size === 0) return false;
-        return Array.from(this.openDocks.values()).some(d => d.isLocked);
-    }
-
-    set isDockLocked(lock) {
-        this.setDockLock(lock);
     }
 
     openDockModal(mId) {
@@ -304,15 +294,6 @@ export class DockManager {
         this.updateBackdrop();
     }
 
-    setDockLock(lock, mId = null) {
-        const targetId = mId || this.activeDockModuleId;
-        if (targetId && this.openDocks.has(targetId)) {
-            this.openDocks.get(targetId).isLocked = lock;
-            this.updateDockLockUI(targetId);
-        }
-        this.updateBackdrop();
-    }
-
     updateDockLockUI(mId) {
         const info = this.openDocks.get(mId);
         if (!info) return;
@@ -342,11 +323,6 @@ export class DockManager {
 
             bodyEl.className = "dock-dialog-body text-xs mt-1";
             this.modalManager.renderAndBindModuleModal(id, m, reg, bodyEl, true);
-
-            const headerInput = info.element.querySelector('.dock-title-name-input');
-            if (headerInput && headerInput !== document.activeElement) {
-                headerInput.value = m.type === 'VALUE' ? (m.label || m.name || 'VAL') : (m.name || 'PAD');
-            }
         });
         if (typeof lucide !== 'undefined') lucide.createIcons();
     }

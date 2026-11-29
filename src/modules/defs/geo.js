@@ -1,6 +1,6 @@
 // src/modules/defs/geo.js
 // OBJECT - 3D Geometry Object Generator with Material & Color styling
-import { UIHelpers } from '../../ui/helpers.js?v=351';
+import { UIHelpers } from '../../ui/helpers.js';
 
 export const BASIC_SHAPES = [
     { id: 'torus', label: 'TORUS' },

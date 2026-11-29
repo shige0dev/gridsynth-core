@@ -3,45 +3,46 @@
  * Aggregates all audio module definitions from ./defs/*.js.
  */
 
-import { vcoAudioDefs } from './defs/vco.js?v=459';
-import { filterAudioDefs } from './defs/filter.js?v=459';
-import { ampAudioDefs } from './defs/amp.js?v=810';
-import { effectsAudioDefs } from './defs/effects.js?v=839';
-import { adsrAudioDefs } from './defs/adsr.js?v=459';
-import { modAudioDefs } from './defs/mod.js?v=845';
-import { ioAudioDefs } from './defs/io.js?v=839';
-import { scopeAudioDefs } from './defs/scope.js?v=845';
-import { subAudioDefs } from './defs/sub.js?v=459';
-import { controllerAudioDefs } from './defs/controllers.js?v=805';
-import { seqAudioDefs } from './defs/seq.js?v=864';
-import { chordAudioDefs } from './defs/chord.js?v=641';
-import { slct4AudioDefs } from './defs/slct4.js?v=677';
-import { dist4AudioDefs } from './defs/dist4.js?v=470';
-import { patAudioDefs } from './defs/pat.js?v=867';
-import { markovAudioDefs } from './defs/markov.js?v=864';
-import { fmAudioDefs } from './defs/fm.js?v=459';
-import { rfAudioDefs } from './defs/rf.js?v=845';
-import { arAudioDefs } from './defs/ar.js?v=459';
-import { waveAudioDefs } from './defs/wave.js?v=459';
-import { padAudioDefs } from './defs/pad.js?v=459';
-import { countAudioDefs } from './defs/count.js?v=576';
-import { lutAudioDefs } from './defs/lut.js?v=573';
-import { matrixAudioDefs } from './defs/matrix.js?v=591';
-import { valAudioDefs } from './defs/val.js?v=614';
-import { tiltAudioDefs } from './defs/tilt.js?v=623';
-import { geoAudioDefs } from './defs/geo.js?v=786';
-import { pathAudioDefs } from './defs/path.js?v=787';
-import { particleAudioDefs } from './defs/particle.js?v=779';
-import { wave3dAudioDefs } from './defs/wave3d.js?v=816';
-import { rotateAudioDefs } from './defs/rotate.js?v=779';
-import { moveAudioDefs } from './defs/move.js?v=779';
-import { scaleAudioDefs } from './defs/scale.js?v=779';
-import { vertexAudioDefs } from './defs/vertex.js?v=779';
-import { scatterAudioDefs } from './defs/scatter.js?v=780';
-import { renderAudioDefs } from './defs/render.js?v=786';
-import { vfxAudioDefs } from './defs/vfx.js?v=779';
-import { vmixAudioDefs } from './defs/vmix.js?v=779';
-import { displayAudioDefs } from './defs/display.js?v=699';
+import { vcoAudioDefs } from './defs/vco.js';
+import { filterAudioDefs } from './defs/filter.js';
+import { ampAudioDefs } from './defs/amp.js';
+import { effectsAudioDefs } from './defs/effects.js';
+import { adsrAudioDefs } from './defs/adsr.js';
+import { LFO } from './defs/lfo.js';
+import { CLK } from './defs/clk.js';
+import { SWITCH, SH } from './defs/sh.js';
+import { MATH1, MATH2 } from './defs/math.js';
+import { ioAudioDefs } from './defs/io.js';
+import { scopeAudioDefs } from './defs/scope.js';
+import { subAudioDefs } from './defs/sub.js';
+import { controllerAudioDefs } from './defs/controllers.js';
+import { seqAudioDefs } from './defs/seq.js';
+import { chordAudioDefs } from './defs/chord.js';
+import { slct4AudioDefs } from './defs/slct4.js';
+import { dist4AudioDefs } from './defs/dist4.js';
+import { patAudioDefs } from './defs/pat.js';
+import { markovAudioDefs } from './defs/markov.js';
+import { fmAudioDefs } from './defs/fm.js';
+import { rfAudioDefs } from './defs/rf.js';
+import { arAudioDefs } from './defs/ar.js';
+import { waveAudioDefs } from './defs/wave.js';
+import { padAudioDefs } from './defs/pad.js';
+import { countAudioDefs } from './defs/count.js';
+import { lutAudioDefs } from './defs/lut.js';
+import { matrixAudioDefs } from './defs/matrix.js';
+import { valAudioDefs } from './defs/val.js';
+import { tiltAudioDefs } from './defs/tilt.js';
+import { geoAudioDefs } from './defs/geo.js';
+import { pathAudioDefs } from './defs/path.js';
+import { particleAudioDefs } from './defs/particle.js';
+import { wave3dAudioDefs } from './defs/wave3d.js';
+import { transform3dAudioDefs } from './defs/transform3d.js';
+import { vertexAudioDefs } from './defs/vertex.js';
+import { scatterAudioDefs } from './defs/scatter.js';
+import { renderAudioDefs } from './defs/render.js';
+import { vfxAudioDefs } from './defs/vfx.js';
+import { vmixAudioDefs } from './defs/vmix.js';
+import { displayAudioDefs } from './defs/display.js';
 
 export const AUDIO_REGISTRY = {
     ...vcoAudioDefs,
@@ -49,7 +50,12 @@ export const AUDIO_REGISTRY = {
     ...ampAudioDefs,
     ...effectsAudioDefs,
     ...adsrAudioDefs,
-    ...modAudioDefs,
+    LFO,
+    CLK,
+    SWITCH,
+    MATH1,
+    MATH2,
+    SH,
     ...ioAudioDefs,
     ...scopeAudioDefs,
     ...subAudioDefs,
@@ -74,9 +80,7 @@ export const AUDIO_REGISTRY = {
     ...pathAudioDefs,
     ...particleAudioDefs,
     ...wave3dAudioDefs,
-    ...rotateAudioDefs,
-    ...moveAudioDefs,
-    ...scaleAudioDefs,
+    ...transform3dAudioDefs,
     ...vertexAudioDefs,
     ...scatterAudioDefs,
     ...renderAudioDefs,

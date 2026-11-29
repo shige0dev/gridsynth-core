@@ -1,4 +1,4 @@
-import { AudioHelpers } from '../helpers.js?v=839';
+import { AudioHelpers } from '../helpers.js';
 
 export const DELAY = {
     create: (ctx, d) => {

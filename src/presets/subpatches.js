@@ -16,11 +16,6 @@ export const FACTORY_SUBPATCHES = {
                 wave_out: { pin: 'PIN10', signal: 'audio' }
             }
         },
-        pins: {
-            PIN5: { label: 'Pitch (1V/Oct)', type: 'cv_in' },
-            PIN4: { label: 'Gate In', type: 'gate_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' }
-        },
         pageData: {
             name: 'VOICE',
             slots: {
@@ -64,11 +59,6 @@ export const FACTORY_SUBPATCHES = {
                 gate_in: { pin: 'PIN4', signal: 'gate' },
                 wave_out: { pin: 'PIN10', signal: 'audio' }
             }
-        },
-        pins: {
-            PIN5: { label: 'Pitch (1V/Oct)', type: 'cv_in' },
-            PIN4: { label: 'Gate In', type: 'gate_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' }
         },
         pageData: {
             name: 'ACID BASS',
@@ -114,11 +104,6 @@ export const FACTORY_SUBPATCHES = {
                 wave_out: { pin: 'PIN10', signal: 'audio' }
             }
         },
-        pins: {
-            PIN5: { label: 'Pitch (1V/Oct)', type: 'cv_in' },
-            PIN4: { label: 'Gate In', type: 'gate_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' }
-        },
         pageData: {
             name: 'DUAL LEAD',
             slots: {
@@ -163,10 +148,6 @@ export const FACTORY_SUBPATCHES = {
                 wave_out: { pin: 'PIN10', signal: 'audio' }
             }
         },
-        pins: {
-            PIN5: { label: 'Audio In', type: 'audio_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' }
-        },
         pageData: {
             name: 'SPACE FX',
             slots: {
@@ -201,10 +182,6 @@ export const FACTORY_SUBPATCHES = {
                 gate_in: { pin: 'PIN5', signal: 'gate' },
                 wave_out: { pin: 'PIN10', signal: 'audio' }
             }
-        },
-        pins: {
-            PIN5: { label: 'Gate', type: 'gate_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' }
         },
         pageData: {
             name: 'BASS DRUM',
@@ -250,10 +227,6 @@ export const FACTORY_SUBPATCHES = {
                 gate_in: { pin: 'PIN5', signal: 'gate' },
                 wave_out: { pin: 'PIN10', signal: 'audio' }
             }
-        },
-        pins: {
-            PIN5: { label: 'Gate', type: 'gate_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' }
         },
         pageData: {
             name: 'SNARE DRUM',
@@ -308,10 +281,6 @@ export const FACTORY_SUBPATCHES = {
                 gate_in: { pin: 'PIN5', signal: 'gate' },
                 wave_out: { pin: 'PIN10', signal: 'audio' }
             }
-        },
-        pins: {
-            PIN5: { label: 'Gate', type: 'gate_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' }
         },
         pageData: {
             name: 'BASS DRUM 2',
@@ -374,10 +343,6 @@ export const FACTORY_SUBPATCHES = {
                 wave_out: { pin: 'PIN10', signal: 'audio' }
             }
         },
-        pins: {
-            PIN5: { label: 'Gate', type: 'gate_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' }
-        },
         pageData: {
             name: 'HI-HAT',
             slots: {
@@ -418,10 +383,6 @@ export const FACTORY_SUBPATCHES = {
                 gate_in: { pin: 'PIN5', signal: 'gate' },
                 wave_out: { pin: 'PIN10', signal: 'audio' }
             }
-        },
-        pins: {
-            PIN5: { label: 'Gate', type: 'gate_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' }
         },
         pageData: {
             name: 'HAND CLAP',
@@ -478,10 +439,6 @@ export const FACTORY_SUBPATCHES = {
                 wave_out: { pin: 'PIN10', signal: 'audio' }
             }
         },
-        pins: {
-            PIN5: { label: 'Gate', type: 'gate_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' }
-        },
         pageData: {
             name: 'LOW TOM',
             slots: {
@@ -530,10 +487,6 @@ export const FACTORY_SUBPATCHES = {
                 wave_out: { pin: 'PIN10', signal: 'audio' }
             }
         },
-        pins: {
-            PIN5: { label: 'Gate', type: 'gate_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' }
-        },
         pageData: {
             name: 'METALLIC PERC',
             slots: {
@@ -574,10 +527,6 @@ export const FACTORY_SUBPATCHES = {
                 gate_in: { pin: 'PIN5', signal: 'gate' },
                 wave_out: { pin: 'PIN10', signal: 'audio' }
             }
-        },
-        pins: {
-            PIN5: { label: 'Gate', type: 'gate_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' }
         },
         pageData: {
             name: 'SUB KICK',
@@ -624,10 +573,6 @@ export const FACTORY_SUBPATCHES = {
                 wave_out: { pin: 'PIN10', signal: 'audio' }
             }
         },
-        pins: {
-            PIN5: { label: 'Gate', type: 'gate_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' }
-        },
         pageData: {
             name: 'RIM SHOT',
             slots: {
@@ -668,10 +613,6 @@ export const FACTORY_SUBPATCHES = {
                 gate_in: { pin: 'PIN5', signal: 'gate' },
                 wave_out: { pin: 'PIN10', signal: 'audio' }
             }
-        },
-        pins: {
-            PIN5: { label: 'Gate', type: 'gate_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' }
         },
         pageData: {
             name: 'GHOST SNARE',
@@ -714,10 +655,6 @@ export const FACTORY_SUBPATCHES = {
                 wave_out: { pin: 'PIN10', signal: 'audio' }
             }
         },
-        pins: {
-            PIN5: { label: 'Gate', type: 'gate_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' }
-        },
         pageData: {
             name: 'SOFT HAT',
             slots: {
@@ -758,10 +695,6 @@ export const FACTORY_SUBPATCHES = {
                 gate_in: { pin: 'PIN5', signal: 'gate' },
                 wave_out: { pin: 'PIN10', signal: 'audio' }
             }
-        },
-        pins: {
-            PIN5: { label: 'Gate', type: 'gate_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' }
         },
         pageData: {
             name: 'OPEN HAT',
@@ -804,10 +737,6 @@ export const FACTORY_SUBPATCHES = {
                 wave_out: { pin: 'PIN10', signal: 'audio' }
             }
         },
-        pins: {
-            PIN5: { label: 'Gate', type: 'gate_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' }
-        },
         pageData: {
             name: 'COWBELL',
             slots: {
@@ -848,10 +777,6 @@ export const FACTORY_SUBPATCHES = {
                 gate_in: { pin: 'PIN5', signal: 'gate' },
                 wave_out: { pin: 'PIN10', signal: 'audio' }
             }
-        },
-        pins: {
-            PIN5: { label: 'Gate', type: 'gate_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' }
         },
         pageData: {
             name: 'HIGH TOM',
@@ -901,10 +826,6 @@ export const FACTORY_SUBPATCHES = {
                 wave_out: { pin: 'PIN10', signal: 'audio' }
             }
         },
-        pins: {
-            PIN5: { label: 'Gate', type: 'gate_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' }
-        },
         pageData: {
             name: 'HIGH PERC',
             slots: {
@@ -945,10 +866,6 @@ export const FACTORY_SUBPATCHES = {
                 gate_in: { pin: 'PIN5', signal: 'gate' },
                 wave_out: { pin: 'PIN10', signal: 'audio' }
             }
-        },
-        pins: {
-            PIN5: { label: 'Gate', type: 'gate_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' }
         },
         pageData: {
             name: 'CRASH CYMBAL',
@@ -997,10 +914,6 @@ export const FACTORY_SUBPATCHES = {
                 cv_out: { pin: 'PIN10', signal: 'cv' }
             }
         },
-        pins: {
-            PIN5: { label: 'CV In', type: 'cv_in' },
-            PIN10: { label: 'CV Out', type: 'cv_out' }
-        },
         pageData: {
             name: 'MAP',
             slots: {
@@ -1045,13 +958,6 @@ export const FACTORY_SUBPATCHES = {
                 mod_out: { pin: 'PIN11', signal: 'audio' }
             }
         },
-        pins: {
-            PIN5: { label: 'Pitch (1V/Oct)', type: 'cv_in' },
-            PIN4: { label: 'Mod Depth CV', type: 'cv_in' },
-            PIN3: { label: 'Fold CV', type: 'cv_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' },
-            PIN11: { label: 'Mod Out', type: 'audio_out' }
-        },
         pageData: {
             name: 'SOURCE',
             slots: {
@@ -1094,11 +1000,6 @@ export const FACTORY_SUBPATCHES = {
                 cv_in: { pin: 'PIN4', signal: 'cv' },
                 wave_out: { pin: 'PIN10', signal: 'audio' }
             }
-        },
-        pins: {
-            PIN5: { label: 'Audio In', type: 'audio_in' },
-            PIN4: { label: 'CV In', type: 'cv_in' },
-            PIN10: { label: 'Audio Out', type: 'audio_out' }
         },
         pageData: {
             name: 'LPG',

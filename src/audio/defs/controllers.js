@@ -1,4 +1,4 @@
-import { parseKeyNoteToCv, SCALE_PRESETS } from '../../core/musical.js?v=367';
+import { parseKeyNoteToCv, SCALE_PRESETS } from '../../core/musical.js';
 
 function resolveKeyCv(d) {
     if (!d) return 1.0;

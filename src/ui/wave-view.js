@@ -240,16 +240,16 @@ export const WaveView = {
         const startX = PAD_X + Math.max(0, Math.min(1, effStart)) * INNER_W;
         const endX = PAD_X + Math.max(0, Math.min(1, effEnd)) * INNER_W;
 
-        const startLine = targetModal.querySelector('#wave-eff-start-line') || targetModal.querySelector('#wave-start-line');
-        const startBadge = targetModal.querySelector('#wave-eff-start-badge') || targetModal.querySelector('#wave-start-badge');
-        const startText = targetModal.querySelector('#wave-eff-start-text') || targetModal.querySelector('#wave-start-text');
+        const startLine = targetModal.querySelector('#wave-eff-start-line');
+        const startBadge = targetModal.querySelector('#wave-eff-start-badge');
+        const startText = targetModal.querySelector('#wave-eff-start-text');
         if (startLine) { startLine.setAttribute('x1', startX.toFixed(1)); startLine.setAttribute('x2', startX.toFixed(1)); }
         if (startBadge) startBadge.setAttribute('x', (startX - 5).toFixed(1));
         if (startText) startText.setAttribute('x', startX.toFixed(1));
 
-        const endLine = targetModal.querySelector('#wave-eff-end-line') || targetModal.querySelector('#wave-end-line');
-        const endBadge = targetModal.querySelector('#wave-eff-end-badge') || targetModal.querySelector('#wave-end-badge');
-        const endText = targetModal.querySelector('#wave-eff-end-text') || targetModal.querySelector('#wave-end-text');
+        const endLine = targetModal.querySelector('#wave-eff-end-line');
+        const endBadge = targetModal.querySelector('#wave-eff-end-badge');
+        const endText = targetModal.querySelector('#wave-eff-end-text');
         if (endLine) { endLine.setAttribute('x1', endX.toFixed(1)); endLine.setAttribute('x2', endX.toFixed(1)); }
         if (endBadge) endBadge.setAttribute('x', (endX - 5).toFixed(1));
         if (endText) endText.setAttribute('x', endX.toFixed(1));
@@ -257,13 +257,13 @@ export const WaveView = {
         const cvStartX = PAD_X + Math.max(0, Math.min(1, bounds.rawStart)) * INNER_W;
         const cvEndX = PAD_X + Math.max(0, Math.min(1, bounds.rawEnd)) * INNER_W;
 
-        const cvStartLine = targetModal.querySelector('#wave-raw-start-line') || targetModal.querySelector('#wave-cv-start-line');
-        const cvStartNotch = targetModal.querySelector('#wave-raw-start-notch') || targetModal.querySelector('#wave-cv-start-notch');
+        const cvStartLine = targetModal.querySelector('#wave-raw-start-line');
+        const cvStartNotch = targetModal.querySelector('#wave-raw-start-notch');
         if (cvStartLine) { cvStartLine.style.display = 'block'; cvStartLine.setAttribute('x1', cvStartX.toFixed(1)); cvStartLine.setAttribute('x2', cvStartX.toFixed(1)); }
         if (cvStartNotch) { cvStartNotch.style.display = 'block'; cvStartNotch.setAttribute('points', `${cvStartX.toFixed(1)},${PAD_Y} ${cvStartX.toFixed(1)},${(PAD_Y + 6).toFixed(1)} ${(cvStartX + 5.5).toFixed(1)},${(PAD_Y + 3).toFixed(1)}`); }
 
-        const cvEndLine = targetModal.querySelector('#wave-raw-end-line') || targetModal.querySelector('#wave-cv-end-line');
-        const cvEndNotch = targetModal.querySelector('#wave-raw-end-notch') || targetModal.querySelector('#wave-cv-end-notch');
+        const cvEndLine = targetModal.querySelector('#wave-raw-end-line');
+        const cvEndNotch = targetModal.querySelector('#wave-raw-end-notch');
         if (cvEndLine) { cvEndLine.style.display = 'block'; cvEndLine.setAttribute('x1', cvEndX.toFixed(1)); cvEndLine.setAttribute('x2', cvEndX.toFixed(1)); }
         if (cvEndNotch) { cvEndNotch.style.display = 'block'; cvEndNotch.setAttribute('points', `${cvEndX.toFixed(1)},${PAD_Y} ${cvEndX.toFixed(1)},${(PAD_Y + 6).toFixed(1)} ${(cvEndX - 5.5).toFixed(1)},${(PAD_Y + 3).toFixed(1)}`); }
 

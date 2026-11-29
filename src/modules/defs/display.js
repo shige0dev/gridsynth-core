@@ -1,6 +1,6 @@
 // src/modules/defs/display.js
 // DISPLAY - Pure Daisy-Chain Video Viewport (Auto-Tile N x N Grid)
-import { UIHelpers } from '../../ui/helpers.js?v=351';
+import { UIHelpers } from '../../ui/helpers.js';
 
 export const DISPLAY = {
     color: 'emerald',

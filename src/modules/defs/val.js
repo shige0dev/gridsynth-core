@@ -1,5 +1,5 @@
-import { UIHelpers } from '../../ui/helpers.js?v=351';
-import { cvToNoteName } from '../../core/musical.js?v=367';
+import { UIHelpers } from '../../ui/helpers.js';
+import { cvToNoteName } from '../../core/musical.js';
 
 export const VALUE = {
     color: 'amber',

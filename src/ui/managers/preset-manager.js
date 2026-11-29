@@ -1,7 +1,7 @@
-import { safeClone, parseConn } from '../../core/utils.js?v=854';
-import { parsePatch, exportPatch, createDefaultPatchData } from '../../core/patch.js?v=854';
-import { getDefaultPresets } from '../../presets/default.js?v=864';
-import { JsonIoDialog } from '../json-io-dialog.js?v=459';
+import { safeClone } from '../../core/utils.js';
+import { parsePatch, exportPatch, createDefaultPatchData } from '../../core/patch.js';
+import { getDefaultPresets } from '../../presets/default.js';
+import { JsonIoDialog } from '../dialogs/json-io-dialog.js';
 
 export class PresetManager {
     showImportError(opts) {
@@ -672,7 +672,6 @@ export class PresetManager {
             if (typeof lucide !== 'undefined') lucide.createIcons();
         });
         document.getElementById('close-preset-bg')?.addEventListener('click', () => document.getElementById('preset-manager-modal')?.classList.add('hidden'));
-        document.getElementById('close-preset-modal-btn')?.addEventListener('click', () => document.getElementById('preset-manager-modal')?.classList.add('hidden'));
         document.getElementById('preset-new-top-btn')?.addEventListener('click', () => this.createNewPatch());
         document.getElementById('preset-save-top-btn')?.addEventListener('click', () => this.saveCurrentPatch());
         document.getElementById('preset-saveas-top-btn')?.addEventListener('click', async () => {
@@ -684,7 +683,6 @@ export class PresetManager {
         document.getElementById('preset-export-top-btn')?.addEventListener('click', () => this.openJsonExportModal());
         document.getElementById('preset-import-top-btn')?.addEventListener('click', () => this.openJsonImportModal());
         document.getElementById('preset-ai-spec-top-btn')?.addEventListener('click', () => this.openAiSpecModal());
-        document.getElementById('main-ai-spec-btn')?.addEventListener('click', () => this.openAiSpecModal());
         document.getElementById('preset-about-btn')?.addEventListener('click', (e) => {
             e.stopPropagation();
             document.getElementById('about-modal')?.classList.remove('hidden');

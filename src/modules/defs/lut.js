@@ -1,4 +1,4 @@
-import { UIHelpers } from '../../ui/helpers.js?v=351';
+import { UIHelpers } from '../../ui/helpers.js';
 
 export const LUT = {
     color: 'teal',

@@ -1,5 +1,5 @@
 import { AudioHelpers } from '../helpers.js';
-import { parsePatternToTokens, tokensToCycles, getPatternCycleCount } from '../../core/pat-tokens.js?v=865';
+import { parsePatternToTokens, tokensToCycles, getPatternCycleCount } from '../../core/pat-tokens.js';
 
 function getCycles(d) {
     if (typeof d.pattern === 'string' && (!d._tokens || d._parsedPattern !== d.pattern)) {

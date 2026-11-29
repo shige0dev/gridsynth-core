@@ -1,5 +1,5 @@
-import { MODULE_REGISTRY } from '../modules/registry.js?v=512';
-import { parseConn, isSameConn, safeClone } from './utils.js?v=459';
+import { MODULE_REGISTRY } from '../modules/registry.js';
+import { parseConn, isSameConn, safeClone } from './utils.js';
 import { FACTORY_SUBPATCHES } from '../presets/subpatches.js';
 
 function parseCableArgs(arg1, arg2) {

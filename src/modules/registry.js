@@ -3,45 +3,46 @@
  * Aggregates all modular definitions from ./defs/*.
  */
 
-import { vcoDefs } from './defs/vco.js?v=871';
-import { filterDefs } from './defs/filter.js?v=838';
-import { ampDefs } from './defs/amp.js?v=810';
-import { effectsDefs } from './defs/effects.js?v=839';
-import { adsrDefs, ADSR_CURVES } from './defs/adsr.js?v=351';
-import { modDefs } from './defs/mod.js?v=852';
-import { ioDefs } from './defs/io.js?v=424';
-import { scopeDefs } from './defs/scope.js?v=845';
-import { subDefs } from './defs/sub.js?v=844';
-import { controllerDefs } from './defs/controllers.js?v=845';
-import { seqDefs } from './defs/seq.js?v=864';
-import { chordDefs } from './defs/chord.js?v=641';
-import { slct4Defs } from './defs/slct4.js?v=677';
-import { dist4Defs } from './defs/dist4.js?v=470';
-import { patDefs } from './defs/pat.js?v=867';
-import { markovDefs } from './defs/markov.js?v=861';
-import { fmDefs } from './defs/fm.js?v=803';
-import { rfDefs } from './defs/rf.js?v=845';
-import { arDefs } from './defs/ar.js?v=396';
-import { waveDefs } from './defs/wave.js?v=402';
-import { padDefs } from './defs/pad.js?v=618';
-import { countDefs } from './defs/count.js?v=852';
-import { lutDefs } from './defs/lut.js?v=619';
-import { matrixDefs } from './defs/matrix.js?v=619';
-import { valDefs } from './defs/val.js?v=618';
-import { tiltDefs } from './defs/tilt.js?v=623';
-import { geoDefs } from './defs/geo.js?v=787';
-import { pathDefs } from './defs/path.js?v=787';
-import { particleDefs } from './defs/particle.js?v=845';
-import { wave3dDefs } from './defs/wave3d.js?v=814';
-import { rotateDefs } from './defs/rotate.js?v=779';
-import { moveDefs } from './defs/move.js?v=701';
-import { scaleDefs } from './defs/scale.js?v=702';
-import { vertexDefs } from './defs/vertex.js?v=773';
-import { scatterDefs } from './defs/scatter.js?v=714';
-import { renderDefs } from './defs/render.js?v=779';
-import { vfxDefs } from './defs/vfx.js?v=779';
-import { vmixDefs } from './defs/vmix.js?v=753';
-import { displayDefs } from './defs/display.js?v=699';
+import { vcoDefs } from './defs/vco.js';
+import { filterDefs } from './defs/filter.js';
+import { ampDefs } from './defs/amp.js';
+import { effectsDefs } from './defs/effects.js';
+import { adsrDefs, ADSR_CURVES } from './defs/adsr.js';
+import { LFO } from './defs/lfo.js';
+import { CLK } from './defs/clk.js';
+import { SWITCH, SH } from './defs/sh.js';
+import { MATH1, MATH2 } from './defs/math.js';
+import { ioDefs } from './defs/io.js';
+import { scopeDefs } from './defs/scope.js';
+import { subDefs } from './defs/sub.js';
+import { controllerDefs } from './defs/controllers.js';
+import { seqDefs } from './defs/seq.js';
+import { chordDefs } from './defs/chord.js';
+import { slct4Defs } from './defs/slct4.js';
+import { dist4Defs } from './defs/dist4.js';
+import { patDefs } from './defs/pat.js';
+import { markovDefs } from './defs/markov.js';
+import { fmDefs } from './defs/fm.js';
+import { rfDefs } from './defs/rf.js';
+import { arDefs } from './defs/ar.js';
+import { waveDefs } from './defs/wave.js';
+import { padDefs } from './defs/pad.js';
+import { countDefs } from './defs/count.js';
+import { lutDefs } from './defs/lut.js';
+import { matrixDefs } from './defs/matrix.js';
+import { valDefs } from './defs/val.js';
+import { tiltDefs } from './defs/tilt.js';
+import { geoDefs } from './defs/geo.js';
+import { pathDefs } from './defs/path.js';
+import { particleDefs } from './defs/particle.js';
+import { wave3dDefs } from './defs/wave3d.js';
+import { transform3dDefs } from './defs/transform3d.js';
+import { vertexDefs } from './defs/vertex.js';
+import { scatterDefs } from './defs/scatter.js';
+import { renderDefs } from './defs/render.js';
+import { vfxDefs } from './defs/vfx.js';
+import { vmixDefs } from './defs/vmix.js';
+import { displayDefs } from './defs/display.js';
 
 export const MODULE_REGISTRY = {
     ...vcoDefs,
@@ -49,7 +50,12 @@ export const MODULE_REGISTRY = {
     ...ampDefs,
     ...effectsDefs,
     ...adsrDefs,
-    ...modDefs,
+    LFO,
+    CLK,
+    SWITCH,
+    MATH1,
+    MATH2,
+    SH,
     ...ioDefs,
     ...scopeDefs,
     ...subDefs,
@@ -74,9 +80,7 @@ export const MODULE_REGISTRY = {
     ...pathDefs,
     ...particleDefs,
     ...wave3dDefs,
-    ...rotateDefs,
-    ...moveDefs,
-    ...scaleDefs,
+    ...transform3dDefs,
     ...vertexDefs,
     ...scatterDefs,
     ...renderDefs,

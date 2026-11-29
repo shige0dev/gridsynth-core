@@ -1,23 +1,14 @@
 // src/core/pat-tokens.js
 // Token tree (AST) parser, serializer, and manipulation utilities for PAT modules
 
-import { noteToCv } from './musical.js?v=367';
+import { noteToCv, NOTE_SEMITONES } from './musical.js';
 
-const NOTE_SEMITONES_MAP = {
-    'c': 0, 'c#': 1, 'db': 1,
-    'd': 2, 'd#': 3, 'eb': 3,
-    'e': 4,
-    'f': 5, 'f#': 6, 'gb': 6,
-    'g': 7, 'g#': 8, 'ab': 8,
-    'a': 9, 'a#': 10, 'bb': 10,
-    'b': 11
-};
 const SEMITONE_NOTES = ['c', 'c#', 'd', 'eb', 'e', 'f', 'f#', 'g', 'ab', 'a', 'bb', 'b'];
 
 export function noteToMidiNum(noteStr) {
     if (!noteStr) return 48;
     const s = String(noteStr).trim().toLowerCase();
-    const semi = NOTE_SEMITONES_MAP[s.slice(0, s.length > 2 && (s[1] === '#' || s[1] === 'b') ? 2 : 1)];
+    const semi = NOTE_SEMITONES[s.slice(0, s.length > 2 && (s[1] === '#' || s[1] === 'b') ? 2 : 1)];
     if (semi === undefined) return 48;
     const oct = parseInt(s.slice(s.length > 2 && (s[1] === '#' || s[1] === 'b') ? 2 : 1), 10);
     return ((isNaN(oct) ? 2 : oct) + 1) * 12 + semi;
@@ -422,3 +413,20 @@ export function tokensToCycles(tokens, maxCycles = 16) {
 
 
 
+
+/**
+ * Built-in Strudel Presets (8 Selected House & Percussion Grooves)
+ */
+export const STRUDEL_PRESETS = [
+    // --- House Basslines ---
+    { name: 'Classic 90s Offbeat', pattern: '[~ c2] [~ c2] [~ c2] [~ <c2 eb2>]', desc: '90s王道の裏打ちハウス・ベースライン' },
+    { name: '16-Step Octaves', pattern: '[c2 c2 c2 c2] [c2 c2 c2 c3] [c2 c2 c2 c2] [c2 c2 c2 c4]', desc: '4拍×4ステップのオクターブ跳躍ベース' },
+    { name: 'Deep House Sync', pattern: 'c2 [~ c2] ~ [c2 <eb2 g2>] [~ c2] ~ [c2 <bb1 d2>]', desc: 'シンコペーションと周回展開のディープハウス' },
+    { name: 'Chicago Jackin', pattern: '[c2 c2] ~ [c2 eb2] [~ c2] [c2 <g2 bb2>] ~ [eb2 c2] <~ c2>', desc: '16分の跳ねとドライブ感のあるシカゴスタイル' },
+    { name: 'Garage / 2-Step', pattern: 'c2 ~ [~ c2] ~ ~ [c2 <f2 eb2>] ~ [c2*2]', desc: '独特の間（スペース）を活かしたガラージ・サブベース' },
+
+    // --- Percussion & Drums ---
+    { name: '909 Hats & Ride', pattern: '[~ c4] [c4*2 c4] [~ c4] [c4 <c4*2 c4*3>]', desc: '裏打ちオープンハットとゴースト連打' },
+    { name: 'House Shaker', pattern: '[c4 c4*2] [c4 ~] [c4*2 c4] [<c4 d4> c4]', desc: 'グルーヴをドライブさせるシェイカー・パーカッション' },
+    { name: 'Syncopated Clap', pattern: '~ [c3 ~] ~ [c3 <~ c3*2>]', desc: '2・4拍バックビートと変則ゴーストショット' }
+];

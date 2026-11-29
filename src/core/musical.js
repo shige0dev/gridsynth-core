@@ -63,27 +63,6 @@ export const getScaleNotesInOctave = (root = 0, mask = [1, 1, 1, 1, 1, 1, 1, 1, 
     return notes.length > 0 ? notes : [((root % 12) + 12) % 12];
 };
 
-export const quantizeCvToEqualScale = (inCv, root = 0, mask = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]) => {
-    const scaleNotes = getScaleNotesInOctave(root, mask);
-    const N = scaleNotes.length;
-    const oct = Math.floor(inCv);
-    let frac = inCv - oct;
-    if (frac < 0) frac = 0;
-    if (frac >= 1) frac = 0.999999;
-    const sliceIdx = Math.min(N - 1, Math.max(0, Math.floor(frac * N)));
-    const targetSemi = scaleNotes[sliceIdx];
-    return {
-        cv: oct + (targetSemi / 12.0),
-        sliceIdx,
-        numSlices: N,
-        targetSemi
-    };
-};
-
-export const quantizeCvToScale = (inCv, root = 0, mask = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]) => {
-    return quantizeCvToEqualScale(inCv, root, mask).cv;
-};
-
 export const midiToNoteName = (midi) => {
     const m = Math.round(midi);
     const n = NOTES[((m % 12) + 12) % 12];

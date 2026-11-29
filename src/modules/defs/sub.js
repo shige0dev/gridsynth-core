@@ -1,5 +1,5 @@
-import { UIHelpers } from '../../ui/helpers.js?v=297';
-import { normalizeSubPort, sanitizeSubPortAlias } from '../../core/sub-utils.js?v=844';
+import { UIHelpers } from '../../ui/helpers.js';
+import { normalizeSubPort, sanitizeSubPortAlias } from '../../core/sub-utils.js';
 
 export const SUB = {
     color: 'cyan',

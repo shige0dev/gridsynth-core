@@ -58,8 +58,8 @@ export const RF = {
         ], { gapCls: 'gap-2', theme: 'cv' })}</div>`;
     },
     renderModal: (m, ctx) => {
-        const isTimePatched = ctx?.patched?.has('time_cv') || ctx?.patched?.has('cv_time');
-        const isPeakPatched = ctx?.patched?.has('peak_cv') || ctx?.patched?.has('cv_peak');
+        const isTimePatched = UIHelpers.hasAnyPort(ctx, ['time_cv', 'cv_time']);
+        const isPeakPatched = UIHelpers.hasAnyPort(ctx, ['peak_cv', 'cv_peak']);
 
         const timeDisp = isTimePatched ? 'EXT' : UIHelpers.formatTime(m.time ?? 0.2);
         const peakDisp = isPeakPatched ? 'EXT' : `${Math.round((m.peak ?? 0.5) * 100)}%`;
@@ -80,9 +80,9 @@ export const RF = {
 
                 <!-- Vertical Sliders: TIME, PEAK, LEVEL (Standard GridSynth VSlider Rule) -->
                 <div class="flex items-center justify-around py-1 bg-slate-950/60 p-1 rounded-xl border border-slate-800/80 gap-1">
-                    ${UIHelpers.createVSliderHTML('rf-slider-time', 'TIME', 0.0, 2.0, 0.005, m.time ?? 0.2, 'time', 'amber', isTimePatched, timeDisp, 2.5)}
-                    ${UIHelpers.createVSliderHTML('rf-slider-peak', 'PEAK', 0.01, 0.99, 0.01, m.peak ?? 0.5, 'shape', 'amber', isPeakPatched, peakDisp, 1)}
-                    ${UIHelpers.createVSliderHTML('rf-slider-level', 'LEVEL', 0.0, 1.0, 0.01, m.level ?? 1.0, 'lvl', 'amber', false, lvlDisp, 1)}
+                    ${UIHelpers.createVSliderHTML('rf-slider-time', 'TIME', 0.002, 2.0, 0.001, m.time ?? 0.2, 'time', 'amber', isTimePatched, timeDisp, true)}
+                    ${UIHelpers.createVSliderHTML('rf-slider-peak', 'PEAK', 0.01, 0.99, 0.01, m.peak ?? 0.5, 'shape', 'amber', isPeakPatched, peakDisp, false)}
+                    ${UIHelpers.createVSliderHTML('rf-slider-level', 'LEVEL', 0.0, 1.0, 0.01, m.level ?? 1.0, 'lvl', 'amber', false, lvlDisp, false)}
                 </div>
 
                 <!-- Manual Trigger Button -->
@@ -104,18 +104,18 @@ export const RF = {
             cb();
         };
 
-        const isTimePatched = ctx?.patched?.has('time_cv') || ctx?.patched?.has('cv_time');
-        const isPeakPatched = ctx?.patched?.has('peak_cv') || ctx?.patched?.has('cv_peak');
+        const isTimePatched = UIHelpers.hasAnyPort(ctx, ['time_cv', 'cv_time']);
+        const isPeakPatched = UIHelpers.hasAnyPort(ctx, ['peak_cv', 'cv_peak']);
 
         if (!isTimePatched) {
-            UIHelpers.bindSlider('rf-slider-time', UIHelpers.formatTime, v => { m.time = v; onSliderChange(); }, 2.5, 0.0, 2.0);
+            UIHelpers.bindSlider('rf-slider-time', UIHelpers.formatTime, v => { m.time = v; onSliderChange(); }, true, 0.002, 2.0);
         }
 
         if (!isPeakPatched) {
-            UIHelpers.bindSlider('rf-slider-peak', v => `${Math.round(v * 100)}%`, v => { m.peak = v; onSliderChange(); }, 1, 0.01, 0.99);
+            UIHelpers.bindSlider('rf-slider-peak', v => `${Math.round(v * 100)}%`, v => { m.peak = v; onSliderChange(); }, false, 0.01, 0.99);
         }
 
-        UIHelpers.bindSlider('rf-slider-level', v => `${Math.round(v * 100)}%`, v => { m.level = v; onSliderChange(); }, 1, 0.0, 1.0);
+        UIHelpers.bindSlider('rf-slider-level', v => `${Math.round(v * 100)}%`, v => { m.level = v; onSliderChange(); }, false, 0.0, 1.0);
 
         if (trigBtn) {
             trigBtn.addEventListener('click', () => {

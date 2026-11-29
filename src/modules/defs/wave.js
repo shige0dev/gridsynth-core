@@ -1,8 +1,8 @@
 // src/modules/defs/wave.js
-import { UIHelpers } from '../../ui/helpers.js?v=351';
-import { WaveCodec } from '../../audio/wave-codec.js?v=351';
-import { WaveView } from '../../ui/wave-view.js?v=351';
-import { WaveModal } from '../../ui/wave-modal.js?v=402';
+import { UIHelpers } from '../../ui/helpers.js';
+import { WaveCodec } from '../../audio/wave-codec.js';
+import { WaveView } from '../../ui/wave-view.js';
+import { WaveModal } from '../../ui/wave-modal.js';
 
 export const WAVE = {
     color: 'cyan',

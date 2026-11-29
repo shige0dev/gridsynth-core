@@ -1,8 +1,8 @@
-export const APP_VERSION = 'v1.0.0873';
+export const APP_VERSION = 'v1.0.0878';
 
-import { SynthEngine } from './audio/engine.js?v=873';
-import { UIController } from './ui/controller.js?v=873';
-import { initExternalAPI } from './core/api.js?v=679';
+import { SynthEngine } from './audio/engine.js?v=878';
+import { UIController } from './ui/controller.js?v=878';
+import { initExternalAPI } from './core/api.js';
 
 function applyDeviceMode() {
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || 
