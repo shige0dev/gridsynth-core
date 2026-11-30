@@ -265,9 +265,11 @@ export const PAT = {
                         <div class="flex items-center bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800 gap-1" title="小節数 (BAR)">
                             <span class="text-[7px] text-slate-400 uppercase font-mono font-bold">BAR</span>
                             <select id="pat-bars-${uid}" class="bg-slate-900 text-cyan-300 font-mono text-[8px] font-bold border border-slate-700 rounded px-1 py-0.5">
+                                <option value="0.0625" ${isBar(0.0625)}>/16</option><option value="0.125" ${isBar(0.125)}>/8</option>
                                 <option value="0.25" ${isBar(0.25)}>/4</option><option value="0.5" ${isBar(0.5)}>/2</option>
                                 <option value="1" ${isBar(1)}>x1</option><option value="2" ${isBar(2)}>x2</option>
                                 <option value="4" ${isBar(4)}>x4</option><option value="8" ${isBar(8)}>x8</option>
+                                <option value="16" ${isBar(16)}>x16</option>
                             </select>
                         </div>
                         <div class="flex items-center bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800 gap-1">
