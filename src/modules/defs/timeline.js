@@ -84,15 +84,15 @@ function buildStatusText(m) {
     const selIds = Array.isArray(m._selIds) ? m._selIds : [];
     const selectedEvents = m.events.filter(ev => selIds.includes(ev._id));
     const primaryEv = selectedEvents[0] || null;
-    if (m._selectMode && selectedEvents.length > 0) {
+    if (selectedEvents.length > 1) {
         const minT = Math.min(...selectedEvents.map(e => e.tick));
         const maxEnd = Math.max(...selectedEvents.map(e => e.tick + e.len));
         return `SEL:${selectedEvents.length} (${maxEnd - minT}t) · TAP=DEL / DRAG=MOVE`;
     }
     if (primaryEv) {
-        return `${formatBeatPos(primaryEv.tick)} | ${UIHelpers.midiToNoteName(primaryEv.midi)} | ${formatLenLabel(primaryEv.len)}`;
+        return `${formatBeatPos(primaryEv.tick)} | ${UIHelpers.midiToNoteName(primaryEv.midi)} | ${formatLenLabel(primaryEv.len)} · TAP=DEL`;
     }
-    return 'TAP TO ADD · HOLD NOTE TO SELECT';
+    return 'TAP LANE TO ADD · TAP NOTE TO SELECT';
 }
 
 function hasTimeOverlap(tickA, lenA, tickB, lenB) {
@@ -123,7 +123,6 @@ function buildLaneGridAndNotesHtml(m, uid) {
     const total = bars * TICKS_PER_BAR;
     const qTicks = m.quantize || 24;
     const selIds = Array.isArray(m._selIds) ? m._selIds : [];
-    const isSelectMode = Boolean(m._selectMode);
 
     // 12 horizontal semitone bands (top = B [11], bottom = C [0])
     let pitchRowsHtml = '';
@@ -169,9 +168,7 @@ function buildLaneGridAndNotesHtml(m, uid) {
         const color = getOctColor(ev.midi);
         const isSel = selIds.includes(ev._id);
         const selRing = isSel
-            ? (isSelectMode
-                ? 'ring-2 ring-amber-300 shadow-[0_0_8px_rgba(251,191,36,0.9)]'
-                : 'ring-2 ring-white shadow-[0_0_8px_rgba(255,255,255,0.9)]')
+            ? 'ring-2 ring-amber-300 shadow-[0_0_8px_rgba(251,191,36,0.9)]'
             : 'opacity-90';
         return `
             <div class="tl-note absolute flex items-center cursor-pointer ${isSel ? 'z-20' : 'z-10'}"
@@ -208,7 +205,7 @@ function buildScrollbarMinimapHtml(m) {
         const leftPct = (ev.tick / total) * 100;
         const widthPct = Math.max(1.2, Math.min(100 - leftPct, (ev.len / total) * 100));
         const isSel = selIds.includes(ev._id);
-        const col = isSel ? '#ffffff' : getOctColor(ev.midi);
+        const col = isSel ? '#fde047' : getOctColor(ev.midi);
         return `<div class="absolute h-[2px] pointer-events-none" style="left:${leftPct.toFixed(3)}%; width:${widthPct.toFixed(3)}%; top:${topPct.toFixed(1)}%; background:${col};"></div>`;
     }).join('');
 
@@ -304,8 +301,8 @@ export const TIMELINE = {
         const qTicks = m.quantize || 24;
         const jogMode = m._jogMode || 'pitch'; // 'pitch' | 'len' | 'shift' | 'stretch'
         const selIds = Array.isArray(m._selIds) ? m._selIds : [];
-        const isSelectMode = Boolean(m._selectMode);
         const selectedEvents = m.events.filter(ev => selIds.includes(ev._id));
+        const hasSel = selectedEvents.length > 0;
         const primaryEv = selectedEvents[0] || null;
         const statusText = buildStatusText(m);
 
@@ -343,9 +340,9 @@ export const TIMELINE = {
                     </div>
                 </div>
 
-                <!-- Row 2: Status & Octave Legend (No manual group button; long-press enters selection mode) -->
-                <div class="flex items-center justify-between px-1.5 py-0.5 bg-slate-950/80 rounded border ${isSelectMode ? 'border-amber-500/70' : 'border-slate-800/80'} min-h-[22px] gap-1">
-                    <span id="tl-status-${uid}" class="text-[8px] font-mono font-bold ${isSelectMode ? 'text-amber-300' : primaryEv ? 'text-cyan-300' : 'text-slate-500'} truncate">${statusText}</span>
+                <!-- Row 2: Status & Octave Legend -->
+                <div class="flex items-center justify-between px-1.5 py-0.5 bg-slate-950/80 rounded border ${hasSel ? 'border-amber-500/70' : 'border-slate-800/80'} min-h-[22px] gap-1">
+                    <span id="tl-status-${uid}" class="text-[8px] font-mono font-bold ${hasSel ? 'text-amber-300' : 'text-slate-500'} truncate">${statusText}</span>
                     <div class="flex items-center gap-0.5 shrink-0" title="Octave 1-8 Colors">
                         ${OCT_COLORS.map((col, idx) => `<span class="w-1.5 h-1.5 rounded-full" style="background:${col}; opacity:${primaryEv && Math.floor((primaryEv.midi - 24) / 12) === idx ? '1' : '0.35'}"></span>`).join('')}
                     </div>
@@ -362,7 +359,7 @@ export const TIMELINE = {
                             <span>C</span>
                         </div>
                         <!-- Scrollable Viewport -->
-                        <div id="tl-viewport-${uid}" class="relative flex-1 h-[120px] bg-slate-950 border ${isSelectMode ? 'border-amber-500/60' : 'border-slate-700/90'} rounded overflow-x-auto overflow-y-hidden no-scrollbar cursor-crosshair touch-pan-x">
+                        <div id="tl-viewport-${uid}" class="relative flex-1 h-[120px] bg-slate-950 border ${hasSel ? 'border-amber-500/60' : 'border-slate-700/90'} rounded overflow-x-auto overflow-y-hidden no-scrollbar cursor-crosshair touch-pan-x">
                             <div id="tl-lane-${uid}" class="relative h-full" style="width:${contentWidthPct}%;">
                                 ${buildLaneGridAndNotesHtml(m, uid)}
                             </div>
@@ -500,7 +497,6 @@ export const TIMELINE = {
         root.querySelector(`#tl-clr-${uid}`)?.addEventListener('click', () => {
             m.events = [];
             m._selIds = [];
-            m._selectMode = false;
             refresh();
         });
 
@@ -526,13 +522,12 @@ export const TIMELINE = {
         root.querySelector(`#tl-oct-up-${uid}`)?.addEventListener('click', () => transposeSelected(12));
 
         // =========================================================================
-        // Native GridSynth Note Selection (220ms Hold), Drag Move, 800ms Hover Copy
-        // Mono 1-note-per-column enforcement + Tap-selected-to-Delete (same as modules)
+        // Note Selection (Yellow), Multi-Select by Tap, Tap-Selected-to-Delete,
+        // Drag-Move & 800ms Hover-Copy (Mono 1-note-per-column enforced)
         // =========================================================================
         let dragState = null;
 
         const clearDragTimers = () => {
-            if (dragState?.lpTimer) { clearTimeout(dragState.lpTimer); dragState.lpTimer = null; }
             if (dragState?.copyTimer) { clearTimeout(dragState.copyTimer); dragState.copyTimer = null; }
         };
 
@@ -607,28 +602,24 @@ export const TIMELINE = {
             const dy = e.clientY - dragState.startY;
             const distSq = dx * dx + dy * dy;
 
-            // Cancel pending 220ms long-press if moved before triggering
-            if (dragState.lpTimer && distSq > 100) {
-                clearTimeout(dragState.lpTimer);
-                dragState.lpTimer = null;
-            }
-
-            // Start dragging if already selected (or just selected via long-press) and moved > 8px
+            // Start dragging when moved > 8px (uses current selection if included, else drags this note)
             if (!dragState.isDragging && distSq > 64) {
-                const curSel = Array.isArray(m._selIds) ? m._selIds : [];
-                if (curSel.includes(dragState.evId)) {
-                    const selEvents = m.events.filter(ev => curSel.includes(ev._id));
-                    const anchor = selEvents.find(ev => ev._id === dragState.evId) || selEvents[0];
-                    if (anchor) {
-                        dragState.isDragging = true;
-                        dragState.dragMode = 'move';
-                        dragState.anchorItem = { ev: anchor, tick: anchor.tick, len: anchor.len, midi: anchor.midi };
-                        dragState.items = selEvents.map(ev => ({ ev, tick: ev.tick, len: ev.len, midi: ev.midi }));
-                        dragState.deltaTick = 0;
-                        dragState.deltaSemi = 0;
-                        dragState.lastTargetKey = null;
-                        if (viewportEl) viewportEl.style.overflowX = 'hidden';
-                    }
+                let curSel = Array.isArray(m._selIds) ? m._selIds : [];
+                if (!curSel.includes(dragState.evId)) {
+                    curSel = [dragState.evId];
+                    m._selIds = curSel;
+                }
+                const selEvents = m.events.filter(ev => curSel.includes(ev._id));
+                const anchor = selEvents.find(ev => ev._id === dragState.evId) || selEvents[0];
+                if (anchor) {
+                    dragState.isDragging = true;
+                    dragState.dragMode = 'move';
+                    dragState.anchorItem = { ev: anchor, tick: anchor.tick, len: anchor.len, midi: anchor.midi };
+                    dragState.items = selEvents.map(ev => ({ ev, tick: ev.tick, len: ev.len, midi: ev.midi }));
+                    dragState.deltaTick = 0;
+                    dragState.deltaSemi = 0;
+                    dragState.lastTargetKey = null;
+                    if (viewportEl) viewportEl.style.overflowX = 'hidden';
                 }
             }
 
@@ -693,7 +684,6 @@ export const TIMELINE = {
                             item.ev.tick = candidates[idx].tick;
                             item.ev.midi = candidates[idx].midi;
                         });
-                        m._selectMode = false;
                         m._selIds = [];
                     }
                     refresh();
@@ -702,7 +692,6 @@ export const TIMELINE = {
                     if (moved && !st.isValid) {
                         ctx?.ui?.showToast?.('同じ列には1つしか配置できません', 1000);
                     }
-                    m._selectMode = false;
                     m._selIds = [];
                     renderDragGhosts();
                     ctx?.reRenderModal?.();
@@ -710,32 +699,21 @@ export const TIMELINE = {
                 return;
             }
 
-            // If 220ms long-press already fired without dragging, keep selection mode active
-            if (st.didLp) return;
-
-            // Normal short tap on a note
+            // Tap on a note (short or long press treated identically):
+            // - Already selected -> delete all selected notes (same as modules)
+            // - Unselected -> add to selection (yellow highlight; tapping another builds multi-selection)
             const evId = st.evId;
-            if (m._selectMode) {
-                const cur = Array.isArray(m._selIds) ? m._selIds : [];
-                if (cur.includes(evId)) {
-                    // Same as GridSynth modules: tapping a selected note deletes all selected notes!
-                    const delCount = cur.length;
-                    m.events = m.events.filter(ev => !cur.includes(ev._id));
-                    m._selIds = [];
-                    m._selectMode = false;
-                    ctx?.ui?.showToast?.(`ノートを削除しました (${delCount}個)`, 900);
-                    refresh();
-                    return;
-                }
-                // Tapping unselected note exits selection mode (long-press adds to selection)
+            const cur = Array.isArray(m._selIds) ? m._selIds : [];
+            if (cur.includes(evId)) {
+                const delCount = cur.length;
+                m.events = m.events.filter(ev => !cur.includes(ev._id));
                 m._selIds = [];
-                m._selectMode = false;
-                ctx?.reRenderModal?.();
+                ctx?.ui?.showToast?.(`ノートを削除しました (${delCount}個)`, 900);
+                refresh();
                 return;
             }
 
-            // Normal mode: single-select note for quick jog edit
-            m._selIds = [evId];
+            m._selIds = [...cur, evId];
             const hit = m.events.find(ev => ev._id === evId);
             if (hit) m._lastMidi = hit.midi;
             ctx?.reRenderModal?.();
@@ -748,12 +726,10 @@ export const TIMELINE = {
                 el.addEventListener('pointerdown', (e) => {
                     e.stopPropagation();
                     clearDragTimers();
-                    const alreadySel = Array.isArray(m._selIds) && m._selIds.includes(evId);
                     dragState = {
                         evId,
                         startX: e.clientX,
                         startY: e.clientY,
-                        didLp: false,
                         isDragging: false,
                         dragMode: 'move',
                         items: [],
@@ -761,48 +737,8 @@ export const TIMELINE = {
                         deltaTick: 0,
                         deltaSemi: 0,
                         lastTargetKey: null,
-                        lpTimer: null,
                         copyTimer: null
                     };
-
-                    // 220ms long-press -> enters Selection Mode & adds note (same timing as GridSynth modules!)
-                    if (!alreadySel || !m._selectMode) {
-                        dragState.lpTimer = setTimeout(() => {
-                            if (!dragState || dragState.evId !== evId) return;
-                            dragState.lpTimer = null;
-                            dragState.didLp = true;
-                            m._selectMode = true;
-                            const cur = new Set(Array.isArray(m._selIds) ? m._selIds : []);
-                            cur.add(evId);
-                            m._selIds = Array.from(cur);
-                            const hit = m.events.find(ev => ev._id === evId);
-                            if (hit) m._lastMidi = hit.midi;
-                            if (navigator.vibrate) { try { navigator.vibrate(30); } catch (_) {} }
-                            ctx?.ui?.showToast?.(
-                                m._selIds.length > 1
-                                    ? `${m._selIds.length}個選択中（タップで削除 / ドラッグで移動・複製）`
-                                    : '選択モード（タップで削除 / 他を長押しで追加 / ドラッグで移動）',
-                                1100
-                            );
-                            // Update visuals in-place so pointer drag can continue seamlessly!
-                            if (laneEl) {
-                                laneEl.querySelectorAll('.tl-note').forEach(nEl => {
-                                    const bar = nEl.firstElementChild;
-                                    if (!bar) return;
-                                    const isS = m._selIds.includes(nEl.dataset.evId);
-                                    bar.classList.toggle('ring-2', isS);
-                                    bar.classList.toggle('ring-amber-300', isS);
-                                    bar.classList.toggle('ring-white', false);
-                                    bar.classList.toggle('opacity-90', !isS);
-                                });
-                            }
-                            if (statusEl) {
-                                statusEl.textContent = buildStatusText(m);
-                                statusEl.className = 'text-[8px] font-mono font-bold text-amber-300 truncate';
-                            }
-                        }, 220);
-                    }
-
                     window.addEventListener('pointermove', onNoteDragMove, { passive: false });
                     window.addEventListener('pointerup', onNoteDragUp);
                     window.addEventListener('pointercancel', onNoteDragUp);
@@ -812,8 +748,8 @@ export const TIMELINE = {
         bindNoteEvents();
 
         // Tap empty lane:
-        // - In selection mode -> clears selection mode (same as tapping empty grid cell!)
-        // - In normal mode -> adds quantized note (horizontal = tick, vertical = semitone)
+        // - If any notes are selected -> clear selection
+        // - Otherwise -> add quantized note (unselected so consecutive taps keep adding)
         if (laneEl) {
             let downX = 0, downY = 0, downScroll = 0;
             laneEl.addEventListener('pointerdown', (e) => {
@@ -828,8 +764,7 @@ export const TIMELINE = {
                 const scrolled = viewportEl ? Math.abs(viewportEl.scrollLeft - downScroll) : 0;
                 if (moved > 8 || scrolled > 6) return;
 
-                if (m._selectMode) {
-                    m._selectMode = false;
+                if (Array.isArray(m._selIds) && m._selIds.length > 0) {
                     m._selIds = [];
                     ctx?.reRenderModal?.();
                     return;
@@ -858,7 +793,7 @@ export const TIMELINE = {
                 };
                 m.events.push(newEv);
                 m._lastMidi = midi;
-                m._selIds = [newEv._id];
+                m._selIds = [];
                 refresh();
             });
         }
