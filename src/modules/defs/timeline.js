@@ -231,12 +231,12 @@ export const TIMELINE = {
     }),
     ports: () => ({
         in: [
-            { port: 'reset_in', pin: 4, color: 'bg-orange-500' }
+            { port: 'reset_in', pin: 5, color: 'bg-orange-500', label: 'RST' }
         ],
         out: [
-            { port: 'gate_out', pin: 10, color: 'bg-red-500' },
-            { port: 'cv_out', pin: 11, color: 'bg-yellow-400' },
-            { port: 'eos_out', pin: 12, color: 'bg-amber-500' }
+            { port: 'eos_out', pin: 9, color: 'bg-amber-500', label: 'EOS' },
+            { port: 'gate_out', pin: 10, color: 'bg-red-500', label: 'GATE' },
+            { port: 'cv_out', pin: 11, color: 'bg-yellow-400', label: 'CV' }
         ]
     }),
     renderPorts: (m, renderP, ports) => UIHelpers.renderChassisPorts(renderP, ports),
