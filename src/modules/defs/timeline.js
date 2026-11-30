@@ -87,12 +87,35 @@ function buildStatusText(m) {
     if (m._selectMode && selectedEvents.length > 0) {
         const minT = Math.min(...selectedEvents.map(e => e.tick));
         const maxEnd = Math.max(...selectedEvents.map(e => e.tick + e.len));
-        return `SELECT: ${selectedEvents.length} (${maxEnd - minT}t) · DRAG MOVE / HOLD COPY`;
+        return `SEL:${selectedEvents.length} (${maxEnd - minT}t) · TAP=DEL / DRAG=MOVE`;
     }
     if (primaryEv) {
         return `${formatBeatPos(primaryEv.tick)} | ${UIHelpers.midiToNoteName(primaryEv.midi)} | ${formatLenLabel(primaryEv.len)}`;
     }
     return 'TAP TO ADD · HOLD NOTE TO SELECT';
+}
+
+function hasTimeOverlap(tickA, lenA, tickB, lenB) {
+    return tickA < (tickB + lenB) && tickB < (tickA + lenA);
+}
+
+function isPlacementValid(m, candidates, ignoreIds = new Set()) {
+    const total = (m.bars || 1) * TICKS_PER_BAR;
+    for (let i = 0; i < candidates.length; i++) {
+        const c = candidates[i];
+        if (c.tick < 0 || c.tick >= total) return false;
+        // Check against other candidates
+        for (let j = i + 1; j < candidates.length; j++) {
+            if (hasTimeOverlap(c.tick, c.len, candidates[j].tick, candidates[j].len)) return false;
+        }
+        // Check against existing events
+        for (let k = 0; k < m.events.length; k++) {
+            const ev = m.events[k];
+            if (ignoreIds.has(ev._id)) continue;
+            if (hasTimeOverlap(c.tick, c.len, ev.tick, ev.len)) return false;
+        }
+    }
+    return true;
 }
 
 function buildLaneGridAndNotesHtml(m, uid) {
@@ -374,7 +397,6 @@ export const TIMELINE = {
                         <div class="flex gap-0.5">
                             <button id="tl-oct-dn-${uid}" class="px-1.5 h-5 rounded text-[7.5px] font-mono font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700">-OCT</button>
                             <button id="tl-oct-up-${uid}" class="px-1.5 h-5 rounded text-[7.5px] font-mono font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700">+OCT</button>
-                            <button id="tl-del-${uid}" class="px-1.5 h-5 rounded text-[7.5px] font-mono font-bold bg-slate-900 hover:bg-rose-950 text-rose-400 border border-slate-700">DEL</button>
                         </div>
                     </div>
                     <!-- Horizontal Jog Dial Track -->
@@ -503,23 +525,28 @@ export const TIMELINE = {
         root.querySelector(`#tl-oct-dn-${uid}`)?.addEventListener('click', () => transposeSelected(-12));
         root.querySelector(`#tl-oct-up-${uid}`)?.addEventListener('click', () => transposeSelected(12));
 
-        root.querySelector(`#tl-del-${uid}`)?.addEventListener('click', () => {
-            const ids = Array.isArray(m._selIds) ? m._selIds : [];
-            if (ids.length === 0) return;
-            m.events = m.events.filter(ev => !ids.includes(ev._id));
-            m._selIds = [];
-            m._selectMode = false;
-            refresh();
-        });
-
         // =========================================================================
         // Native GridSynth Note Selection (220ms Hold), Drag Move, 800ms Hover Copy
+        // Mono 1-note-per-column enforcement + Tap-selected-to-Delete (same as modules)
         // =========================================================================
         let dragState = null;
 
         const clearDragTimers = () => {
             if (dragState?.lpTimer) { clearTimeout(dragState.lpTimer); dragState.lpTimer = null; }
             if (dragState?.copyTimer) { clearTimeout(dragState.copyTimer); dragState.copyTimer = null; }
+        };
+
+        const evaluateDragValidity = (st) => {
+            const candidates = st.items.map(item => ({
+                tick: item.tick + st.deltaTick,
+                len: item.len,
+                midi: Math.max(24, Math.min(119, item.midi + st.deltaSemi))
+            }));
+            const ignoreIds = st.dragMode === 'copy'
+                ? new Set()
+                : new Set(st.items.map(item => item.ev._id));
+            st.isValid = isPlacementValid(m, candidates, ignoreIds);
+            return candidates;
         };
 
         const renderDragGhosts = () => {
@@ -530,27 +557,33 @@ export const TIMELINE = {
                 return;
             }
             const total = (m.bars || 1) * TICKS_PER_BAR;
+            const candidates = evaluateDragValidity(dragState);
             const isCopy = dragState.dragMode === 'copy';
-            const cls = isCopy
-                ? 'border border-emerald-400 bg-emerald-400/40 shadow-[0_0_8px_rgba(52,211,153,0.8)]'
-                : 'border border-cyan-300 bg-cyan-400/35 shadow-[0_0_8px_rgba(34,211,238,0.8)]';
+            const cls = !dragState.isValid
+                ? 'border border-rose-500 bg-rose-500/40 shadow-[0_0_8px_rgba(244,63,94,0.8)]'
+                : isCopy
+                    ? 'border border-emerald-400 bg-emerald-400/40 shadow-[0_0_8px_rgba(52,211,153,0.8)]'
+                    : 'border border-cyan-300 bg-cyan-400/35 shadow-[0_0_8px_rgba(34,211,238,0.8)]';
 
-            ghostLayer.innerHTML = dragState.items.map(item => {
-                const newTick = ((item.tick + dragState.deltaTick) % total + total) % total;
-                const newMidi = Math.max(24, Math.min(119, item.midi + dragState.deltaSemi));
-                const semi = ((newMidi - 24) % 12 + 12) % 12;
+            ghostLayer.innerHTML = candidates.map(c => {
+                const clampedTick = Math.max(0, Math.min(total - 1, c.tick));
+                const semi = ((c.midi - 24) % 12 + 12) % 12;
                 const topPct = ((11 - semi) / 12) * 100;
                 const hPct = 100 / 12;
-                const leftPct = (newTick / total) * 100;
-                const widthPct = Math.max(0.8, Math.min(100 - leftPct, (item.len / total) * 100));
+                const leftPct = (clampedTick / total) * 100;
+                const widthPct = Math.max(0.8, Math.min(100 - leftPct, (c.len / total) * 100));
                 return `<div class="absolute rounded-[2px] ${cls}" style="left:${leftPct.toFixed(4)}%; width:${widthPct.toFixed(4)}%; top:${topPct.toFixed(3)}%; height:${hPct.toFixed(3)}%; min-width:8px;"></div>`;
             }).join('');
 
             if (statusEl && dragState.anchorItem) {
-                const tTick = ((dragState.anchorItem.tick + dragState.deltaTick) % total + total) % total;
-                const tMidi = Math.max(24, Math.min(119, dragState.anchorItem.midi + dragState.deltaSemi));
-                const tag = isCopy ? 'COPY' : 'MOVE';
-                statusEl.textContent = `${tag} (${dragState.items.length}) → ${formatBeatPos(tTick)} ${UIHelpers.midiToNoteName(tMidi)}`;
+                if (!dragState.isValid) {
+                    statusEl.textContent = '配置不可（同じ列に重複あり）';
+                } else {
+                    const tTick = Math.max(0, Math.min(total - 1, dragState.anchorItem.tick + dragState.deltaTick));
+                    const tMidi = Math.max(24, Math.min(119, dragState.anchorItem.midi + dragState.deltaSemi));
+                    const tag = isCopy ? 'COPY' : 'MOVE';
+                    statusEl.textContent = `${tag} (${dragState.items.length}) → ${formatBeatPos(tTick)} ${UIHelpers.midiToNoteName(tMidi)}`;
+                }
             }
         };
 
@@ -618,9 +651,11 @@ export const TIMELINE = {
                             if (dragState && dragState.isDragging) {
                                 dragState.copyTimer = null;
                                 dragState.dragMode = 'copy';
-                                if (navigator.vibrate) { try { navigator.vibrate(25); } catch (_) {} }
-                                ctx?.ui?.showToast?.('複製（コピー）モード', 900);
                                 renderDragGhosts();
+                                if (dragState.isValid) {
+                                    if (navigator.vibrate) { try { navigator.vibrate(25); } catch (_) {} }
+                                    ctx?.ui?.showToast?.('複製（コピー）モード', 900);
+                                }
                             }
                         }, 800);
                     }
@@ -640,29 +675,35 @@ export const TIMELINE = {
             if (viewportEl) viewportEl.style.overflowX = 'auto';
 
             if (st.isDragging) {
-                const total = (m.bars || 1) * TICKS_PER_BAR;
                 const moved = st.deltaTick !== 0 || st.deltaSemi !== 0;
-                if (moved) {
+                const candidates = evaluateDragValidity(st);
+                if (moved && st.isValid) {
                     if (st.dragMode === 'copy') {
-                        st.items.forEach(item => {
-                            const newTick = ((item.tick + st.deltaTick) % total + total) % total;
-                            const newMidi = Math.max(24, Math.min(119, item.midi + st.deltaSemi));
+                        candidates.forEach(c => {
                             m.events.push({
                                 _id: genEventId(),
-                                tick: newTick,
-                                len: item.len,
-                                midi: newMidi
+                                tick: c.tick,
+                                len: c.len,
+                                midi: c.midi
                             });
                         });
                         ctx?.ui?.showToast?.(`${st.items.length}個コピーしました`, 900);
                     } else {
-                        st.items.forEach(item => {
-                            item.ev.tick = ((item.tick + st.deltaTick) % total + total) % total;
-                            item.ev.midi = Math.max(24, Math.min(119, item.midi + st.deltaSemi));
+                        st.items.forEach((item, idx) => {
+                            item.ev.tick = candidates[idx].tick;
+                            item.ev.midi = candidates[idx].midi;
                         });
+                        m._selectMode = false;
+                        m._selIds = [];
                     }
                     refresh();
                 } else {
+                    // Invalid drop (overlap) or no move -> cancel cleanly
+                    if (moved && !st.isValid) {
+                        ctx?.ui?.showToast?.('同じ列には1つしか配置できません', 1000);
+                    }
+                    m._selectMode = false;
+                    m._selIds = [];
                     renderDragGhosts();
                     ctx?.reRenderModal?.();
                 }
@@ -675,15 +716,26 @@ export const TIMELINE = {
             // Normal short tap on a note
             const evId = st.evId;
             if (m._selectMode) {
-                // In selection mode: tap toggles note in/out of group selection
-                const cur = new Set(Array.isArray(m._selIds) ? m._selIds : []);
-                if (cur.has(evId)) cur.delete(evId); else cur.add(evId);
-                m._selIds = Array.from(cur);
-                if (m._selIds.length === 0) m._selectMode = false;
-            } else {
-                // Normal mode: single-select note for quick jog edit
-                m._selIds = [evId];
+                const cur = Array.isArray(m._selIds) ? m._selIds : [];
+                if (cur.includes(evId)) {
+                    // Same as GridSynth modules: tapping a selected note deletes all selected notes!
+                    const delCount = cur.length;
+                    m.events = m.events.filter(ev => !cur.includes(ev._id));
+                    m._selIds = [];
+                    m._selectMode = false;
+                    ctx?.ui?.showToast?.(`ノートを削除しました (${delCount}個)`, 900);
+                    refresh();
+                    return;
+                }
+                // Tapping unselected note exits selection mode (long-press adds to selection)
+                m._selIds = [];
+                m._selectMode = false;
+                ctx?.reRenderModal?.();
+                return;
             }
+
+            // Normal mode: single-select note for quick jog edit
+            m._selIds = [evId];
             const hit = m.events.find(ev => ev._id === evId);
             if (hit) m._lastMidi = hit.midi;
             ctx?.reRenderModal?.();
@@ -728,8 +780,8 @@ export const TIMELINE = {
                             if (navigator.vibrate) { try { navigator.vibrate(30); } catch (_) {} }
                             ctx?.ui?.showToast?.(
                                 m._selIds.length > 1
-                                    ? `${m._selIds.length}個選択中（ドラッグで移動・長押しで複製）`
-                                    : '選択モード（タップで複数選択 / ドラッグで移動・複製）',
+                                    ? `${m._selIds.length}個選択中（タップで削除 / ドラッグで移動・複製）`
+                                    : '選択モード（タップで削除 / 他を長押しで追加 / ドラッグで移動）',
                                 1100
                             );
                             // Update visuals in-place so pointer drag can continue seamlessly!
@@ -790,6 +842,10 @@ export const TIMELINE = {
                 const total = (m.bars || 1) * TICKS_PER_BAR;
                 const q = m.quantize || 24;
                 const tick = Math.floor((relX * total) / q) * q;
+                if (!isPlacementValid(m, [{ tick, len: q }])) {
+                    ctx?.ui?.showToast?.('同じ列には1つしか配置できません', 900);
+                    return;
+                }
                 const semi = 11 - Math.floor(relY * 12);
                 const baseOct = Math.floor(((m._lastMidi ?? 36) - 24) / 12);
                 const midi = Math.max(24, Math.min(119, 24 + baseOct * 12 + semi));
