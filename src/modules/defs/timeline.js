@@ -1,9 +1,10 @@
 // src/modules/defs/timeline.js
-// TIMELINE - 96 PPQ (384 ticks/bar) Event-List Sequencer with 12-semitone x 8-octave color lanes & external jog
+// TIMELINE - 1-Track 96 PPQ (384 ticks/bar) Event-List Sequencer
+// 16-col default grid, horizontal scrollbar/minimap, 12-semitone x 8-octave color lane, group stretch & jog dial
 import { UIHelpers } from '../../ui/helpers.js';
 
 const PPQ = 96;
-const TICKS_PER_BAR = PPQ * 4; // 384
+const TICKS_PER_BAR = PPQ * 4; // 384 (16th note = 24 ticks)
 
 // 8 distinct octave colors (Oct 1 = C1 .. Oct 8 = C8)
 const OCT_COLORS = [
@@ -16,6 +17,8 @@ const OCT_COLORS = [
     '#818cf8', // Oct 7 (C7): indigo-400
     '#f8fafc'  // Oct 8 (C8): slate-50
 ];
+
+const BLACK_KEYS = new Set([1, 3, 6, 8, 10]);
 
 const QUANTIZE_OPTIONS = [
     { label: '1/4', ticks: 96 },
@@ -56,9 +59,9 @@ function formatLenLabel(ticks) {
 function formatBeatPos(tick) {
     const bar = Math.floor(tick / TICKS_PER_BAR) + 1;
     const remBar = tick % TICKS_PER_BAR;
-    const beat = Math.floor(remBar / PPQ) + 1;
-    const sub = remBar % PPQ;
-    return `B${bar}.${beat}+${String(sub).padStart(2, '0')}`;
+    const step16 = Math.floor(remBar / 24) + 1;
+    const sub = remBar % 24;
+    return sub === 0 ? `B${bar}:${String(step16).padStart(2, '0')}` : `B${bar}:${String(step16).padStart(2, '0')}+${sub}`;
 }
 
 function genEventId() {
@@ -77,12 +80,117 @@ function ensureEventsNormalized(m) {
     m.events.sort((a, b) => a.tick - b.tick);
 }
 
+function buildStatusText(m) {
+    const selIds = Array.isArray(m._selIds) ? m._selIds : [];
+    const selectedEvents = m.events.filter(ev => selIds.includes(ev._id));
+    const primaryEv = selectedEvents[0] || null;
+    if (selectedEvents.length > 1) {
+        const minT = Math.min(...selectedEvents.map(e => e.tick));
+        const maxEnd = Math.max(...selectedEvents.map(e => e.tick + e.len));
+        return `GROUP: ${selectedEvents.length} NOTES (${maxEnd - minT}t)`;
+    }
+    if (primaryEv) {
+        return `${formatBeatPos(primaryEv.tick)} | ${UIHelpers.midiToNoteName(primaryEv.midi)} | ${formatLenLabel(primaryEv.len)}`;
+    }
+    return 'TAP LANE TO ADD NOTE (16-STEP)';
+}
+
+function buildLaneGridAndNotesHtml(m, uid) {
+    const bars = m.bars || 1;
+    const total = bars * TICKS_PER_BAR;
+    const qTicks = m.quantize || 24;
+    const selIds = Array.isArray(m._selIds) ? m._selIds : [];
+
+    // 12 horizontal semitone bands (top = B [11], bottom = C [0])
+    let pitchRowsHtml = '';
+    for (let s = 11; s >= 0; s--) {
+        const isBlack = BLACK_KEYS.has(s);
+        const topPct = ((11 - s) / 12) * 100;
+        const hPct = 100 / 12;
+        const bg = isBlack ? 'rgba(2, 6, 23, 0.72)' : 'rgba(15, 23, 42, 0.45)';
+        const border = s === 0 ? 'border-b border-slate-700/60' : 'border-b border-slate-800/40';
+        pitchRowsHtml += `<div class="absolute left-0 right-0 pointer-events-none ${border}" style="top:${topPct.toFixed(3)}%; height:${hPct.toFixed(3)}%; background:${bg};"></div>`;
+    }
+
+    // Vertical grid lines across all bars (bar > beat > quantize)
+    let vLinesHtml = '';
+    for (let tick = 0; tick < total; tick += qTicks) {
+        const leftPct = (tick / total) * 100;
+        const isBar = tick % TICKS_PER_BAR === 0;
+        const isBeat = tick % PPQ === 0;
+        if (tick > 0) {
+            const cls = isBar
+                ? 'border-l border-cyan-500/55'
+                : isBeat
+                    ? 'border-l border-slate-600/60'
+                    : 'border-l border-slate-800/75';
+            vLinesHtml += `<div class="absolute top-0 bottom-0 pointer-events-none ${cls}" style="left:${leftPct.toFixed(4)}%"></div>`;
+        }
+        if (isBar) {
+            const barNum = Math.floor(tick / TICKS_PER_BAR) + 1;
+            vLinesHtml += `<span class="absolute top-[1px] text-[7px] font-mono font-bold text-cyan-400/80 pointer-events-none pl-0.5" style="left:${leftPct.toFixed(4)}%">${barNum}</span>`;
+        } else if (isBeat) {
+            const beatNum = Math.floor((tick % TICKS_PER_BAR) / PPQ) + 1;
+            vLinesHtml += `<span class="absolute top-[1px] text-[6.5px] font-mono text-slate-600 pointer-events-none pl-0.5" style="left:${leftPct.toFixed(4)}%">.${beatNum}</span>`;
+        }
+    }
+
+    // Notes
+    const notesHtml = m.events.map(ev => {
+        const semi = ((ev.midi - 24) % 12 + 12) % 12;
+        const topPct = ((11 - semi) / 12) * 100;
+        const hPct = 100 / 12;
+        const leftPct = (ev.tick / total) * 100;
+        const widthPct = Math.max(0.8, Math.min(100 - leftPct, (ev.len / total) * 100));
+        const color = getOctColor(ev.midi);
+        const isSel = selIds.includes(ev._id);
+        return `
+            <div class="tl-note absolute flex items-center cursor-pointer ${isSel ? 'z-20' : 'z-10'}"
+                 data-ev-id="${ev._id}"
+                 style="left:${leftPct.toFixed(4)}%; width:${widthPct.toFixed(4)}%; top:${topPct.toFixed(3)}%; height:${hPct.toFixed(3)}%; min-width:8px;">
+                <div class="w-full h-[80%] rounded-[2px] ${isSel ? 'ring-2 ring-white shadow-[0_0_8px_rgba(255,255,255,0.9)]' : 'opacity-90'}"
+                     style="background:${color};"></div>
+            </div>`;
+    }).join('');
+
+    return `
+        ${pitchRowsHtml}
+        ${vLinesHtml}
+        ${notesHtml}
+        <div id="tl-playhead-${uid}" class="absolute top-0 bottom-0 w-[2px] bg-yellow-300 shadow-[0_0_6px_#fde047] pointer-events-none hidden z-30"></div>
+    `;
+}
+
+function buildScrollbarMinimapHtml(m) {
+    const bars = m.bars || 1;
+    const total = bars * TICKS_PER_BAR;
+    const selIds = Array.isArray(m._selIds) ? m._selIds : [];
+
+    let barTicks = '';
+    for (let b = 1; b < bars; b++) {
+        const leftPct = (b / bars) * 100;
+        barTicks += `<div class="absolute top-0 bottom-0 border-l border-slate-700/80 pointer-events-none" style="left:${leftPct.toFixed(2)}%"></div>`;
+    }
+
+    const miniNotes = m.events.map(ev => {
+        const semi = ((ev.midi - 24) % 12 + 12) % 12;
+        const topPct = 10 + ((11 - semi) / 11) * 76;
+        const leftPct = (ev.tick / total) * 100;
+        const widthPct = Math.max(1.2, Math.min(100 - leftPct, (ev.len / total) * 100));
+        const isSel = selIds.includes(ev._id);
+        const col = isSel ? '#ffffff' : getOctColor(ev.midi);
+        return `<div class="absolute h-[2px] pointer-events-none" style="left:${leftPct.toFixed(3)}%; width:${widthPct.toFixed(3)}%; top:${topPct.toFixed(1)}%; background:${col};"></div>`;
+    }).join('');
+
+    return barTicks + miniNotes;
+}
+
 export const TIMELINE = {
     color: 'cyan',
     defaults: () => ({
         type: 'TIMELINE',
         bars: 1,
-        quantize: 24, // 1/16 (96 PPQ)
+        quantize: 24, // 1/16 (96 PPQ -> 16 cols/bar)
         gateLen: 0.9,
         events: [
             { tick: 0, len: 24, midi: 36 },
@@ -162,71 +270,33 @@ export const TIMELINE = {
         ensureEventsNormalized(m);
         const uid = ctx?.id || m?.id || 'tl';
         const bars = m.bars || 1;
-        const curBar = Math.max(0, Math.min(bars - 1, m._viewBar || 0));
-        m._viewBar = curBar;
+        const zoom = m._zoom || 1; // 1 = 16 cols/view, 2 = 8 cols/view, 4 = 4 cols/view
         const qTicks = m.quantize || 24;
-        const jogMode = m._jogMode || 'pitch'; // 'pitch' | 'len' | 'shift'
+        const jogMode = m._jogMode || 'pitch'; // 'pitch' | 'len' | 'shift' | 'stretch'
         const selIds = Array.isArray(m._selIds) ? m._selIds : [];
         const isGroup = Boolean(m._groupMode);
         const selectedEvents = m.events.filter(ev => selIds.includes(ev._id));
         const primaryEv = selectedEvents[0] || null;
+        const statusText = buildStatusText(m);
 
-        let statusText = 'TAP LANE TO ADD NOTE';
-        if (isGroup && selectedEvents.length > 0) {
-            statusText = `GROUP: ${selectedEvents.length} NOTES`;
-        } else if (primaryEv) {
-            statusText = `${formatBeatPos(primaryEv.tick)} | ${UIHelpers.midiToNoteName(primaryEv.midi)} | ${formatLenLabel(primaryEv.len)}`;
-        }
+        const contentWidthPct = bars * zoom * 100;
+        const thumbWidthPct = Math.min(100, 100 / (bars * zoom));
+        const scrollRatio = Math.max(0, Math.min(1, m._scrollRatio || 0));
+        const thumbLeftPct = scrollRatio * (100 - thumbWidthPct);
 
-        // Build 4 beat rows for current bar
-        const barStart = curBar * TICKS_PER_BAR;
-        const beatRowsHtml = [0, 1, 2, 3].map(beatIdx => {
-            const rowStart = barStart + beatIdx * PPQ;
-            const rowEnd = rowStart + PPQ;
-
-            // Grid guide lines according to quantize
-            const gridDivs = Math.max(1, Math.round(PPQ / Math.min(PPQ, qTicks)));
-            let gridLinesHtml = '';
-            for (let g = 1; g < gridDivs; g++) {
-                const leftPct = (g / gridDivs) * 100;
-                gridLinesHtml += `<div class="absolute top-0 bottom-0 border-l border-slate-800/80 pointer-events-none" style="left:${leftPct.toFixed(2)}%"></div>`;
-            }
-
-            // Events starting inside this beat row
-            const rowEvs = m.events.filter(ev => ev.tick >= rowStart && ev.tick < rowEnd);
-            const notesHtml = rowEvs.map(ev => {
-                const semi = ((ev.midi - 24) % 12 + 12) % 12;
-                const bottomPct = 8 + (semi / 11) * 82; // 12 vertical slots
-                const leftPct = ((ev.tick - rowStart) / PPQ) * 100;
-                const widthPct = Math.max(6, Math.min(100 - leftPct, (ev.len / PPQ) * 100));
-                const color = getOctColor(ev.midi);
-                const isSel = selIds.includes(ev._id);
-                return `
-                    <div class="tl-note absolute flex items-center cursor-pointer transition-transform ${isSel ? 'z-20' : 'z-10'}"
-                         data-ev-id="${ev._id}"
-                         style="left:${leftPct.toFixed(2)}%; width:${widthPct.toFixed(2)}%; bottom:${bottomPct.toFixed(1)}%; height:14px; transform:translateY(50%);">
-                        <div class="w-full h-[4px] rounded-xs ${isSel ? 'ring-2 ring-white shadow-[0_0_8px_rgba(255,255,255,0.85)]' : ''}"
-                             style="background:${color};"></div>
-                    </div>`;
-            }).join('');
-
-            return `
-                <div class="flex items-center gap-1">
-                    <span class="w-4 text-[7.5px] font-mono font-bold text-slate-500 text-right shrink-0">${curBar + 1}.${beatIdx + 1}</span>
-                    <div class="tl-beat-lane relative flex-1 h-10 bg-slate-950/90 border border-slate-800 rounded overflow-hidden cursor-crosshair touch-none"
-                         data-beat-idx="${beatIdx}">
-                        <!-- Center F# guide line -->
-                        <div class="absolute left-0 right-0 top-1/2 border-t border-slate-800/60 pointer-events-none"></div>
-                        ${gridLinesHtml}
-                        ${notesHtml}
-                        <div class="tl-playhead absolute top-0 bottom-0 w-[2px] bg-yellow-300 shadow-[0_0_6px_#fde047] pointer-events-none hidden z-30" data-playhead-beat="${beatIdx}"></div>
-                    </div>
-                </div>`;
-        }).join('');
+        const jogHint = jogMode === 'pitch'
+            ? '±1 SEMI'
+            : jogMode === 'len'
+                ? 'NOTE LEN'
+                : jogMode === 'shift'
+                    ? '±1 TICK'
+                    : selectedEvents.length > 1
+                        ? 'GROUP STRETCH'
+                        : 'FINE LEN ±1t';
 
         return `
             <div id="tl-root-${uid}" class="flex flex-col gap-1.5 p-0.5 select-none touch-none w-full">
-                <!-- Row 1: BARS, Q, CLR -->
+                <!-- Row 1: BARS, ZOOM, Q, CLR -->
                 <div class="flex items-center justify-between gap-1 pb-1 border-b border-slate-800">
                     <div class="flex items-center gap-1">
                         <span class="text-[7px] font-mono font-bold text-slate-400">BAR</span>
@@ -235,7 +305,7 @@ export const TIMELINE = {
                         </div>
                     </div>
                     <div class="flex items-center gap-1">
-                        <span class="text-[7px] font-mono font-bold text-slate-400">Q</span>
+                        <button id="tl-zoom-${uid}" class="px-1.5 h-5 rounded text-[7.5px] font-mono font-bold border ${zoom > 1 ? 'bg-indigo-600 text-white border-indigo-400' : 'bg-slate-900 text-slate-300 border-slate-700'}" title="Horizontal Zoom (1x / 2x / 4x)">${zoom}x</button>
                         <select id="tl-q-${uid}" class="h-5 bg-slate-900 text-cyan-300 font-mono text-[7.5px] font-bold border border-slate-700 rounded px-1">
                             ${QUANTIZE_OPTIONS.map(o => `<option value="${o.ticks}" ${qTicks === o.ticks ? 'selected' : ''}>${o.label}</option>`).join('')}
                         </select>
@@ -243,49 +313,72 @@ export const TIMELINE = {
                     </div>
                 </div>
 
-                ${bars > 1 ? `
-                <div class="flex items-center gap-0.5 overflow-x-auto no-scrollbar">
-                    ${Array.from({ length: bars }, (_, b) => `<button class="tl-bar-tab flex-1 h-4 rounded text-[7.5px] font-mono font-bold border ${curBar === b ? 'bg-cyan-950 text-cyan-300 border-cyan-500' : 'bg-slate-900 text-slate-500 border-slate-800'}" data-bar="${b}">B${b + 1}</button>`).join('')}
-                </div>` : ''}
-
-                <!-- Row 2: Status & Group Badge -->
-                <div class="flex items-center justify-between px-1.5 py-0.5 bg-slate-950/80 rounded border border-slate-800/80 min-h-[22px]">
-                    <span id="tl-status-${uid}" class="text-[8.5px] font-mono font-bold ${primaryEv ? 'text-cyan-300' : 'text-slate-500'} truncate">${statusText}</span>
+                <!-- Row 2: Status, Group Toggle & Octave Legend -->
+                <div class="flex items-center justify-between px-1.5 py-0.5 bg-slate-950/80 rounded border border-slate-800/80 min-h-[22px] gap-1">
+                    <span id="tl-status-${uid}" class="text-[8px] font-mono font-bold ${primaryEv ? 'text-cyan-300' : 'text-slate-500'} truncate">${statusText}</span>
                     <div class="flex items-center gap-1 shrink-0">
-                        ${isGroup ? `<button id="tl-group-done-${uid}" class="px-1.5 py-0.5 rounded text-[7px] font-bold bg-amber-600 text-white border border-amber-400">GROUP OFF</button>` : ''}
+                        <button id="tl-group-toggle-${uid}" class="px-1.5 py-0.5 rounded text-[7px] font-mono font-bold border ${isGroup ? 'bg-amber-600 text-white border-amber-400' : 'bg-slate-900 text-slate-400 border-slate-700'}" title="複数選択モード切替 (長押しでも切替可)">GRP${isGroup ? ' ON' : ''}</button>
                         <div class="flex items-center gap-0.5" title="Octave 1-8 Colors">
                             ${OCT_COLORS.map((col, idx) => `<span class="w-1.5 h-1.5 rounded-full" style="background:${col}; opacity:${primaryEv && Math.floor((primaryEv.midi - 24) / 12) === idx ? '1' : '0.35'}"></span>`).join('')}
                         </div>
                     </div>
                 </div>
 
-                <!-- Row 3: 4 Beat Lanes (1 Bar = 384 ticks) -->
+                <!-- Row 3: Single 1-Track Horizontal Timeline Lane (16-col default per bar) -->
                 <div class="flex flex-col gap-1">
-                    ${beatRowsHtml}
+                    <div class="flex items-stretch gap-1">
+                        <!-- Pitch rail (B..C) -->
+                        <div class="w-3.5 flex flex-col justify-between py-0.5 text-[6.5px] font-mono font-bold text-slate-500 text-right shrink-0 pointer-events-none leading-none">
+                            <span>B</span>
+                            <span>G</span>
+                            <span>E</span>
+                            <span>C</span>
+                        </div>
+                        <!-- Scrollable Viewport -->
+                        <div id="tl-viewport-${uid}" class="relative flex-1 h-[120px] bg-slate-950 border border-slate-700/90 rounded overflow-x-auto overflow-y-hidden no-scrollbar cursor-crosshair touch-pan-x">
+                            <div id="tl-lane-${uid}" class="relative h-full" style="width:${contentWidthPct}%;">
+                                ${buildLaneGridAndNotesHtml(m, uid)}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dedicated Horizontal Scrollbar / Minimap Bar -->
+                    <div class="flex items-center gap-1">
+                        <span class="w-3.5 text-[6.5px] font-mono text-slate-600 text-right shrink-0">⇄</span>
+                        <div id="tl-scrollbar-${uid}" class="relative flex-1 h-5 bg-slate-950 border border-slate-700/80 rounded overflow-hidden cursor-ew-resize touch-none shadow-inner">
+                            <div id="tl-minimap-${uid}" class="absolute inset-0 pointer-events-none">
+                                ${buildScrollbarMinimapHtml(m)}
+                            </div>
+                            <div id="tl-scroll-playhead-${uid}" class="absolute top-0 bottom-0 w-[1.5px] bg-yellow-300 pointer-events-none hidden z-10"></div>
+                            <div id="tl-scroll-thumb-${uid}" class="absolute top-0 bottom-0 bg-cyan-400/20 border border-cyan-400/80 rounded-[2px] pointer-events-none z-20"
+                                 style="left:${thumbLeftPct.toFixed(3)}%; width:${thumbWidthPct.toFixed(3)}%;"></div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Row 4: Mode Switch + External Jog Dial + DUP/DEL -->
+                <!-- Row 4: Mode Switch (PITCH / LEN / SHIFT / STR) + Actions + External Jog Dial -->
                 <div class="flex flex-col gap-1 pt-1 border-t border-slate-800">
                     <div class="flex items-center justify-between gap-1">
                         <div class="flex gap-0.5">
                             ${[
                                 { id: 'pitch', label: 'PITCH' },
                                 { id: 'len', label: 'LEN' },
-                                { id: 'shift', label: 'SHIFT' }
-                            ].map(md => `<button class="tl-mode-btn px-2 h-5 rounded text-[7.5px] font-mono font-bold border ${jogMode === md.id ? 'bg-cyan-600 text-white border-cyan-400' : 'bg-slate-900 text-slate-400 border-slate-700'}" data-mode="${md.id}">${md.label}</button>`).join('')}
+                                { id: 'shift', label: 'SHIFT' },
+                                { id: 'stretch', label: 'STR' }
+                            ].map(md => `<button class="tl-mode-btn px-1.5 h-5 rounded text-[7.5px] font-mono font-bold border ${jogMode === md.id ? 'bg-cyan-600 text-white border-cyan-400' : 'bg-slate-900 text-slate-400 border-slate-700'}" data-mode="${md.id}">${md.label}</button>`).join('')}
                         </div>
                         <div class="flex gap-0.5">
-                            <button id="tl-oct-dn-${uid}" class="px-1.5 h-5 rounded text-[7.5px] font-mono font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700">-OCT</button>
-                            <button id="tl-oct-up-${uid}" class="px-1.5 h-5 rounded text-[7.5px] font-mono font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700">+OCT</button>
-                            <button id="tl-dup-${uid}" class="px-1.5 h-5 rounded text-[7.5px] font-mono font-bold bg-slate-900 hover:bg-emerald-950 text-emerald-300 border border-slate-700">DUP</button>
-                            <button id="tl-del-${uid}" class="px-1.5 h-5 rounded text-[7.5px] font-mono font-bold bg-slate-900 hover:bg-rose-950 text-rose-400 border border-slate-700">DEL</button>
+                            <button id="tl-oct-dn-${uid}" class="px-1 h-5 rounded text-[7.5px] font-mono font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700">-OCT</button>
+                            <button id="tl-oct-up-${uid}" class="px-1 h-5 rounded text-[7.5px] font-mono font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700">+OCT</button>
+                            <button id="tl-dup-${uid}" class="px-1 h-5 rounded text-[7.5px] font-mono font-bold bg-slate-900 hover:bg-emerald-950 text-emerald-300 border border-slate-700">DUP</button>
+                            <button id="tl-del-${uid}" class="px-1 h-5 rounded text-[7.5px] font-mono font-bold bg-slate-900 hover:bg-rose-950 text-rose-400 border border-slate-700">DEL</button>
                         </div>
                     </div>
                     <!-- Horizontal Jog Dial Track -->
                     <div id="tl-jog-${uid}" class="relative h-9 rounded-lg bg-slate-950 border border-cyan-500/40 flex items-center justify-between px-2 cursor-ew-resize touch-none shadow-inner overflow-hidden">
                         <span class="text-[8px] font-mono text-slate-500 pointer-events-none">◀</span>
-                        <span class="text-[8px] font-mono font-bold text-cyan-300/90 tracking-widest pointer-events-none">
-                            JOG · ${jogMode.toUpperCase()} (${jogMode === 'pitch' ? '±1 SEMI' : jogMode === 'len' ? 'NOTE VAL' : '±1 TICK'})
+                        <span id="tl-jog-label-${uid}" class="text-[8px] font-mono font-bold text-cyan-300/90 tracking-widest pointer-events-none">
+                            JOG · ${jogMode.toUpperCase()} (${jogHint})
                         </span>
                         <span class="text-[8px] font-mono text-slate-500 pointer-events-none">▶</span>
                     </div>
@@ -297,45 +390,100 @@ export const TIMELINE = {
         ensureEventsNormalized(m);
         const uid = ctx?.id || m?.id || 'tl';
         const root = document.getElementById(`tl-root-${uid}`) || document;
-        const refresh = () => {
-            ensureEventsNormalized(m);
-            cb();
-            ctx?.reRenderModal?.();
-        };
+        const viewportEl = root.querySelector(`#tl-viewport-${uid}`);
+        const laneEl = root.querySelector(`#tl-lane-${uid}`);
+        const scrollbarEl = root.querySelector(`#tl-scrollbar-${uid}`);
+        const thumbEl = root.querySelector(`#tl-scroll-thumb-${uid}`);
+        const minimapEl = root.querySelector(`#tl-minimap-${uid}`);
+        const statusEl = root.querySelector(`#tl-status-${uid}`);
 
         const getSelected = () => {
             const ids = Array.isArray(m._selIds) ? m._selIds : [];
             return m.events.filter(ev => ids.includes(ev._id));
         };
 
+        const syncScrollFromRatio = () => {
+            if (!viewportEl) return;
+            const maxScroll = Math.max(0, viewportEl.scrollWidth - viewportEl.clientWidth);
+            const ratio = Math.max(0, Math.min(1, m._scrollRatio || 0));
+            viewportEl.scrollLeft = ratio * maxScroll;
+            if (thumbEl) {
+                const bars = m.bars || 1;
+                const zoom = m._zoom || 1;
+                const thumbW = Math.min(100, 100 / (bars * zoom));
+                thumbEl.style.width = `${thumbW.toFixed(3)}%`;
+                thumbEl.style.left = `${(ratio * (100 - thumbW)).toFixed(3)}%`;
+            }
+        };
+
+        const syncRatioFromViewport = () => {
+            if (!viewportEl) return;
+            const maxScroll = Math.max(0, viewportEl.scrollWidth - viewportEl.clientWidth);
+            m._scrollRatio = maxScroll > 0 ? viewportEl.scrollLeft / maxScroll : 0;
+            if (thumbEl) {
+                const bars = m.bars || 1;
+                const zoom = m._zoom || 1;
+                const thumbW = Math.min(100, 100 / (bars * zoom));
+                thumbEl.style.left = `${(m._scrollRatio * (100 - thumbW)).toFixed(3)}%`;
+            }
+        };
+
+        // Restore scroll position after modal render
+        requestAnimationFrame(syncScrollFromRatio);
+        viewportEl?.addEventListener('scroll', syncRatioFromViewport, { passive: true });
+
+        const updateGridPanelCanvas = () => {
+            const cvs = document.getElementById(`timeline-grid-canvas-${m.id}`);
+            if (cvs) TIMELINE.drawGridCanvas(cvs, m, -1);
+        };
+
+        // Lightweight in-place DOM update (keeps jog pointer capture alive!)
+        const updateInPlace = () => {
+            ensureEventsNormalized(m);
+            if (laneEl) {
+                laneEl.innerHTML = buildLaneGridAndNotesHtml(m, uid);
+                bindNoteEvents();
+            }
+            if (minimapEl) minimapEl.innerHTML = buildScrollbarMinimapHtml(m);
+            if (statusEl) statusEl.textContent = buildStatusText(m);
+            updateGridPanelCanvas();
+            cb();
+        };
+
+        const refresh = () => {
+            ensureEventsNormalized(m);
+            updateGridPanelCanvas();
+            cb();
+            ctx?.reRenderModal?.();
+        };
+
         // Row 1 controls
         root.querySelectorAll('.tl-bars-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 m.bars = parseInt(btn.dataset.bars, 10) || 1;
-                if ((m._viewBar || 0) >= m.bars) m._viewBar = m.bars - 1;
                 refresh();
             });
         });
-        root.querySelectorAll('.tl-bar-tab').forEach(btn => {
-            btn.addEventListener('click', () => {
-                m._viewBar = parseInt(btn.dataset.bar, 10) || 0;
-                ctx?.reRenderModal?.();
-            });
+        root.querySelector(`#tl-zoom-${uid}`)?.addEventListener('click', () => {
+            const cur = m._zoom || 1;
+            m._zoom = cur === 1 ? 2 : cur === 2 ? 4 : 1;
+            ctx?.reRenderModal?.();
         });
         root.querySelector(`#tl-q-${uid}`)?.addEventListener('change', (e) => {
             m.quantize = parseInt(e.target.value, 10) || 24;
             ctx?.reRenderModal?.();
         });
         root.querySelector(`#tl-clr-${uid}`)?.addEventListener('click', () => {
-            const barStart = (m._viewBar || 0) * TICKS_PER_BAR;
-            const barEnd = barStart + TICKS_PER_BAR;
-            m.events = m.events.filter(ev => ev.tick < barStart || ev.tick >= barEnd);
+            m.events = [];
             m._selIds = [];
             m._groupMode = false;
             refresh();
         });
-        root.querySelector(`#tl-group-done-${uid}`)?.addEventListener('click', () => {
-            m._groupMode = false;
+        root.querySelector(`#tl-group-toggle-${uid}`)?.addEventListener('click', () => {
+            m._groupMode = !m._groupMode;
+            if (!m._groupMode && Array.isArray(m._selIds) && m._selIds.length > 1) {
+                m._selIds = [m._selIds[0]];
+            }
             ctx?.reRenderModal?.();
         });
 
@@ -364,9 +512,12 @@ export const TIMELINE = {
             const sel = getSelected();
             if (sel.length === 0) return;
             const total = (m.bars || 1) * TICKS_PER_BAR;
+            const minTick = Math.min(...sel.map(e => e.tick));
+            const maxEnd = Math.max(...sel.map(e => e.tick + e.len));
+            const span = Math.max(24, maxEnd - minTick);
             const newIds = [];
             sel.forEach(ev => {
-                const nextTick = (ev.tick + ev.len) % total;
+                const nextTick = (ev.tick + span) % total;
                 const dup = { _id: genEventId(), tick: nextTick, len: ev.len, midi: ev.midi };
                 m.events.push(dup);
                 newIds.push(dup._id);
@@ -385,70 +536,162 @@ export const TIMELINE = {
         });
 
         // Note tap & long-press group selection
-        root.querySelectorAll('.tl-note').forEach(el => {
-            const evId = el.dataset.evId;
-            let lpTimer = null, didLp = false;
-            el.addEventListener('pointerdown', (e) => {
-                e.stopPropagation();
-                didLp = false;
-                lpTimer = setTimeout(() => {
-                    didLp = true;
-                    m._groupMode = true;
-                    const cur = new Set(Array.isArray(m._selIds) ? m._selIds : []);
-                    cur.add(evId);
-                    m._selIds = Array.from(cur);
+        const bindNoteEvents = () => {
+            if (!laneEl) return;
+            laneEl.querySelectorAll('.tl-note').forEach(el => {
+                const evId = el.dataset.evId;
+                let lpTimer = null, didLp = false;
+                el.addEventListener('pointerdown', (e) => {
+                    e.stopPropagation();
+                    didLp = false;
+                    lpTimer = setTimeout(() => {
+                        didLp = true;
+                        m._groupMode = true;
+                        const cur = new Set(Array.isArray(m._selIds) ? m._selIds : []);
+                        cur.add(evId);
+                        m._selIds = Array.from(cur);
+                        ctx?.reRenderModal?.();
+                    }, 350);
+                });
+                const clearLp = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } };
+                el.addEventListener('pointerleave', clearLp);
+                el.addEventListener('pointercancel', clearLp);
+                el.addEventListener('pointerup', (e) => {
+                    e.stopPropagation();
+                    clearLp();
+                    if (didLp) return;
+                    if (m._groupMode) {
+                        const cur = new Set(Array.isArray(m._selIds) ? m._selIds : []);
+                        if (cur.has(evId)) cur.delete(evId); else cur.add(evId);
+                        m._selIds = Array.from(cur);
+                    } else {
+                        m._selIds = [evId];
+                    }
+                    const hit = m.events.find(ev => ev._id === evId);
+                    if (hit) m._lastMidi = hit.midi;
                     ctx?.reRenderModal?.();
-                }, 350);
+                });
             });
-            const clearLp = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } };
-            el.addEventListener('pointerleave', clearLp);
-            el.addEventListener('pointercancel', clearLp);
-            el.addEventListener('pointerup', (e) => {
-                e.stopPropagation();
-                clearLp();
-                if (didLp) return;
-                if (m._groupMode) {
-                    const cur = new Set(Array.isArray(m._selIds) ? m._selIds : []);
-                    if (cur.has(evId)) cur.delete(evId); else cur.add(evId);
-                    m._selIds = Array.from(cur);
-                } else {
-                    m._selIds = [evId];
-                }
-                const hit = m.events.find(ev => ev._id === evId);
-                if (hit) m._lastMidi = hit.midi;
-                ctx?.reRenderModal?.();
-            });
-        });
+        };
+        bindNoteEvents();
 
-        // Empty lane tap -> add quantized note
-        root.querySelectorAll('.tl-beat-lane').forEach(lane => {
-            lane.addEventListener('pointerdown', (e) => {
+        // Tap empty lane -> add quantized note (horizontal = tick, vertical = semitone)
+        if (laneEl) {
+            let downX = 0, downY = 0, downScroll = 0;
+            laneEl.addEventListener('pointerdown', (e) => {
                 if (e.target.closest('.tl-note')) return;
-                const rect = lane.getBoundingClientRect();
-                const relX = Math.max(0, Math.min(0.999, (e.clientX - rect.left) / rect.width));
-                const beatIdx = parseInt(lane.dataset.beatIdx, 10) || 0;
+                downX = e.clientX;
+                downY = e.clientY;
+                downScroll = viewportEl ? viewportEl.scrollLeft : 0;
+            });
+            laneEl.addEventListener('pointerup', (e) => {
+                if (e.target.closest('.tl-note')) return;
+                const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+                const scrolled = viewportEl ? Math.abs(viewportEl.scrollLeft - downScroll) : 0;
+                if (moved > 8 || scrolled > 6) return; // user was scrolling
+
+                const rect = laneEl.getBoundingClientRect();
+                const relX = Math.max(0, Math.min(0.9999, (e.clientX - rect.left) / rect.width));
+                const relY = Math.max(0, Math.min(0.9999, (e.clientY - rect.top) / rect.height));
+
+                const total = (m.bars || 1) * TICKS_PER_BAR;
                 const q = m.quantize || 24;
-                const rawTickInBeat = Math.floor((relX * PPQ) / q) * q;
-                const tick = (m._viewBar || 0) * TICKS_PER_BAR + beatIdx * PPQ + rawTickInBeat;
+                const tick = Math.floor((relX * total) / q) * q;
+                const semi = 11 - Math.floor(relY * 12);
+                const baseOct = Math.floor(((m._lastMidi ?? 36) - 24) / 12);
+                const midi = Math.max(24, Math.min(119, 24 + baseOct * 12 + semi));
 
                 const newEv = {
                     _id: genEventId(),
                     tick,
                     len: q,
-                    midi: m._lastMidi ?? 36
+                    midi
                 };
                 m.events.push(newEv);
-                m._selIds = [newEv._id];
-                m._groupMode = false;
+                m._lastMidi = midi;
+                if (m._groupMode) {
+                    m._selIds = [...(Array.isArray(m._selIds) ? m._selIds : []), newEv._id];
+                } else {
+                    m._selIds = [newEv._id];
+                }
                 refresh();
             });
-        });
+        }
 
-        // External Jog Dial (horizontal drag)
+        // Dedicated Horizontal Scrollbar / Minimap Drag
+        if (scrollbarEl) {
+            let sbActive = false;
+            const updateScrollFromClientX = (clientX) => {
+                const rect = scrollbarEl.getBoundingClientRect();
+                const bars = m.bars || 1;
+                const zoom = m._zoom || 1;
+                const thumbFrac = Math.min(1, 1 / (bars * zoom));
+                if (thumbFrac >= 1) {
+                    m._scrollRatio = 0;
+                    syncScrollFromRatio();
+                    return;
+                }
+                const relX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+                const centered = (relX - thumbFrac * 0.5) / (1 - thumbFrac);
+                m._scrollRatio = Math.max(0, Math.min(1, centered));
+                syncScrollFromRatio();
+            };
+
+            const onSbMove = (e) => {
+                if (!sbActive) return;
+                e.preventDefault();
+                updateScrollFromClientX(e.clientX);
+            };
+            const onSbUp = (e) => {
+                if (!sbActive) return;
+                sbActive = false;
+                window.removeEventListener('pointermove', onSbMove);
+                window.removeEventListener('pointerup', onSbUp);
+                window.removeEventListener('pointercancel', onSbUp);
+                try { scrollbarEl.releasePointerCapture(e.pointerId); } catch (_) {}
+            };
+            scrollbarEl.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                sbActive = true;
+                updateScrollFromClientX(e.clientX);
+                try { scrollbarEl.setPointerCapture(e.pointerId); } catch (_) {}
+                window.addEventListener('pointermove', onSbMove, { passive: false });
+                window.addEventListener('pointerup', onSbUp);
+                window.addEventListener('pointercancel', onSbUp);
+            });
+        }
+
+        // External Jog Dial (horizontal drag - in-place updates so drag never drops!)
         const jogEl = root.querySelector(`#tl-jog-${uid}`);
         if (jogEl) {
-            let active = false, lastX = 0, accumPx = 0;
-            const stepPx = 14;
+            let active = false, startX = 0, lastX = 0, accumPx = 0;
+            let stretchSnap = null;
+            const stepPx = 12;
+
+            const applyStretch = (totalDxPx) => {
+                if (!stretchSnap || stretchSnap.items.length === 0) return;
+                const total = (m.bars || 1) * TICKS_PER_BAR;
+                if (stretchSnap.items.length === 1) {
+                    // Single note: fine length ±1 tick per 4px
+                    const item = stretchSnap.items[0];
+                    const deltaT = Math.round(totalDxPx / 4);
+                    item.ev.len = Math.max(6, Math.min(total, item.len + deltaT));
+                } else {
+                    // Multi-note group stretch/compress around anchor tick
+                    const factor = Math.max(0.25, Math.min(4.0, Math.pow(2, totalDxPx / 110)));
+                    const anchor = stretchSnap.anchor;
+                    stretchSnap.items.forEach(item => {
+                        const relTick = item.tick - anchor;
+                        const newTick = Math.round(anchor + relTick * factor);
+                        const newLen = Math.round(item.len * factor);
+                        item.ev.tick = Math.max(0, Math.min(total - 1, newTick));
+                        item.ev.len = Math.max(6, Math.min(total, newLen));
+                    });
+                }
+                updateInPlace();
+            };
+
             const applyJogSteps = (steps) => {
                 if (steps === 0) return;
                 const sel = getSelected();
@@ -473,12 +716,17 @@ export const TIMELINE = {
                         ev.tick = ((ev.tick + steps) % total + total) % total;
                     });
                 }
-                refresh();
+                updateInPlace();
             };
 
             const onMove = (e) => {
                 if (!active) return;
                 e.preventDefault();
+                const mode = m._jogMode || 'pitch';
+                if (mode === 'stretch') {
+                    applyStretch(e.clientX - startX);
+                    return;
+                }
                 accumPx += (e.clientX - lastX);
                 lastX = e.clientX;
                 const steps = Math.trunc(accumPx / stepPx);
@@ -490,6 +738,7 @@ export const TIMELINE = {
             const onUp = (e) => {
                 if (!active) return;
                 active = false;
+                stretchSnap = null;
                 window.removeEventListener('pointermove', onMove);
                 window.removeEventListener('pointerup', onUp);
                 window.removeEventListener('pointercancel', onUp);
@@ -499,8 +748,19 @@ export const TIMELINE = {
                 e.preventDefault();
                 e.stopPropagation();
                 active = true;
+                startX = e.clientX;
                 lastX = e.clientX;
                 accumPx = 0;
+                const sel = getSelected();
+                if ((m._jogMode || 'pitch') === 'stretch' && sel.length > 0) {
+                    const anchor = Math.min(...sel.map(ev => ev.tick));
+                    stretchSnap = {
+                        anchor,
+                        items: sel.map(ev => ({ ev, tick: ev.tick, len: ev.len }))
+                    };
+                } else {
+                    stretchSnap = null;
+                }
                 try { jogEl.setPointerCapture(e.pointerId); } catch (_) {}
                 window.addEventListener('pointermove', onMove, { passive: false });
                 window.addEventListener('pointerup', onUp);
@@ -517,22 +777,18 @@ export const TIMELINE = {
         }
 
         if (modalEl) {
-            const viewBar = m._viewBar || 0;
-            const barStart = viewBar * TICKS_PER_BAR;
-            const barEnd = barStart + TICKS_PER_BAR;
-            const inBar = isPlaying && playTick >= barStart && playTick < barEnd;
-            const activeBeat = inBar ? Math.floor((playTick - barStart) / PPQ) : -1;
-            const beatPct = inBar ? (((playTick - barStart) % PPQ) / PPQ) * 100 : 0;
-
-            modalEl.querySelectorAll('[data-playhead-beat]').forEach(ph => {
-                const bIdx = parseInt(ph.dataset.playheadBeat, 10);
-                if (bIdx === activeBeat) {
-                    ph.classList.remove('hidden');
-                    ph.style.left = `${beatPct.toFixed(2)}%`;
-                } else {
-                    ph.classList.add('hidden');
-                }
-            });
+            const uid = m.id;
+            const total = (m.bars || 1) * TICKS_PER_BAR;
+            const lanePh = modalEl.querySelector(`#tl-playhead-${uid}`);
+            const barPh = modalEl.querySelector(`#tl-scroll-playhead-${uid}`);
+            if (isPlaying && playTick >= 0) {
+                const pct = `${((playTick / total) * 100).toFixed(3)}%`;
+                if (lanePh) { lanePh.classList.remove('hidden'); lanePh.style.left = pct; }
+                if (barPh) { barPh.classList.remove('hidden'); barPh.style.left = pct; }
+            } else {
+                if (lanePh) lanePh.classList.add('hidden');
+                if (barPh) barPh.classList.add('hidden');
+            }
         }
     }
 };
