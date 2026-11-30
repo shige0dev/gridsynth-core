@@ -4,9 +4,8 @@ export const RF = {
     color: 'amber',
     defaults: () => ({
         type: 'RF',
-        time: 0.2, // seconds: 0.02s (20ms) ~ 2.0s (2000ms)
-        peak: 0.5, // 0.01 ~ 0.99
-        level: 1.0 // 0.0 ~ 1.0
+        time: 0.2, // seconds: 0.002s (2ms) ~ 2.0s (2000ms)
+        peak: 0.5  // 0.01 ~ 0.99
     }),
     ports: () => ({
         in: [
@@ -63,7 +62,6 @@ export const RF = {
 
         const timeDisp = isTimePatched ? 'EXT' : UIHelpers.formatTime(m.time ?? 0.2);
         const peakDisp = isPeakPatched ? 'EXT' : `${Math.round((m.peak ?? 0.5) * 100)}%`;
-        const lvlDisp = `${Math.round((m.level ?? 1.0) * 100)}%`;
 
         return `
             <div class="space-y-2 p-1 text-slate-200">
@@ -78,11 +76,10 @@ export const RF = {
                     <span id="rf-modal-live-val" class="text-[10px] font-mono font-bold text-amber-400">0.00 V</span>
                 </div>
 
-                <!-- Vertical Sliders: TIME, PEAK, LEVEL (Standard GridSynth VSlider Rule) -->
+                <!-- Vertical Sliders: TIME, PEAK (Standard GridSynth VSlider Rule) -->
                 <div class="flex items-center justify-around py-1 bg-slate-950/60 p-1 rounded-xl border border-slate-800/80 gap-1">
                     ${UIHelpers.createVSliderHTML('rf-slider-time', 'TIME', 0.002, 2.0, 0.001, m.time ?? 0.2, 'time', 'amber', isTimePatched, timeDisp, 4)}
                     ${UIHelpers.createVSliderHTML('rf-slider-peak', 'PEAK', 0.01, 0.99, 0.01, m.peak ?? 0.5, 'shape', 'amber', isPeakPatched, peakDisp, 1)}
-                    ${UIHelpers.createVSliderHTML('rf-slider-level', 'LEVEL', 0.0, 1.0, 0.01, m.level ?? 1.0, 'lvl', 'amber', false, lvlDisp, 1)}
                 </div>
             </div>
         `;
@@ -105,8 +102,6 @@ export const RF = {
         if (!isPeakPatched) {
             UIHelpers.bindSlider('rf-slider-peak', v => `${Math.round(v * 100)}%`, v => { m.peak = v; onSliderChange(); }, 1, 0.01, 0.99);
         }
-
-        UIHelpers.bindSlider('rf-slider-level', v => `${Math.round(v * 100)}%`, v => { m.level = v; onSliderChange(); }, 1, 0.0, 1.0);
     },
     updateLive: (cell, data, isPlaying, targetModal, m) => {
         const stage = data?.stage ?? -1;

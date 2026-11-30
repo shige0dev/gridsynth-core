@@ -48,7 +48,7 @@ export const RF = {
             isTimeCvPatched,
             peak: isPeakCvPatched ? 0.5 : (d.peak ?? 0.5),
             isPeakCvPatched,
-            level: d.level ?? 1.0
+            level: 1.0
         });
     }
 };

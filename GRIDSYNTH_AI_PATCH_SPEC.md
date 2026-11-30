@@ -134,10 +134,10 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
 - **ADSR** | IN: `gate_in` | OUT: `cv_out`(0〜1)
   `attack` .0005〜2 (.02) / `decay` .005〜3 (.2) / `sustain` 0〜1 (.6) / `release` .005〜5 (.4) / `aCurve,dCurve,rCurve` log|lin|exp (lin)
 - **AR** | IN: `gate_in`, `attack_in`, `release_in` | OUT: `cv_out`(0〜1)
-  `attack` .005〜2 (.05) / `release` .005〜3 (.2) / `level` 0〜1 (1.0)
+  `attack` .005〜2 (.05) / `release` .005〜3 (.2)
   `attack_in` / `release_in` 結線時（0〜1V）: 該当手動値を置換（`0.005 * 400^cv` / `0.005 * 600^cv`）。
 - **RF**（1トリガーで Rise→Fall。完了時 `gate_out` に EOC パルス）| IN: `gate_in`, `time_cv`, `peak_cv` | OUT: `gate_out`, `cv_out`
-  `time` 0〜2 (.2) / `peak` .01〜.99 (.5) / `level` 0〜1 (1.0)
+  `time` .002〜2 (.2) / `peak` .01〜.99 (.5)
   `time_cv` / `peak_cv`: `gate_in` 立ち上がり時にサンプルし、該当手動値を置換（`2.0 * min(1, time_cv)^2.5` / `clamp(peak_cv, .01, .99)`）。
 - **LFO** | IN: `reset_in`, `freq_cv_in` | OUT: `cv_out`
   `waveType` sine|triangle|sawtooth|ramp|square (sine) / `polarity` bipolar|unipolar (bipolar) / `syncMode` free|sync (free)

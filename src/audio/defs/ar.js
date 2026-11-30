@@ -45,7 +45,7 @@ export const AR = {
             release: isRPatched ? 0 : (d.release ?? 0.2),
             isAPatched,
             isRPatched,
-            level: d.level ?? 1.0
+            level: 1.0
         });
     }
 };

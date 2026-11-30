@@ -5,8 +5,7 @@ export const AR = {
     defaults: () => ({
         type: 'AR',
         attack: 0.05, // seconds: 0.005s (5ms) ~ 2.0s (2000ms)
-        release: 0.2, // seconds: 0.005s (5ms) ~ 3.0s (3000ms)
-        level: 1.0 // 0.0 ~ 1.0
+        release: 0.2  // seconds: 0.005s (5ms) ~ 3.0s (3000ms)
     }),
     ports: () => ({
         in: [
@@ -23,8 +22,7 @@ export const AR = {
         const yBot = padY + H;
         const att = Math.max(0.005, Math.min(2.0, m.attack ?? 0.05));
         const rel = Math.max(0.005, Math.min(3.0, m.release ?? 0.2));
-        const lvl = Math.max(0.0, Math.min(1.0, m.level ?? 1.0));
-        const yPeak = yBot - H * lvl;
+        const yPeak = padY;
 
         const wHold = W * 0.15;
         const maxEnvW = W - wHold;
@@ -39,7 +37,7 @@ export const AR = {
         pts.push([padX, yBot]);
         for (let i = 1; i <= N; i++) {
             const t = i / N;
-            const v = (1.0 - Math.exp(-4.6 * t)) * lvl;
+            const v = 1.0 - Math.exp(-4.6 * t);
             pts.push([padX + t * wA, yBot - v * H]);
         }
 
@@ -50,7 +48,7 @@ export const AR = {
         // Sample points for RC Release (exp(-4.6 * t))
         for (let i = 1; i <= N; i++) {
             const t = i / N;
-            const v = Math.exp(-4.6 * t) * lvl;
+            const v = Math.exp(-4.6 * t);
             pts.push([xHoldEnd + t * wR, yBot - v * H]);
         }
         const xEnd = xHoldEnd + wR;
@@ -94,7 +92,6 @@ export const AR = {
 
         const attDisp = isAPatched ? 'EXT' : UIHelpers.formatTime(m.attack ?? 0.05);
         const relDisp = isRPatched ? 'EXT' : UIHelpers.formatTime(m.release ?? 0.2);
-        const lvlDisp = `${Math.round((m.level ?? 1.0) * 100)}%`;
 
         return `
             <div class="space-y-2 p-1 text-slate-200">
@@ -109,11 +106,10 @@ export const AR = {
                     <span id="ar-modal-live-val" class="text-[10px] font-mono font-bold text-sky-400">0.00 V</span>
                 </div>
 
-                <!-- Vertical Sliders: ATTACK, RELEASE, LEVEL (Standard GridSynth VSlider Rule) -->
+                <!-- Vertical Sliders: ATTACK, RELEASE (Standard GridSynth VSlider Rule) -->
                 <div class="flex items-center justify-around py-1 bg-slate-950/60 p-1 rounded-xl border border-slate-800/80 gap-1">
                     ${UIHelpers.createVSliderHTML('ar-slider-attack', 'ATTACK', 0.005, 2.0, 0.001, m.attack ?? 0.05, 'time', 'sky', isAPatched, attDisp, 4)}
                     ${UIHelpers.createVSliderHTML('ar-slider-release', 'RELEASE', 0.005, 3.0, 0.005, m.release ?? 0.2, 'time', 'sky', isRPatched, relDisp, 4)}
-                    ${UIHelpers.createVSliderHTML('ar-slider-level', 'LEVEL', 0.0, 1.0, 0.01, m.level ?? 1.0, 'lvl', 'sky', false, lvlDisp, 1)}
                 </div>
 
                 <div class="text-[7.5px] text-slate-500 px-1 italic text-center">
@@ -140,8 +136,6 @@ export const AR = {
         if (!isRPatched) {
             UIHelpers.bindSlider('ar-slider-release', UIHelpers.formatTime, v => { m.release = v; onSliderChange(); }, 4, 0.005, 3.0);
         }
-
-        UIHelpers.bindSlider('ar-slider-level', v => `${Math.round(v * 100)}%`, v => { m.level = v; onSliderChange(); }, 1, 0.0, 1.0);
     },
     updateLive: (cell, data, isPlaying, targetModal, m) => {
         const stage = data?.stage ?? -1;

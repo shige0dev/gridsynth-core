@@ -5,6 +5,15 @@ import { parseClockRate } from '../../core/signals.js';
 export const CLK = {
     color: 'rose',
     RATES: ['/16', '/8', '/7', '/6', '/5', '/4', '/3', '/2', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7', 'x8', 'x16'],
+    POW2_RATES: ['/16', '/8', '/4', '/2', 'x1', 'x2', 'x4', 'x8', 'x16'],
+    findClosestIdx: (rates, targetMult) => {
+        let closestIdx = 0, minDiff = Infinity;
+        rates.forEach((r, idx) => {
+            const diff = Math.abs(parseClockRate(r) - targetMult);
+            if (diff < minDiff) { minDiff = diff; closestIdx = idx; }
+        });
+        return closestIdx;
+    },
     defaults: () => ({ type: 'CLK', div: 'x2', pulseWidthMs: 15, limitPct: 90 }),
     ports: () => ({
         in: [
@@ -29,17 +38,10 @@ export const CLK = {
         const isClamped = curPulse > maxAllowedMs;
         const effectiveMs = isClamped ? maxAllowedMs : curPulse;
 
-        const rates = CLK.RATES;
-        let rateIdx = rates.indexOf(m.div || 'x2');
-        if (rateIdx === -1) {
-            let closestIdx = 8, minDiff = Infinity;
-            rates.forEach((r, idx) => {
-                const diff = Math.abs(parseClockRate(r) - mult);
-                if (diff < minDiff) { minDiff = diff; closestIdx = idx; }
-            });
-            rateIdx = closestIdx;
-        }
-        const curRateStr = rates[rateIdx];
+        const curDiv = m.div || 'x2';
+        const pow2Rates = CLK.POW2_RATES;
+        let rateIdx = pow2Rates.indexOf(curDiv);
+        if (rateIdx === -1) rateIdx = CLK.findClosestIdx(pow2Rates, mult);
 
         return `
             <div class="flex flex-col gap-1.5 p-1">
@@ -49,12 +51,11 @@ export const CLK = {
                 <div class="flex items-center justify-around bg-slate-950/60 p-1.5 rounded-xl border border-slate-800 gap-1">
                     ${UIHelpers.createVSliderHTML('clk-gate', 'PULSE', 2, 1500, 1, curPulse, 'ms', 'rose', false, `${curPulse}ms`)}
                     ${UIHelpers.createVSliderHTML('clk-limit', 'LIMIT', 10, 90, 1, Math.min(90, limPct), '%', 'amber', false, `${Math.min(90, limPct)}%`)}
-                    ${UIHelpers.createVSliderHTML('clk-rate', 'RATE', 0, rates.length - 1, 1, rateIdx, 'rate', 'rose', false, curRateStr)}
+                    ${UIHelpers.createVSliderHTML('clk-rate', 'RATE', 0, pow2Rates.length - 1, 1, rateIdx, 'rate', 'rose', false, curDiv)}
                 </div>
             </div>`;
     },
     bindEvents: (m, ctx, cb) => {
-        const rates = CLK.RATES;
         const updateBanner = () => {
             const bpm = ctx?.bpm || 120;
             const mult = parseClockRate(m.div || 'x2');
@@ -78,21 +79,67 @@ export const CLK = {
             m.pulseWidthMs = Math.round(v);
             updateBanner();
             cb();
-        }, false, 2, 1500);
+        }, 1, 2, 1500);
         UIHelpers.bindSlider('clk-limit', v => `${Math.round(v)}%`, v => {
             m.limitPct = Math.min(90, Math.round(v));
             updateBanner();
             cb();
-        }, false, 10, 90);
-        UIHelpers.bindSlider('clk-rate', v => {
-            const idx = Math.min(rates.length - 1, Math.max(0, Math.round(v)));
-            return rates[idx];
-        }, v => {
-            const idx = Math.min(rates.length - 1, Math.max(0, Math.round(v)));
-            m.div = rates[idx];
+        }, 1, 10, 90);
+
+        const allRates = CLK.RATES;
+        const pow2Rates = CLK.POW2_RATES;
+        const rateSlider = document.getElementById('clk-rate');
+        const rateDisp = document.getElementById('clk-rate-disp');
+
+        rateSlider?.addEventListener('input', (e) => {
+            const idx = Math.min(pow2Rates.length - 1, Math.max(0, Math.round(parseFloat(e.target.value) || 0)));
+            m.div = pow2Rates[idx];
+            if (rateDisp) rateDisp.textContent = m.div;
             updateBanner();
             cb();
-        }, false, 0, rates.length - 1);
+        });
+
+        if (rateDisp && !rateDisp._hasScrubber) {
+            rateDisp._hasScrubber = true;
+            let isScrub = false, startY = 0, startIdx = 0;
+            const onMove = (e) => {
+                if (!isScrub) return;
+                e.preventDefault();
+                const stepCount = Math.round((startY - e.clientY) / 15);
+                const idx = Math.max(0, Math.min(allRates.length - 1, startIdx + stepCount));
+                m.div = allRates[idx];
+                rateDisp.textContent = m.div;
+                if (rateSlider) {
+                    const pIdx = pow2Rates.indexOf(m.div);
+                    rateSlider.value = pIdx !== -1 ? pIdx : CLK.findClosestIdx(pow2Rates, parseClockRate(m.div));
+                }
+                updateBanner();
+                cb();
+            };
+            const stop = (e) => {
+                if (!isScrub) return;
+                isScrub = false;
+                window.removeEventListener('pointermove', onMove);
+                window.removeEventListener('pointerup', stop);
+                window.removeEventListener('pointercancel', stop);
+                try { rateDisp.releasePointerCapture(e.pointerId); } catch (_) {}
+                rateDisp.classList.remove('ring-1', 'ring-yellow-400/80', 'bg-yellow-950/60', 'text-yellow-200');
+            };
+            rateDisp.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                isScrub = true;
+                try { rateDisp.setPointerCapture(e.pointerId); } catch (_) {}
+                startY = e.clientY;
+                const cur = m.div || 'x2';
+                const found = allRates.indexOf(cur);
+                startIdx = found !== -1 ? found : CLK.findClosestIdx(allRates, parseClockRate(cur));
+                rateDisp.classList.add('ring-1', 'ring-yellow-400/80', 'bg-yellow-950/60', 'text-yellow-200');
+                window.addEventListener('pointermove', onMove, { passive: false });
+                window.addEventListener('pointerup', stop);
+                window.addEventListener('pointercancel', stop);
+            });
+        }
     }
 };
 
