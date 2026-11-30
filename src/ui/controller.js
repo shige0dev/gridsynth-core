@@ -8,7 +8,7 @@ import { PageManager } from './managers/page-manager.js';
 import { InteractionManager } from './managers/interaction-manager.js';
 import { ToolbarManager } from './managers/toolbar-manager.js';
 
-const LIVE_TYPES = ['VCA', 'MATH1', 'MATH2', 'SH', 'SCOPE', 'LISS', 'SPEC', 'SEQ8', 'SEQ16', 'ADSR', 'PAT', 'MARKOV', 'SPK', 'MIX', 'DIST4', 'SLCT4', 'KEY', 'RF', 'AR', 'WAVE', 'PAD', 'COUNT', 'LUT', 'MATRIX', 'GSENSOR', 'OBJECT', 'PATH', 'ROTATE', 'MOVE', 'SCALE', 'VERTEX', 'SCATTER', 'RENDER', 'VFX', 'VMIX', 'DISPLAY'];
+const LIVE_TYPES = ['VCA', 'MATH1', 'MATH2', 'SH', 'SCOPE', 'LISS', 'SPEC', 'SEQ8', 'SEQ16', 'ADSR', 'PAT', 'TIMELINE', 'MARKOV', 'SPK', 'MIX', 'DIST4', 'SLCT4', 'KEY', 'RF', 'AR', 'WAVE', 'PAD', 'COUNT', 'LUT', 'MATRIX', 'GSENSOR', 'OBJECT', 'PATH', 'ROTATE', 'MOVE', 'SCALE', 'VERTEX', 'SCATTER', 'RENDER', 'VFX', 'VMIX', 'DISPLAY'];
 
 export class UIController {
     constructor(synth) {

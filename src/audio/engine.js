@@ -2,7 +2,7 @@ import { AUDIO_REGISTRY } from './registry.js';
 import { AudioHelpers } from './helpers.js';
 import { parseConn, normalizeSubPort, PORT_ALIASES } from '../core/utils.js';
 
-export const WORKLET_MODULE_TYPES = ['CLK', 'SEQ8', 'SEQ16', 'PAT', 'ADSR', 'LFO', 'MATH1', 'MATH2', 'SH', 'FOLD', 'LAG', 'SCOPE', 'LISS', 'MARKOV', 'CHORD', 'FMx3', 'FMCORE', 'DIST4', 'SLCT4', 'KEY', 'RF', 'AR', 'WAVE', 'PAD', 'COUNT', 'LUT', 'MATRIX'];
+export const WORKLET_MODULE_TYPES = ['CLK', 'SEQ8', 'SEQ16', 'PAT', 'TIMELINE', 'ADSR', 'LFO', 'MATH1', 'MATH2', 'SH', 'FOLD', 'LAG', 'SCOPE', 'LISS', 'MARKOV', 'CHORD', 'FMx3', 'FMCORE', 'DIST4', 'SLCT4', 'KEY', 'RF', 'AR', 'WAVE', 'PAD', 'COUNT', 'LUT', 'MATRIX'];
 
 
 export class SynthEngine {
@@ -30,7 +30,7 @@ export class SynthEngine {
 
             if (this.ctx.audioWorklet) {
                 try {
-                    const workletUrl = new URL('../dsp/worklet-processors.js?v=886', import.meta.url).href;
+                    const workletUrl = new URL('../dsp/worklet-processors.js?v=887', import.meta.url).href;
                     await this.ctx.audioWorklet.addModule(workletUrl);
                     this.audioWorkletReady = true;
                 } catch (e) {
@@ -73,7 +73,7 @@ export class SynthEngine {
         this.masterBPM = bpm;
         if (this.ctx) {
             Object.values(this.modules).forEach(m => {
-                if (m.type === 'CLK' || m.type === 'PAT') {
+                if (m.type === 'CLK' || m.type === 'PAT' || m.type === 'TIMELINE') {
                     AudioHelpers.set(m.nodes.w?.parameters.get('bpm'), bpm, this.ctx, 0.02);
                 } else if (m.type === 'LFO') {
                     m.nodes.w?.port.postMessage({ type: 'SET_CONFIG', bpm: bpm });
@@ -85,7 +85,7 @@ export class SynthEngine {
     setPlaybackState(isPlaying) {
         this.isPlaying = isPlaying;
         Object.values(this.modules).forEach(m => {
-            if (m.type === 'CLK' || m.type === 'PAT') {
+            if (m.type === 'CLK' || m.type === 'PAT' || m.type === 'TIMELINE') {
                 m.nodes.w?.port.postMessage({ type: 'SET_STATE', running: isPlaying });
             }
         });
@@ -93,7 +93,7 @@ export class SynthEngine {
 
     resetSequencers() {
         Object.values(this.modules).forEach(m => {
-            if (m.type === 'SEQ8' || m.type === 'SEQ16' || m.type === 'PAT' || m.type === 'MARKOV' || m.type === 'DIST4' || m.type === 'SLCT4' || m.type === 'COUNT') {
+            if (m.type === 'SEQ8' || m.type === 'SEQ16' || m.type === 'PAT' || m.type === 'TIMELINE' || m.type === 'MARKOV' || m.type === 'DIST4' || m.type === 'SLCT4' || m.type === 'COUNT') {
                 m.resetStep?.();
                 m.nodes.w?.port.postMessage({ type: 'RESET' });
             }

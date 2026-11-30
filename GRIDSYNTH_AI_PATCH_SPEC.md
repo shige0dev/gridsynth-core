@@ -160,6 +160,9 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
   `pattern` 文字列 (既定 16個の `"c2"`) / `cycleBeats` 0.25|0.5|1|2|4|8|16|32|64 (4) / `gateLen` .10〜.95 (.8)
   記法: 音名 `c1`〜`c6`(`c#2`,`eb2`), 休符 `~` `-`, 分割 `[a b]`, 交代 `<a b>`, 連打 `a*2`, 伸長 `a@2`, タイ `a^`。
   `reset_in` 未結線＝常時ループ / 結線＝1周（全サイクル完了）で停止（ワンショット）。`eos_out > reset_in` 戻しでループ。
+- **TIMELINE**（`bpm` 同期・96 PPQ=384 ticks/bar イベントリスト型シーケンサ）| IN: `reset_in` | OUT: `eos_out`, `gate_out`, `cv_out`
+  `bars` 1|2|4|8 (1) / `quantize` 96|48|32|24|16|12 (24=1/16) / `gateLen` .10〜.98 (.9) / `events` `[{ tick, len, midi }]`（`tick`: 0〜`bars*384-1`、`len`: 6〜`bars*384`、`midi`: 24〜119、`0V=C1=MIDI24`）
+  `reset_in` 未結線＝常時ループ / 結線＝1周で停止（ワンショット）。`eos_out > reset_in` 戻しでループ。
 - **KEY**（16鍵盤兼クオンタイザー）| IN: `cv_in` | OUT: `gate_out`, `cv_out`
   `octave` 1〜6 (3) / `root` 0〜11 (0) / `cv` 0〜5 (2.0) / `legato` bool (false)
   `scale` CHROMATIC|MAJOR|MINOR|PENT.MAJ|PENT.MIN|DORIAN|PHRYGIAN|BLUES|HARM.MIN (CHROMATIC)

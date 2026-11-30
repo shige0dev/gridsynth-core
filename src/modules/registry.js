@@ -30,6 +30,7 @@ import { padDefs } from './defs/pad.js';
 import { countDefs } from './defs/count.js';
 import { lutDefs } from './defs/lut.js';
 import { matrixDefs } from './defs/matrix.js';
+import { timelineDefs } from './defs/timeline.js';
 import { valDefs } from './defs/val.js';
 import { tiltDefs } from './defs/tilt.js';
 import { geoDefs } from './defs/geo.js';
@@ -74,6 +75,7 @@ export const MODULE_REGISTRY = {
     ...countDefs,
     ...lutDefs,
     ...matrixDefs,
+    ...timelineDefs,
     ...valDefs,
     ...tiltDefs,
     ...geoDefs,

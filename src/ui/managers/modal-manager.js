@@ -12,6 +12,7 @@ export const MODAL_WIDTHS = {
     FMCORE: 'w-[250px]',
 
     // Sequencing & Arpeggiation
+    TIMELINE: 'w-[350px]',
     DIST4: 'w-[230px]',
     SLCT4: 'w-[230px]',
     CHORD: 'w-[240px]',

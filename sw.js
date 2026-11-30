@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gridsynth-v1.0.0886';
+const CACHE_NAME = 'gridsynth-v1.0.0887';
 
 const PRECACHE_URLS = [
   './',
@@ -40,6 +40,7 @@ const PRECACHE_URLS = [
   './src/audio/defs/slct4.js',
   './src/audio/defs/sub.js',
   './src/audio/defs/tilt.js',
+  './src/audio/defs/timeline.js',
   './src/audio/defs/val.js',
   './src/audio/defs/vco.js',
   './src/audio/defs/vertex.js',
@@ -82,6 +83,7 @@ const PRECACHE_URLS = [
   './src/dsp/processors/seq.js',
   './src/dsp/processors/sh.js',
   './src/dsp/processors/slct4.js',
+  './src/dsp/processors/timeline.js',
   './src/dsp/processors/wave.js',
   './src/dsp/wave-grain-shifter.js',
   './src/dsp/worklet-processors.js',
@@ -119,6 +121,7 @@ const PRECACHE_URLS = [
   './src/modules/defs/slct4.js',
   './src/modules/defs/sub.js',
   './src/modules/defs/tilt.js',
+  './src/modules/defs/timeline.js',
   './src/modules/defs/val.js',
   './src/modules/defs/vco.js',
   './src/modules/defs/vertex.js',
