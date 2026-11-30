@@ -78,12 +78,12 @@ export const CLK = {
             m.pulseWidthMs = Math.round(v);
             updateBanner();
             cb();
-        }, 1, 2, 1500);
+        }, false, 2, 1500);
         UIHelpers.bindSlider('clk-limit', v => `${Math.round(v)}%`, v => {
             m.limitPct = Math.min(90, Math.round(v));
             updateBanner();
             cb();
-        }, 1, 10, 90);
+        }, false, 10, 90);
         UIHelpers.bindSlider('clk-rate', v => {
             const idx = Math.min(rates.length - 1, Math.max(0, Math.round(v)));
             return rates[idx];
@@ -92,7 +92,7 @@ export const CLK = {
             m.div = rates[idx];
             updateBanner();
             cb();
-        }, 1, 0, rates.length - 1);
+        }, false, 0, rates.length - 1);
     }
 };
 

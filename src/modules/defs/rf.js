@@ -80,24 +80,15 @@ export const RF = {
 
                 <!-- Vertical Sliders: TIME, PEAK, LEVEL (Standard GridSynth VSlider Rule) -->
                 <div class="flex items-center justify-around py-1 bg-slate-950/60 p-1 rounded-xl border border-slate-800/80 gap-1">
-                    ${UIHelpers.createVSliderHTML('rf-slider-time', 'TIME', 0.002, 2.0, 0.001, m.time ?? 0.2, 'time', 'amber', isTimePatched, timeDisp, true)}
-                    ${UIHelpers.createVSliderHTML('rf-slider-peak', 'PEAK', 0.01, 0.99, 0.01, m.peak ?? 0.5, 'shape', 'amber', isPeakPatched, peakDisp, false)}
-                    ${UIHelpers.createVSliderHTML('rf-slider-level', 'LEVEL', 0.0, 1.0, 0.01, m.level ?? 1.0, 'lvl', 'amber', false, lvlDisp, false)}
-                </div>
-
-                <!-- Manual Trigger Button -->
-                <div class="pt-0.5">
-                    <button id="rf-btn-trigger" class="w-full py-1.5 bg-gradient-to-r from-amber-600 to-rose-600 hover:from-amber-500 hover:to-rose-500 active:from-amber-700 active:to-rose-700 text-white font-bold text-[9px] rounded-lg shadow-sm border border-amber-400/30 flex items-center justify-center gap-1.5 transition-all cursor-pointer">
-                        <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-                        <span>MANUAL TRIGGER</span>
-                    </button>
+                    ${UIHelpers.createVSliderHTML('rf-slider-time', 'TIME', 0.002, 2.0, 0.001, m.time ?? 0.2, 'time', 'amber', isTimePatched, timeDisp, 4)}
+                    ${UIHelpers.createVSliderHTML('rf-slider-peak', 'PEAK', 0.01, 0.99, 0.01, m.peak ?? 0.5, 'shape', 'amber', isPeakPatched, peakDisp, 1)}
+                    ${UIHelpers.createVSliderHTML('rf-slider-level', 'LEVEL', 0.0, 1.0, 0.01, m.level ?? 1.0, 'lvl', 'amber', false, lvlDisp, 1)}
                 </div>
             </div>
         `;
     },
     bindEvents: (m, ctx, cb) => {
         const svgWrap = document.getElementById('rf-svg-wrap');
-        const trigBtn = document.getElementById('rf-btn-trigger');
 
         const onSliderChange = () => {
             if (svgWrap) svgWrap.innerHTML = RF.renderSvgCurve(m);
@@ -108,27 +99,14 @@ export const RF = {
         const isPeakPatched = UIHelpers.hasAnyPort(ctx, ['peak_cv', 'cv_peak']);
 
         if (!isTimePatched) {
-            UIHelpers.bindSlider('rf-slider-time', UIHelpers.formatTime, v => { m.time = v; onSliderChange(); }, true, 0.002, 2.0);
+            UIHelpers.bindSlider('rf-slider-time', UIHelpers.formatTime, v => { m.time = v; onSliderChange(); }, 4, 0.002, 2.0);
         }
 
         if (!isPeakPatched) {
-            UIHelpers.bindSlider('rf-slider-peak', v => `${Math.round(v * 100)}%`, v => { m.peak = v; onSliderChange(); }, false, 0.01, 0.99);
+            UIHelpers.bindSlider('rf-slider-peak', v => `${Math.round(v * 100)}%`, v => { m.peak = v; onSliderChange(); }, 1, 0.01, 0.99);
         }
 
-        UIHelpers.bindSlider('rf-slider-level', v => `${Math.round(v * 100)}%`, v => { m.level = v; onSliderChange(); }, false, 0.0, 1.0);
-
-        if (trigBtn) {
-            trigBtn.addEventListener('click', () => {
-                if (ctx?.sendControl) {
-                    ctx.sendControl({ type: 'TRIG' });
-                }
-                const fullId = `${ctx.currentPageId || '0'}/${m.id}`;
-                const inst = ctx.synth?.modules?.[fullId] || ctx.synth?.modules?.[m.id];
-                if (inst?.trigger) {
-                    inst.trigger();
-                }
-            });
-        }
+        UIHelpers.bindSlider('rf-slider-level', v => `${Math.round(v * 100)}%`, v => { m.level = v; onSliderChange(); }, 1, 0.0, 1.0);
     },
     updateLive: (cell, data, isPlaying, targetModal, m) => {
         const stage = data?.stage ?? -1;

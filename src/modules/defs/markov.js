@@ -182,12 +182,12 @@ export const MARKOV = {
                 m.rootMidi = Math.round(v);
                 m.stateVal = (m.rootMidi - 24) / 12.0;
                 cb();
-            }, 1, 24, 84);
+            }, false, 24, 84);
         } else {
             UIHelpers.bindSlider('markov-val', v => v.toFixed(2) + 'V', v => {
                 m.stateVal = v;
                 cb();
-            }, 1, 0.0, 5.0);
+            }, false, 0.0, 5.0);
         }
 
         const updatePcts = () => {
@@ -214,7 +214,7 @@ export const MARKOV = {
                 m.weights[idx] = Math.round(val);
                 updatePcts();
                 cb();
-            }, 1, 0, 100);
+            }, false, 0, 100);
         });
     },
     updateLive: (cell, readData, isPlaying, modalEl, m) => {

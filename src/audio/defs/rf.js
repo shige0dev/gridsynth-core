@@ -33,7 +33,6 @@ export const RF = {
                 peak_cv: cvPeakIn, cv_peak: cvPeakIn
             },
             outputs: { cv_out: outCv, out: outCv, gate_out: outTrig, trig_out: outTrig },
-            trigger: () => { w.port.postMessage({ type: 'TRIGGER' }); },
             clear: () => { curStage = -1; w.port.postMessage({ type: 'RESET' }); },
             read: () => ({ values: [reader.read(0)], stage: curStage })
         };

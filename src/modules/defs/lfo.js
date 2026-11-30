@@ -41,12 +41,10 @@ export const LFO = {
             return `${s.toFixed(2)}s`;
         }
         const ms = s * 1000;
-        const hz = 1.0 / s;
-        const hzStr = hz >= 10 ? Math.round(hz) : hz.toFixed(1);
         if (ms < 10) {
-            return `${ms.toFixed(1)}ms (${hzStr}Hz)`;
+            return `${ms.toFixed(1)}ms`;
         }
-        return `${Math.round(ms)}ms (${hzStr}Hz)`;
+        return `${Math.round(ms)}ms`;
     },
     renderGrid: (m) => {
         const isSync = m.syncMode === 'sync';
@@ -123,16 +121,16 @@ export const LFO = {
             } : {
                 key: 'period',
                 label: 'TIME',
-                min: 0.01, max: 120.0, step: 0.001, default: 0.5,
+                min: 0.01, max: 32.0, step: 0.001, default: 0.5,
                 unit: 's',
-                exp: true,
+                power: 4,
                 getVal: (mod) => {
                     if (mod.period !== undefined) return mod.period;
                     if (mod.rate) return 1.0 / Math.max(0.001, mod.rate);
                     return 0.5;
                 },
                 setVal: (mod, v) => {
-                    const sec = Math.max(0.01, Math.min(120.0, v));
+                    const sec = Math.max(0.01, Math.min(32.0, v));
                     mod.period = sec;
                     mod.rate = 1.0 / sec;
                 },

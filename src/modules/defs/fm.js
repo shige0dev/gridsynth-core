@@ -90,11 +90,11 @@ export const FMx3 = {
         const rootM = m.rootMidi || 48;
         const rootName = UIHelpers.midiToNoteName(rootM);
 
-        const renderMiniVSlider = (id, label, min, max, step, val, accentColor, formattedDisp, exp = false) => {
+        const renderMiniVSlider = (id, label, min, max, step, val, accentColor, formattedDisp, power = 1) => {
             let sMin = min, sMax = max, sStep = step, sVal = val;
-            if (exp) {
+            if (UIHelpers.isPowerCurve(power)) {
                 sMin = 0; sMax = 1; sStep = 0.001;
-                sVal = UIHelpers.valToExpNorm(val, min, max);
+                sVal = UIHelpers.valToPowerNorm(val, min, max, power);
             }
             return `
                 <div class="flex flex-col items-center justify-start gap-0 h-full min-w-[17px] flex-1 shrink-0">
@@ -175,10 +175,10 @@ export const FMx3 = {
                         ${renderMiniVSlider(`fm-${op.key}-ratio`, 'RATIO', 0.25, 16.0, 0.25, opData.ratio, c, Number(opData.ratio).toFixed(2))}
                         ${op.hasFb ? renderMiniVSlider(`fm-${op.key}-fb`, 'FB', 0.0, 1.0, 0.02, opData.feedback || 0, c, Math.round((opData.feedback || 0) * 100) + '%') : renderMiniPlaceholder('FB')}
                         <div class="w-[1px] h-[52px] bg-slate-800/60 mx-0.5 shrink-0"></div>
-                        ${renderMiniVSlider(`fm-${op.key}-a`, 'A', 0.0005, 2.0, 0.001, opData.attack, c, UIHelpers.formatTime(opData.attack), true)}
-                        ${renderMiniVSlider(`fm-${op.key}-d`, 'D', 0.005, 3.0, 0.005, opData.decay, c, UIHelpers.formatTime(opData.decay), true)}
+                        ${renderMiniVSlider(`fm-${op.key}-a`, 'A', 0.0005, 2.0, 0.001, opData.attack, c, UIHelpers.formatTime(opData.attack), 4)}
+                        ${renderMiniVSlider(`fm-${op.key}-d`, 'D', 0.005, 3.0, 0.005, opData.decay, c, UIHelpers.formatTime(opData.decay), 4)}
                         ${renderMiniVSlider(`fm-${op.key}-s`, 'S', 0.0, 1.0, 0.01, opData.sustain, c, Number(opData.sustain).toFixed(2))}
-                        ${renderMiniVSlider(`fm-${op.key}-r`, 'R', 0.005, 5.0, 0.005, opData.release, c, UIHelpers.formatTime(opData.release), true)}
+                        ${renderMiniVSlider(`fm-${op.key}-r`, 'R', 0.005, 5.0, 0.005, opData.release, c, UIHelpers.formatTime(opData.release), 4)}
                     </div>
 
                     ${renderCurveBlock(op.num, opData, c)}
@@ -292,7 +292,7 @@ export const FMx3 = {
                 UIHelpers.bindSlider(`fm-${op.key}-${st.id}`, UIHelpers.formatTime, v => {
                     opData[st.prop] = v;
                     cb();
-                }, true, st.min, st.max);
+                }, 4, st.min, st.max);
             });
 
             UIHelpers.bindSlider(`fm-${op.key}-s`, v => v.toFixed(2), v => {

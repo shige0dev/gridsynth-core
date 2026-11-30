@@ -141,7 +141,7 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
   `time_cv` / `peak_cv`: `gate_in` 立ち上がり時にサンプルし、該当手動値を置換（`2.0 * min(1, time_cv)^2.5` / `clamp(peak_cv, .01, .99)`）。
 - **LFO** | IN: `reset_in`, `freq_cv_in` | OUT: `cv_out`
   `waveType` sine|triangle|sawtooth|ramp|square (sine) / `polarity` bipolar|unipolar (bipolar) / `syncMode` free|sync (free)
-  `division` 4/1|2/1|1/1|1/2|1/4|1/8|1/16|1/32|1/4T|1/8T|1/4D|1/8D (1/4) / `period` .01〜120 (.5) / `rate` .001〜200 (2.0) / `depth` 0〜5 (1.0) / `phase` 0〜360 (0) / `duty` .05〜.95 (.5)
+  `division` 4/1|2/1|1/1|1/2|1/4|1/8|1/16|1/32|1/4T|1/8T|1/4D|1/8D (1/4) / `period` .01〜32 (.5) / `rate` .001〜200 (2.0) / `depth` 0〜5 (1.0) / `phase` 0〜360 (0) / `duty` .05〜.95 (.5)
   `freq_cv_in`: `free` 時のみ `effRate = baseRate * 2^freq_cv_in`（`sync` 時は無視）。`reset_in`: 微分スパイクで位相リセット。
 - **SH** | IN: `cv_in`(未結線＝内部ノイズ), `gate_in` | OUT: `cv_out`
   `polarity` unipolar|bipolar (unipolar) / `glide` 0〜.5 (0.0) / `scale` -3〜3 (1.0)
@@ -196,7 +196,7 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
 - **MIX** | IN: `wave_in1`, `wave_in2`, `wave_in3`(ch≥3), `wave_in4`(ch=4) | OUT: `wave_out`
   `channels` 2〜4 (2) / `lvl1..4` 0〜1 (1.0) / `mute1..4` bool (false)
 - **DELAY** | IN: `wave_in` | OUT: `wave_out`(Dry+Wet)
-  `delayTime` .005〜5.0s または音価文字列 (.3) / `feedback` 0〜.95 (.4) / `mix` 0〜1 (.5)
+  `delayTime` .005〜2.0s または音価文字列 (.3) / `feedback` 0〜.95 (.4) / `mix` 0〜1 (.5)
 - **REVERB** | IN: `wave_in`, `cv_in`(Wet量) | OUT: `wave_out`(L), `wave_out_r`(R)
   `mode` room|hall|plate|space (space) / `time` .2〜10 (2.8。`decay` ではない) / `damp` 500〜16000 (6500) / `mix` 0〜1 (.45) / `cvDepth` 0〜2 (1.0)
   `cv_in` 結線時: Dry=0.85固定、Wet = `cv_in * cvDepth * 1.4`（`mix` を置換）。

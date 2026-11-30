@@ -108,7 +108,7 @@ export const MIX = {
                 UIHelpers.bindSlider(`mix-lvl-${ch}`, v => Number(v).toFixed(2), val => {
                     m[`lvl${ch}`] = val;
                     cb();
-                }, 1, 0, 1.0, root);
+                }, false, 0, 1.0, root);
             }
             root.querySelector(`[data-mix-mute="${ch}"]`)?.addEventListener('click', () => {
                 m[`mute${ch}`] = !m[`mute${ch}`];

@@ -20,12 +20,18 @@ export const AR = {
     }),
     renderSvgCurve: (m) => {
         const padX = 8, padY = 6, W = 160 - padX * 2, H = 40 - padY * 2;
-        const yTop = padY, yBot = padY + H;
+        const yBot = padY + H;
+        const att = Math.max(0.005, Math.min(2.0, m.attack ?? 0.05));
+        const rel = Math.max(0.005, Math.min(3.0, m.release ?? 0.2));
+        const lvl = Math.max(0.0, Math.min(1.0, m.level ?? 1.0));
+        const yPeak = yBot - H * lvl;
 
-        // Visual proportions for SVG preview
-        const wA = W * 0.35;
-        const wHold = W * 0.2;
-        const wR = W * 0.45;
+        const wHold = W * 0.15;
+        const maxEnvW = W - wHold;
+        const normA = 0.08 + 0.92 * Math.pow((att - 0.005) / 1.995, 0.35);
+        const normR = 0.08 + 0.92 * Math.pow((rel - 0.005) / 2.995, 0.35);
+        const wA = (normA / 2.0) * maxEnvW;
+        const wR = (normR / 2.0) * maxEnvW;
 
         // Sample points for RC Attack (1 - exp(-4.6 * t))
         const N = 12;
@@ -33,24 +39,25 @@ export const AR = {
         pts.push([padX, yBot]);
         for (let i = 1; i <= N; i++) {
             const t = i / N;
-            const v = 1.0 - Math.exp(-4.6 * t);
+            const v = (1.0 - Math.exp(-4.6 * t)) * lvl;
             pts.push([padX + t * wA, yBot - v * H]);
         }
 
         // Hold segment
         const xHoldEnd = padX + wA + wHold;
-        pts.push([xHoldEnd, yTop]);
+        pts.push([xHoldEnd, yPeak]);
 
         // Sample points for RC Release (exp(-4.6 * t))
         for (let i = 1; i <= N; i++) {
             const t = i / N;
-            const v = Math.exp(-4.6 * t);
+            const v = Math.exp(-4.6 * t) * lvl;
             pts.push([xHoldEnd + t * wR, yBot - v * H]);
         }
-        pts.push([padX + W, yBot]);
+        const xEnd = xHoldEnd + wR;
+        pts.push([xEnd, yBot]);
 
         const pathD = 'M ' + pts.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L ');
-        const fillD = pathD + ` L ${padX + W} ${yBot} L ${padX} ${yBot} Z`;
+        const fillD = pathD + ` L ${xEnd.toFixed(1)} ${yBot} L ${padX} ${yBot} Z`;
 
         return `
             <svg viewBox="0 0 160 40" class="w-full h-10 select-none">
@@ -63,13 +70,13 @@ export const AR = {
                 <!-- Baseline -->
                 <line x1="${padX}" y1="${yBot}" x2="${padX + W}" y2="${yBot}" stroke="#334155" stroke-width="1"/>
                 <!-- Gate High guide -->
-                <line x1="${(padX + wA).toFixed(1)}" y1="${yTop}" x2="${xHoldEnd.toFixed(1)}" y2="${yTop}" stroke="#0284c7" stroke-width="1" stroke-dasharray="2,2"/>
+                <line x1="${(padX + wA).toFixed(1)}" y1="${yPeak.toFixed(1)}" x2="${xHoldEnd.toFixed(1)}" y2="${yPeak.toFixed(1)}" stroke="#0284c7" stroke-width="1" stroke-dasharray="2,2"/>
                 <!-- RC Curve -->
                 <path d="${fillD}" fill="url(#ar-curve-grad-${m.id || 'def'})" />
                 <path d="${pathD}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 <!-- Markers -->
-                <circle cx="${(padX + wA).toFixed(1)}" cy="${yTop}" r="2" fill="#bae6fd" stroke="#0369a1" stroke-width="0.75"/>
-                <circle cx="${xHoldEnd.toFixed(1)}" cy="${yTop}" r="2" fill="#bae6fd" stroke="#0369a1" stroke-width="0.75"/>
+                <circle cx="${(padX + wA).toFixed(1)}" cy="${yPeak.toFixed(1)}" r="2" fill="#bae6fd" stroke="#0369a1" stroke-width="0.75"/>
+                <circle cx="${xHoldEnd.toFixed(1)}" cy="${yPeak.toFixed(1)}" r="2" fill="#bae6fd" stroke="#0369a1" stroke-width="0.75"/>
             </svg>
         `;
     },
@@ -104,9 +111,9 @@ export const AR = {
 
                 <!-- Vertical Sliders: ATTACK, RELEASE, LEVEL (Standard GridSynth VSlider Rule) -->
                 <div class="flex items-center justify-around py-1 bg-slate-950/60 p-1 rounded-xl border border-slate-800/80 gap-1">
-                    ${UIHelpers.createVSliderHTML('ar-slider-attack', 'ATTACK', 0.005, 2.0, 0.001, m.attack ?? 0.05, 'time', 'sky', isAPatched, attDisp, true)}
-                    ${UIHelpers.createVSliderHTML('ar-slider-release', 'RELEASE', 0.005, 3.0, 0.005, m.release ?? 0.2, 'time', 'sky', isRPatched, relDisp, true)}
-                    ${UIHelpers.createVSliderHTML('ar-slider-level', 'LEVEL', 0.0, 1.0, 0.01, m.level ?? 1.0, 'lvl', 'sky', false, lvlDisp, false)}
+                    ${UIHelpers.createVSliderHTML('ar-slider-attack', 'ATTACK', 0.005, 2.0, 0.001, m.attack ?? 0.05, 'time', 'sky', isAPatched, attDisp, 4)}
+                    ${UIHelpers.createVSliderHTML('ar-slider-release', 'RELEASE', 0.005, 3.0, 0.005, m.release ?? 0.2, 'time', 'sky', isRPatched, relDisp, 4)}
+                    ${UIHelpers.createVSliderHTML('ar-slider-level', 'LEVEL', 0.0, 1.0, 0.01, m.level ?? 1.0, 'lvl', 'sky', false, lvlDisp, 1)}
                 </div>
 
                 <div class="text-[7.5px] text-slate-500 px-1 italic text-center">
@@ -127,14 +134,14 @@ export const AR = {
         const isRPatched = UIHelpers.hasAnyPort(ctx, ['release_in', 'r_cv', 'cv_r', 'release_cv']);
 
         if (!isAPatched) {
-            UIHelpers.bindSlider('ar-slider-attack', UIHelpers.formatTime, v => { m.attack = v; onSliderChange(); }, true, 0.005, 2.0);
+            UIHelpers.bindSlider('ar-slider-attack', UIHelpers.formatTime, v => { m.attack = v; onSliderChange(); }, 4, 0.005, 2.0);
         }
 
         if (!isRPatched) {
-            UIHelpers.bindSlider('ar-slider-release', UIHelpers.formatTime, v => { m.release = v; onSliderChange(); }, true, 0.005, 3.0);
+            UIHelpers.bindSlider('ar-slider-release', UIHelpers.formatTime, v => { m.release = v; onSliderChange(); }, 4, 0.005, 3.0);
         }
 
-        UIHelpers.bindSlider('ar-slider-level', v => `${Math.round(v * 100)}%`, v => { m.level = v; onSliderChange(); }, false, 0.0, 1.0);
+        UIHelpers.bindSlider('ar-slider-level', v => `${Math.round(v * 100)}%`, v => { m.level = v; onSliderChange(); }, 1, 0.0, 1.0);
     },
     updateLive: (cell, data, isPlaying, targetModal, m) => {
         const stage = data?.stage ?? -1;

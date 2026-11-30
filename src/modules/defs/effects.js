@@ -10,7 +10,7 @@ export const DELAY = {
     schema: {
         color: 'teal',
         sliders: [
-            { key: 'delayTime', label: 'TIME', min: 0.005, max: 5.0, step: 0.001, default: 0.3, unit: 's', exp: true, format: UIHelpers.formatTime },
+            { key: 'delayTime', label: 'TIME', min: 0.005, max: 2.0, step: 0.001, default: 0.3, unit: 's', power: 4, format: UIHelpers.formatTime },
             { key: 'feedback', label: 'FEEDBACK', min: 0, max: 0.95, step: 0.01, default: 0.4, unit: 'fb', format: v => v.toFixed(2) },
             { key: 'mix', label: 'MIX', min: 0, max: 1.0, step: 0.02, default: 0.5, unit: 'wet', format: v => v.toFixed(2) }
         ]
