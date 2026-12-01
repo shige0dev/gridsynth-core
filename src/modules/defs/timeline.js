@@ -346,7 +346,7 @@ export const TIMELINE = {
                             </select>
                         </label>
                         <label class="flex items-center gap-0.5">
-                            <span class="text-[7px] font-mono font-bold text-slate-400">SPD</span>
+                            <span class="text-[7px] font-mono font-bold text-slate-400">SPEED</span>
                             <select id="tl-rate-${uid}" class="h-5 bg-slate-900 text-amber-300 font-mono text-[7.5px] font-bold border border-slate-700 rounded px-1" title="Playback Speed Rate">
                                 ${RATE_OPTIONS.map(o => `<option value="${o.val}" ${Math.abs(o.val - rate) < 0.001 ? 'selected' : ''}>${o.label}</option>`).join('')}
                             </select>
@@ -371,33 +371,21 @@ export const TIMELINE = {
 
                 <!-- Row 3: Single 1-Track Horizontal Timeline Lane (16-col default per bar) -->
                 <div class="flex flex-col gap-1">
-                    <div class="flex items-stretch gap-1">
-                        <!-- Pitch rail (B..C) -->
-                        <div class="w-3.5 flex flex-col justify-between py-0.5 text-[6.5px] font-mono font-bold text-slate-500 text-right shrink-0 pointer-events-none leading-none">
-                            <span>B</span>
-                            <span>G</span>
-                            <span>E</span>
-                            <span>C</span>
-                        </div>
-                        <!-- Scrollable Viewport -->
-                        <div id="tl-viewport-${uid}" class="relative flex-1 h-[120px] bg-slate-950 border ${hasSel ? 'border-amber-500/60' : 'border-slate-700/90'} rounded overflow-x-auto overflow-y-hidden no-scrollbar cursor-crosshair touch-pan-x">
-                            <div id="tl-lane-${uid}" class="relative h-full" style="width:${contentWidthPct}%;">
-                                ${buildLaneGridAndNotesHtml(m, uid)}
-                            </div>
+                    <!-- Scrollable Viewport -->
+                    <div id="tl-viewport-${uid}" class="relative w-full h-[120px] bg-slate-950 border ${hasSel ? 'border-amber-500/60' : 'border-slate-700/90'} rounded overflow-x-auto overflow-y-hidden no-scrollbar cursor-crosshair touch-pan-x">
+                        <div id="tl-lane-${uid}" class="relative h-full" style="width:${contentWidthPct}%;">
+                            ${buildLaneGridAndNotesHtml(m, uid)}
                         </div>
                     </div>
 
                     <!-- Dedicated Horizontal Scrollbar / Minimap Bar -->
-                    <div class="flex items-center gap-1">
-                        <span class="w-3.5 text-[6.5px] font-mono text-slate-600 text-right shrink-0">⇄</span>
-                        <div id="tl-scrollbar-${uid}" class="relative flex-1 h-5 bg-slate-950 border border-slate-700/80 rounded overflow-hidden cursor-ew-resize touch-none shadow-inner">
-                            <div id="tl-minimap-${uid}" class="absolute inset-0 pointer-events-none">
-                                ${buildScrollbarMinimapHtml(m)}
-                            </div>
-                            <div id="tl-scroll-playhead-${uid}" class="absolute top-0 bottom-0 w-[1.5px] bg-yellow-300 pointer-events-none hidden z-10"></div>
-                            <div id="tl-scroll-thumb-${uid}" class="absolute top-0 bottom-0 bg-cyan-400/20 border border-cyan-400/80 rounded-[2px] pointer-events-none z-20"
-                                 style="left:${thumbLeftPct.toFixed(3)}%; width:${thumbWidthPct.toFixed(3)}%;"></div>
+                    <div id="tl-scrollbar-${uid}" class="relative w-full h-5 bg-slate-950 border border-slate-700/80 rounded overflow-hidden cursor-ew-resize touch-none shadow-inner">
+                        <div id="tl-minimap-${uid}" class="absolute inset-0 pointer-events-none">
+                            ${buildScrollbarMinimapHtml(m)}
                         </div>
+                        <div id="tl-scroll-playhead-${uid}" class="absolute top-0 bottom-0 w-[1.5px] bg-yellow-300 pointer-events-none hidden z-10"></div>
+                        <div id="tl-scroll-thumb-${uid}" class="absolute top-0 bottom-0 bg-cyan-400/20 border border-cyan-400/80 rounded-[2px] pointer-events-none z-20"
+                             style="left:${thumbLeftPct.toFixed(3)}%; width:${thumbWidthPct.toFixed(3)}%;"></div>
                     </div>
                 </div>
 
