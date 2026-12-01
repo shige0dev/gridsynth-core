@@ -29,6 +29,18 @@ const QUANTIZE_OPTIONS = [
     { label: '1/16T', ticks: 16 }
 ];
 
+const RATE_OPTIONS = [
+    { label: '/4', val: 0.25 },
+    { label: '/2', val: 0.5 },
+    { label: '2/3', val: 2 / 3 },
+    { label: '3/4', val: 0.75 },
+    { label: 'x1', val: 1 },
+    { label: '4/3', val: 4 / 3 },
+    { label: '3/2', val: 1.5 },
+    { label: 'x2', val: 2 },
+    { label: 'x4', val: 4 }
+];
+
 const LEN_PRESETS = [
     { ticks: 6, label: '1/64' },
     { ticks: 8, label: '1/32T' },
@@ -217,6 +229,7 @@ export const TIMELINE = {
     defaults: () => ({
         type: 'TIMELINE',
         bars: 1,
+        rate: 1,
         quantize: 24, // 1/16 (96 PPQ -> 16 cols/bar)
         gateLen: 0.9,
         events: [
@@ -297,6 +310,7 @@ export const TIMELINE = {
         ensureEventsNormalized(m);
         const uid = ctx?.id || m?.id || 'tl';
         const bars = m.bars || 1;
+        const rate = m.rate ?? 1;
         const zoom = m._zoom || 1; // 1 = 16 cols/view, 2 = 8 cols/view, 4 = 4 cols/view
         const qTicks = m.quantize || 24;
         const jogMode = m._jogMode || 'pitch'; // 'pitch' | 'len' | 'shift' | 'stretch'
@@ -333,8 +347,11 @@ export const TIMELINE = {
                     </div>
                     <div class="flex items-center gap-1">
                         <button id="tl-zoom-${uid}" class="px-1.5 h-5 rounded text-[7.5px] font-mono font-bold border ${zoom > 1 ? 'bg-indigo-600 text-white border-indigo-400' : 'bg-slate-900 text-slate-300 border-slate-700'}" title="Horizontal Zoom (1x / 2x / 4x)">${zoom}x</button>
-                        <select id="tl-q-${uid}" class="h-5 bg-slate-900 text-cyan-300 font-mono text-[7.5px] font-bold border border-slate-700 rounded px-1">
+                        <select id="tl-q-${uid}" class="h-5 bg-slate-900 text-cyan-300 font-mono text-[7.5px] font-bold border border-slate-700 rounded px-1" title="Quantize">
                             ${QUANTIZE_OPTIONS.map(o => `<option value="${o.ticks}" ${qTicks === o.ticks ? 'selected' : ''}>${o.label}</option>`).join('')}
+                        </select>
+                        <select id="tl-rate-${uid}" class="h-5 bg-slate-900 text-amber-300 font-mono text-[7.5px] font-bold border border-slate-700 rounded px-1" title="Playback Speed Rate">
+                            ${RATE_OPTIONS.map(o => `<option value="${o.val}" ${Math.abs(o.val - rate) < 0.001 ? 'selected' : ''}>${o.label}</option>`).join('')}
                         </select>
                         <button id="tl-clr-${uid}" class="px-1.5 h-5 rounded text-[7.5px] font-mono font-bold bg-slate-900 hover:bg-rose-950 text-rose-400 border border-slate-700">CLR</button>
                     </div>
@@ -493,6 +510,10 @@ export const TIMELINE = {
         root.querySelector(`#tl-q-${uid}`)?.addEventListener('change', (e) => {
             m.quantize = parseInt(e.target.value, 10) || 24;
             ctx?.reRenderModal?.();
+        });
+        root.querySelector(`#tl-rate-${uid}`)?.addEventListener('change', (e) => {
+            m.rate = parseFloat(e.target.value) || 1;
+            cb();
         });
         root.querySelector(`#tl-clr-${uid}`)?.addEventListener('click', () => {
             m.events = [];

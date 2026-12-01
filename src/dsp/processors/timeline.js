@@ -16,6 +16,7 @@ export class TimelineProcessor extends AudioWorkletProcessor {
         super();
         this.running = false;
         this.bars = 1;
+        this.rate = 1.0;
         this.gateLen = 0.9;
         this.events = []; // sorted [{ tick, len, midi }]
         this.curTick = 0.0;
@@ -31,6 +32,7 @@ export class TimelineProcessor extends AudioWorkletProcessor {
             if (!d) return;
             if (d.type === 'SET_EVENTS') {
                 if (d.bars) this.bars = Math.max(1, Math.min(8, Math.round(d.bars)));
+                if (d.rate !== undefined) this.rate = Math.max(0.0625, Math.min(16.0, Number(d.rate) || 1.0));
                 if (d.gateLen !== undefined) this.gateLen = Math.max(0.1, Math.min(1.0, Number(d.gateLen) || 0.9));
                 const total = this.bars * TICKS_PER_BAR;
                 const raw = Array.isArray(d.events) ? d.events : [];
@@ -85,7 +87,7 @@ export class TimelineProcessor extends AudioWorkletProcessor {
         const sr = getSR();
         const bpm = parameters.bpm ? parameters.bpm[0] : 120;
         const totalTicks = this.bars * TICKS_PER_BAR;
-        const ticksPerSample = ((bpm / 60.0) * PPQ) / sr;
+        const ticksPerSample = ((bpm * this.rate / 60.0) * PPQ) / sr;
         const eosLenSamples = Math.max(1, Math.round(sr * 0.015));
         const retrigLenSamples = Math.max(2, Math.round(sr * 0.002));
 

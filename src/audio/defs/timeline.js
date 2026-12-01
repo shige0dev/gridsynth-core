@@ -57,6 +57,7 @@ export const TIMELINE = {
         inst.nodes.w?.port.postMessage({
             type: 'SET_EVENTS',
             bars: d.bars || 1,
+            rate: d.rate ?? 1,
             gateLen: d.gateLen ?? 0.9,
             events: Array.isArray(d.events) ? d.events : []
         });
