@@ -336,7 +336,7 @@ export const TIMELINE = {
 
         return `
             <div id="tl-root-${uid}" class="flex flex-col gap-1.5 p-0.5 select-none touch-none w-full">
-                <!-- Row 1: BAR, SPD, Q, CLR -->
+                <!-- Row 1: BAR, SPEED, Q, ALL -->
                 <div class="flex items-center justify-between gap-1 pb-1 border-b border-slate-800">
                     <div class="flex items-center gap-1.5">
                         <label class="flex items-center gap-0.5">
@@ -358,7 +358,7 @@ export const TIMELINE = {
                             </select>
                         </label>
                     </div>
-                    <button id="tl-clr-${uid}" class="px-1.5 h-5 rounded text-[7.5px] font-mono font-bold bg-slate-900 hover:bg-rose-950 text-rose-400 border border-slate-700">CLR</button>
+                    <button id="tl-all-${uid}" class="px-1.5 h-5 rounded text-[7.5px] font-mono font-bold border ${m.events.length > 0 && selectedEvents.length === m.events.length ? 'bg-amber-600 text-white border-amber-400' : 'bg-slate-900 hover:bg-slate-800 text-amber-300 border-slate-700'}" title="Select All Notes (Toggle)">ALL</button>
                 </div>
 
                 <!-- Row 2: Status & Octave Legend -->
@@ -498,10 +498,15 @@ export const TIMELINE = {
             m.rate = parseFloat(e.target.value) || 1;
             cb();
         });
-        root.querySelector(`#tl-clr-${uid}`)?.addEventListener('click', () => {
-            m.events = [];
-            m._selIds = [];
-            refresh();
+        root.querySelector(`#tl-all-${uid}`)?.addEventListener('click', () => {
+            if (m.events.length === 0) return;
+            const cur = Array.isArray(m._selIds) ? m._selIds : [];
+            if (cur.length === m.events.length) {
+                m._selIds = [];
+            } else {
+                m._selIds = m.events.map(ev => ev._id);
+            }
+            ctx?.reRenderModal?.();
         });
 
         // Row 4 mode & action buttons
