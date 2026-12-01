@@ -336,7 +336,7 @@ export const TIMELINE = {
 
         return `
             <div id="tl-root-${uid}" class="flex flex-col gap-1.5 p-0.5 select-none touch-none w-full">
-                <!-- Row 1: BAR, SPEED, Q, ALL -->
+                <!-- Row 1: BAR, SPEED | Q, ALL -->
                 <div class="flex items-center justify-between gap-1 pb-1 border-b border-slate-800">
                     <div class="flex items-center gap-1.5">
                         <label class="flex items-center gap-0.5">
@@ -351,14 +351,16 @@ export const TIMELINE = {
                                 ${RATE_OPTIONS.map(o => `<option value="${o.val}" ${Math.abs(o.val - rate) < 0.001 ? 'selected' : ''}>${o.label}</option>`).join('')}
                             </select>
                         </label>
+                    </div>
+                    <div class="flex items-center gap-1.5">
                         <label class="flex items-center gap-0.5">
                             <span class="text-[7px] font-mono font-bold text-slate-400">Q</span>
                             <select id="tl-q-${uid}" class="h-5 bg-slate-900 text-cyan-300 font-mono text-[7.5px] font-bold border border-slate-700 rounded px-1" title="Quantize">
                                 ${QUANTIZE_OPTIONS.map(o => `<option value="${o.ticks}" ${qTicks === o.ticks ? 'selected' : ''}>${o.label}</option>`).join('')}
                             </select>
                         </label>
+                        <button id="tl-all-${uid}" class="px-1.5 h-5 rounded text-[7.5px] font-mono font-bold border ${m.events.length > 0 && selectedEvents.length === m.events.length ? 'bg-amber-600 text-white border-amber-400' : 'bg-slate-900 hover:bg-slate-800 text-amber-300 border-slate-700'}" title="Select All Notes (Toggle)">ALL</button>
                     </div>
-                    <button id="tl-all-${uid}" class="px-1.5 h-5 rounded text-[7.5px] font-mono font-bold border ${m.events.length > 0 && selectedEvents.length === m.events.length ? 'bg-amber-600 text-white border-amber-400' : 'bg-slate-900 hover:bg-slate-800 text-amber-300 border-slate-700'}" title="Select All Notes (Toggle)">ALL</button>
                 </div>
 
                 <!-- Row 2: Status & Octave Legend -->
