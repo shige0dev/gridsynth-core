@@ -311,7 +311,6 @@ export const TIMELINE = {
         const uid = ctx?.id || m?.id || 'tl';
         const bars = m.bars || 1;
         const rate = m.rate ?? 1;
-        const zoom = m._zoom || 1; // 1 = 16 cols/view, 2 = 8 cols/view, 4 = 4 cols/view
         const qTicks = m.quantize || 24;
         const jogMode = m._jogMode || 'pitch'; // 'pitch' | 'len' | 'shift' | 'stretch'
         const selIds = Array.isArray(m._selIds) ? m._selIds : [];
@@ -320,8 +319,8 @@ export const TIMELINE = {
         const primaryEv = selectedEvents[0] || null;
         const statusText = buildStatusText(m);
 
-        const contentWidthPct = bars * zoom * 100;
-        const thumbWidthPct = Math.min(100, 100 / (bars * zoom));
+        const contentWidthPct = bars * 100;
+        const thumbWidthPct = Math.min(100, 100 / bars);
         const scrollRatio = Math.max(0, Math.min(1, m._scrollRatio || 0));
         const thumbLeftPct = scrollRatio * (100 - thumbWidthPct);
 
@@ -337,24 +336,29 @@ export const TIMELINE = {
 
         return `
             <div id="tl-root-${uid}" class="flex flex-col gap-1.5 p-0.5 select-none touch-none w-full">
-                <!-- Row 1: BARS, ZOOM, Q, CLR -->
+                <!-- Row 1: BAR, SPD, Q, CLR -->
                 <div class="flex items-center justify-between gap-1 pb-1 border-b border-slate-800">
-                    <div class="flex items-center gap-1">
-                        <span class="text-[7px] font-mono font-bold text-slate-400">BAR</span>
-                        <div class="flex gap-0.5">
-                            ${[1, 2, 4, 8].map(b => `<button class="tl-bars-btn px-1.5 h-5 rounded text-[7.5px] font-mono font-bold border ${bars === b ? 'bg-cyan-600 text-white border-cyan-400' : 'bg-slate-900 text-slate-400 border-slate-700'}" data-bars="${b}">${b}</button>`).join('')}
-                        </div>
+                    <div class="flex items-center gap-1.5">
+                        <label class="flex items-center gap-0.5">
+                            <span class="text-[7px] font-mono font-bold text-slate-400">BAR</span>
+                            <select id="tl-bars-${uid}" class="h-5 bg-slate-900 text-cyan-300 font-mono text-[7.5px] font-bold border border-slate-700 rounded px-1" title="Loop Bars">
+                                ${[1, 2, 4, 8].map(b => `<option value="${b}" ${bars === b ? 'selected' : ''}>${b}</option>`).join('')}
+                            </select>
+                        </label>
+                        <label class="flex items-center gap-0.5">
+                            <span class="text-[7px] font-mono font-bold text-slate-400">SPD</span>
+                            <select id="tl-rate-${uid}" class="h-5 bg-slate-900 text-amber-300 font-mono text-[7.5px] font-bold border border-slate-700 rounded px-1" title="Playback Speed Rate">
+                                ${RATE_OPTIONS.map(o => `<option value="${o.val}" ${Math.abs(o.val - rate) < 0.001 ? 'selected' : ''}>${o.label}</option>`).join('')}
+                            </select>
+                        </label>
+                        <label class="flex items-center gap-0.5">
+                            <span class="text-[7px] font-mono font-bold text-slate-400">Q</span>
+                            <select id="tl-q-${uid}" class="h-5 bg-slate-900 text-cyan-300 font-mono text-[7.5px] font-bold border border-slate-700 rounded px-1" title="Quantize">
+                                ${QUANTIZE_OPTIONS.map(o => `<option value="${o.ticks}" ${qTicks === o.ticks ? 'selected' : ''}>${o.label}</option>`).join('')}
+                            </select>
+                        </label>
                     </div>
-                    <div class="flex items-center gap-1">
-                        <button id="tl-zoom-${uid}" class="px-1.5 h-5 rounded text-[7.5px] font-mono font-bold border ${zoom > 1 ? 'bg-indigo-600 text-white border-indigo-400' : 'bg-slate-900 text-slate-300 border-slate-700'}" title="Horizontal Zoom (1x / 2x / 4x)">${zoom}x</button>
-                        <select id="tl-q-${uid}" class="h-5 bg-slate-900 text-cyan-300 font-mono text-[7.5px] font-bold border border-slate-700 rounded px-1" title="Quantize">
-                            ${QUANTIZE_OPTIONS.map(o => `<option value="${o.ticks}" ${qTicks === o.ticks ? 'selected' : ''}>${o.label}</option>`).join('')}
-                        </select>
-                        <select id="tl-rate-${uid}" class="h-5 bg-slate-900 text-amber-300 font-mono text-[7.5px] font-bold border border-slate-700 rounded px-1" title="Playback Speed Rate">
-                            ${RATE_OPTIONS.map(o => `<option value="${o.val}" ${Math.abs(o.val - rate) < 0.001 ? 'selected' : ''}>${o.label}</option>`).join('')}
-                        </select>
-                        <button id="tl-clr-${uid}" class="px-1.5 h-5 rounded text-[7.5px] font-mono font-bold bg-slate-900 hover:bg-rose-950 text-rose-400 border border-slate-700">CLR</button>
-                    </div>
+                    <button id="tl-clr-${uid}" class="px-1.5 h-5 rounded text-[7.5px] font-mono font-bold bg-slate-900 hover:bg-rose-950 text-rose-400 border border-slate-700">CLR</button>
                 </div>
 
                 <!-- Row 2: Status & Octave Legend -->
@@ -448,8 +452,7 @@ export const TIMELINE = {
             viewportEl.scrollLeft = ratio * maxScroll;
             if (thumbEl) {
                 const bars = m.bars || 1;
-                const zoom = m._zoom || 1;
-                const thumbW = Math.min(100, 100 / (bars * zoom));
+                const thumbW = Math.min(100, 100 / bars);
                 thumbEl.style.width = `${thumbW.toFixed(3)}%`;
                 thumbEl.style.left = `${(ratio * (100 - thumbW)).toFixed(3)}%`;
             }
@@ -461,8 +464,7 @@ export const TIMELINE = {
             m._scrollRatio = maxScroll > 0 ? viewportEl.scrollLeft / maxScroll : 0;
             if (thumbEl) {
                 const bars = m.bars || 1;
-                const zoom = m._zoom || 1;
-                const thumbW = Math.min(100, 100 / (bars * zoom));
+                const thumbW = Math.min(100, 100 / bars);
                 thumbEl.style.left = `${(m._scrollRatio * (100 - thumbW)).toFixed(3)}%`;
             }
         };
@@ -496,16 +498,9 @@ export const TIMELINE = {
         };
 
         // Row 1 controls
-        root.querySelectorAll('.tl-bars-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                m.bars = parseInt(btn.dataset.bars, 10) || 1;
-                refresh();
-            });
-        });
-        root.querySelector(`#tl-zoom-${uid}`)?.addEventListener('click', () => {
-            const cur = m._zoom || 1;
-            m._zoom = cur === 1 ? 2 : cur === 2 ? 4 : 1;
-            ctx?.reRenderModal?.();
+        root.querySelector(`#tl-bars-${uid}`)?.addEventListener('change', (e) => {
+            m.bars = parseInt(e.target.value, 10) || 1;
+            refresh();
         });
         root.querySelector(`#tl-q-${uid}`)?.addEventListener('change', (e) => {
             m.quantize = parseInt(e.target.value, 10) || 24;
@@ -825,8 +820,7 @@ export const TIMELINE = {
             const updateScrollFromClientX = (clientX) => {
                 const rect = scrollbarEl.getBoundingClientRect();
                 const bars = m.bars || 1;
-                const zoom = m._zoom || 1;
-                const thumbFrac = Math.min(1, 1 / (bars * zoom));
+                const thumbFrac = Math.min(1, 1 / bars);
                 if (thumbFrac >= 1) {
                     m._scrollRatio = 0;
                     syncScrollFromRatio();
