@@ -161,10 +161,10 @@ function buildLaneGridAndNotesHtml(m, uid) {
                     : 'border-l border-slate-800/75';
             vLinesHtml += `<div class="absolute top-0 bottom-0 pointer-events-none ${cls}" style="left:${leftPct.toFixed(4)}%"></div>`;
         }
-        if (isBar) {
+        if (isBar && tick > 0) {
             const barNum = Math.floor(tick / TICKS_PER_BAR) + 1;
             vLinesHtml += `<span class="absolute top-[1px] text-[7px] font-mono font-bold text-cyan-400/80 pointer-events-none pl-0.5" style="left:${leftPct.toFixed(4)}%">${barNum}</span>`;
-        } else if (isBeat) {
+        } else if (isBeat && tick > 0) {
             const beatNum = Math.floor((tick % TICKS_PER_BAR) / PPQ) + 1;
             vLinesHtml += `<span class="absolute top-[1px] text-[6.5px] font-mono text-slate-600 pointer-events-none pl-0.5" style="left:${leftPct.toFixed(4)}%">.${beatNum}</span>`;
         }
@@ -312,7 +312,7 @@ export const TIMELINE = {
         const bars = m.bars || 1;
         const rate = m.rate ?? 1;
         const qTicks = m.quantize || 24;
-        const jogMode = m._jogMode || 'pitch'; // 'pitch' | 'len' | 'shift' | 'stretch'
+        const jogMode = ['pitch', 'len', 'shift'].includes(m._jogMode) ? m._jogMode : 'pitch';
         const selIds = Array.isArray(m._selIds) ? m._selIds : [];
         const selectedEvents = m.events.filter(ev => selIds.includes(ev._id));
         const hasSel = selectedEvents.length > 0;
@@ -328,11 +328,7 @@ export const TIMELINE = {
             ? '±1 SEMI'
             : jogMode === 'len'
                 ? 'NOTE LEN'
-                : jogMode === 'shift'
-                    ? '±1 TICK'
-                    : selectedEvents.length > 1
-                        ? 'GROUP STRETCH'
-                        : 'FINE LEN ±1t';
+                : '±1 TICK';
 
         return `
             <div id="tl-root-${uid}" class="flex flex-col gap-1.5 p-0.5 select-none touch-none w-full">
@@ -391,16 +387,15 @@ export const TIMELINE = {
                     </div>
                 </div>
 
-                <!-- Row 4: Mode Switch (PITCH / LEN / SHIFT / STR) + Oct/Del + External Jog Dial -->
+                <!-- Row 4: Mode Switch (PITCH / LEN / SHIFT) + Oct + External Jog Dial -->
                 <div class="flex flex-col gap-1 pt-1 border-t border-slate-800">
                     <div class="flex items-center justify-between gap-1">
                         <div class="flex gap-0.5">
                             ${[
                                 { id: 'pitch', label: 'PITCH' },
                                 { id: 'len', label: 'LEN' },
-                                { id: 'shift', label: 'SHIFT' },
-                                { id: 'stretch', label: 'STR' }
-                            ].map(md => `<button class="tl-mode-btn px-1.5 h-5 rounded text-[7.5px] font-mono font-bold border ${jogMode === md.id ? 'bg-cyan-600 text-white border-cyan-400' : 'bg-slate-900 text-slate-400 border-slate-700'}" data-mode="${md.id}">${md.label}</button>`).join('')}
+                                { id: 'shift', label: 'SHIFT' }
+                            ].map(md => `<button class="tl-mode-btn px-2 h-5 rounded text-[7.5px] font-mono font-bold border ${jogMode === md.id ? 'bg-cyan-600 text-white border-cyan-400' : 'bg-slate-900 text-slate-400 border-slate-700'}" data-mode="${md.id}">${md.label}</button>`).join('')}
                         </div>
                         <div class="flex gap-0.5">
                             <button id="tl-oct-dn-${uid}" class="px-1.5 h-5 rounded text-[7.5px] font-mono font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700">-OCT</button>
@@ -855,36 +850,14 @@ export const TIMELINE = {
         // External Jog Dial (horizontal drag - in-place updates so drag never drops)
         const jogEl = root.querySelector(`#tl-jog-${uid}`);
         if (jogEl) {
-            let active = false, startX = 0, lastX = 0, accumPx = 0;
-            let stretchSnap = null;
+            let active = false, lastX = 0, accumPx = 0;
             const stepPx = 12;
-
-            const applyStretch = (totalDxPx) => {
-                if (!stretchSnap || stretchSnap.items.length === 0) return;
-                const total = (m.bars || 1) * TICKS_PER_BAR;
-                if (stretchSnap.items.length === 1) {
-                    const item = stretchSnap.items[0];
-                    const deltaT = Math.round(totalDxPx / 4);
-                    item.ev.len = Math.max(6, Math.min(total, item.len + deltaT));
-                } else {
-                    const factor = Math.max(0.25, Math.min(4.0, Math.pow(2, totalDxPx / 110)));
-                    const anchor = stretchSnap.anchor;
-                    stretchSnap.items.forEach(item => {
-                        const relTick = item.tick - anchor;
-                        const newTick = Math.round(anchor + relTick * factor);
-                        const newLen = Math.round(item.len * factor);
-                        item.ev.tick = Math.max(0, Math.min(total - 1, newTick));
-                        item.ev.len = Math.max(6, Math.min(total, newLen));
-                    });
-                }
-                updateInPlace();
-            };
 
             const applyJogSteps = (steps) => {
                 if (steps === 0) return;
                 const sel = getSelected();
                 if (sel.length === 0) return;
-                const mode = m._jogMode || 'pitch';
+                const mode = ['pitch', 'len', 'shift'].includes(m._jogMode) ? m._jogMode : 'pitch';
                 const total = (m.bars || 1) * TICKS_PER_BAR;
 
                 if (mode === 'pitch') {
@@ -910,11 +883,6 @@ export const TIMELINE = {
             const onMove = (e) => {
                 if (!active) return;
                 e.preventDefault();
-                const mode = m._jogMode || 'pitch';
-                if (mode === 'stretch') {
-                    applyStretch(e.clientX - startX);
-                    return;
-                }
                 accumPx += (e.clientX - lastX);
                 lastX = e.clientX;
                 const steps = Math.trunc(accumPx / stepPx);
@@ -926,7 +894,6 @@ export const TIMELINE = {
             const onUp = (e) => {
                 if (!active) return;
                 active = false;
-                stretchSnap = null;
                 window.removeEventListener('pointermove', onMove);
                 window.removeEventListener('pointerup', onUp);
                 window.removeEventListener('pointercancel', onUp);
@@ -936,19 +903,8 @@ export const TIMELINE = {
                 e.preventDefault();
                 e.stopPropagation();
                 active = true;
-                startX = e.clientX;
                 lastX = e.clientX;
                 accumPx = 0;
-                const sel = getSelected();
-                if ((m._jogMode || 'pitch') === 'stretch' && sel.length > 0) {
-                    const anchor = Math.min(...sel.map(ev => ev.tick));
-                    stretchSnap = {
-                        anchor,
-                        items: sel.map(ev => ({ ev, tick: ev.tick, len: ev.len }))
-                    };
-                } else {
-                    stretchSnap = null;
-                }
                 try { jogEl.setPointerCapture(e.pointerId); } catch (_) {}
                 window.addEventListener('pointermove', onMove, { passive: false });
                 window.addEventListener('pointerup', onUp);
