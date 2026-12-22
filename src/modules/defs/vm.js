@@ -108,9 +108,9 @@ const VM_SCHEMA = {
             {
                 key: 'ratio',
                 label: 'RATIO',
-                min: 0.25, max: 4.0, step: 0.25, default: 2.0,
+                min: 0.25, max: 4.0, step: 0.01, default: 2.0,
                 unit: 'x',
-                format: (v) => (v === 0.25 ? '/4' : v === 0.5 ? '/2' : v === 0.75 ? '3/4' : `x${Number(v).toFixed(2).replace(/\.00$/, '')}`)
+                format: (v) => (Math.abs(v - 0.25) < 0.005 ? '/4' : Math.abs(v - 0.5) < 0.005 ? '/2' : `x${Number(v).toFixed(2)}`)
             },
             {
                 key: 'mod',
