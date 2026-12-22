@@ -8,21 +8,20 @@ html, body {
     -webkit-overflow-scrolling: auto;
 }
 
-/* Default frame base (fixed 360px x 780px phone preview) */
+/* Default frame base (360px x up to 780px phone preview, fits browser height) */
 #phone-frame {
     width: 360px;
-    height: 780px;
+    height: min(780px, 100dvh);
     min-width: 360px;
-    min-height: 780px;
+    min-height: 0;
     max-width: 360px;
-    max-height: 780px;
+    max-height: min(780px, 100dvh);
     border-radius: 1.5rem;
     margin: 0 auto;
     flex-shrink: 0;
 }
 
-/* PC / Desktop: Strictly lock to 360px x 780px on desktop with fine pointer, centered/top-aligned, window itself NEVER scrolls */
-html.is-desktop-device body,
+/* PC / Desktop: Lock width to 360px and height up to 780px (clamped to browser viewport height), window itself NEVER scrolls */
 @media (pointer: fine) and (min-width: 768px) {
     html, body {
         height: 100% !important;
@@ -39,20 +38,19 @@ html.is-desktop-device body,
 
     #phone-frame {
         width: 360px !important;
-        height: 780px !important;
+        height: min(780px, 100dvh) !important;
         min-width: 360px !important;
-        min-height: 780px !important;
+        min-height: 0 !important;
         max-width: 360px !important;
-        max-height: 780px !important;
+        max-height: min(780px, 100dvh) !important;
         border-radius: 1.5rem !important;
-        margin: max(0px, calc((100vh - 780px) / 2)) auto !important;
+        margin: max(0px, calc((100dvh - 780px) / 2)) auto !important;
         flex-shrink: 0 !important;
         box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5) !important;
     }
 }
 
 /* Mobile Touch Devices (Smartphones): full viewport fit, zero bounce, header pinned at top */
-html.is-mobile-device body,
 @media (pointer: coarse), (max-width: 767px) {
     html, body {
         height: 100% !important;

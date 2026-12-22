@@ -83,7 +83,7 @@ export class DockManager {
         const dialogEl = document.createElement('div');
         dialogEl.id = `dock-dialog-${mId}`;
         dialogEl.dataset.moduleId = mId;
-        dialogEl.className = `dock-dialog absolute bg-slate-900/95 border border-cyan-500/70 rounded-xl ${isKey ? 'p-[5px]' : 'p-1.5'} shadow-2xl backdrop-blur-md pointer-events-auto transition-none ${isCompact ? 'w-[172px]' : 'left-2 right-2 w-[calc(100%-16px)]'} max-h-[calc(100%-84px)] overflow-hidden flex flex-col overscroll-contain`;
+        dialogEl.className = `dock-dialog absolute bg-slate-900/95 border border-cyan-500/70 rounded-xl ${isKey ? 'p-[5px]' : 'p-1.5'} shadow-2xl backdrop-blur-md pointer-events-auto transition-none ${isCompact ? 'w-[172px]' : 'left-2 right-2 w-[calc(100%-16px)]'} max-h-[calc(100%-12px)] overflow-hidden flex flex-col overscroll-contain`;
 
         dialogEl.innerHTML = `
             <div class="dock-dialog-header border-b border-slate-800 pb-1 flex items-center justify-between cursor-move touch-none select-none shrink-0">
@@ -164,26 +164,31 @@ export class DockManager {
 
         requestAnimationFrame(() => {
             if (!frame) return;
-            const fR = frame.getBoundingClientRect();
+            const contR = container ? container.getBoundingClientRect() : frame.getBoundingClientRect();
+            const viewportH = window.visualViewport?.height || window.innerHeight;
+            const visibleBottom = Math.max(80, Math.min(contR.bottom, viewportH) - contR.top);
+            dialogEl.style.maxHeight = `${Math.max(80, visibleBottom - 12)}px`;
+
             const cR = dialogEl.getBoundingClientRect();
             dialogEl.style.bottom = 'auto';
+            const maxTop = Math.max(6, visibleBottom - cR.height - 8);
 
             const otherDocks = Array.from(this.openDocks.values()).filter(d => d.element !== dialogEl);
             if (otherDocks.length === 0) {
-                dialogEl.style.top = `${Math.max(6, fR.height - cR.height - 84)}px`;
+                dialogEl.style.top = `${maxTop}px`;
             } else {
                 const lastOther = otherDocks[otherDocks.length - 1];
                 const lastTop = parseFloat(lastOther.element.style.top) || lastOther.element.offsetTop;
                 const thisLeft = parseFloat(dialogEl.style.left) || dialogEl.offsetLeft;
                 const lastLeft = parseFloat(lastOther.element.style.left) || lastOther.element.offsetLeft;
                 if (isCompact && Math.abs(thisLeft - lastLeft) > 100) {
-                    dialogEl.style.top = `${lastTop}px`;
+                    dialogEl.style.top = `${Math.min(maxTop, lastTop)}px`;
                 } else {
                     const targetTop = lastTop - cR.height - 8;
                     if (targetTop >= 6) {
-                        dialogEl.style.top = `${targetTop}px`;
+                        dialogEl.style.top = `${Math.min(maxTop, targetTop)}px`;
                     } else {
-                        const cascadeTop = Math.max(6, Math.min(fR.height - cR.height - 84, lastTop + 28));
+                        const cascadeTop = Math.max(6, Math.min(maxTop, lastTop + 28));
                         dialogEl.style.top = `${cascadeTop}px`;
                     }
                 }
@@ -213,10 +218,14 @@ export class DockManager {
         headerEl.addEventListener('pointermove', (e) => {
             if (!drag) return;
             const fR = frame.getBoundingClientRect(), cR = dialogEl.getBoundingClientRect();
+            const cont = document.getElementById('dock-container') || frame;
+            const contR = cont.getBoundingClientRect();
+            const viewportH = window.visualViewport?.height || window.innerHeight;
+            const visibleBottom = Math.max(80, Math.min(contR.bottom, viewportH) - contR.top);
             if (canMoveX()) {
                 dialogEl.style.left = `${Math.max(minMargin, Math.min(fR.width - cR.width - minMargin, initL + e.clientX - dX))}px`;
             }
-            dialogEl.style.top = `${Math.max(minMargin, Math.min(fR.height - cR.height - minMargin, initT + e.clientY - dY))}px`;
+            dialogEl.style.top = `${Math.max(minMargin, Math.min(visibleBottom - cR.height - minMargin, initT + e.clientY - dY))}px`;
             dialogEl.style.bottom = 'auto';
         });
         const stop = (e) => {
