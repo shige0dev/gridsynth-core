@@ -51,20 +51,23 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399') {
     c.beginPath();
 
     const samples = Math.max(64, Math.min(240, W));
+    let pCar = 0.0;
     for (let i = 0; i <= samples; i++) {
-        const pCar = i / samples;
-        const pMod = (pCar * ratio) % 1.0;
+        const t = i / samples;
+        const pMod = (t * ratio) % 1.0;
         const modVal = evalTriWave(pMod);
-        let effPhase = pCar + mod * 0.35 * modVal;
-        effPhase -= Math.floor(effPhase);
 
-        const x = evalTriWave(effPhase);
+        const x = evalTriWave(pCar);
         const yVal = evalVmWaveFold(x, fold, bias, isSoft);
 
-        const px = (i / samples) * W;
+        const px = t * W;
         const py = H * 0.5 - yVal * (H * 0.4);
         if (i === 0) c.moveTo(px, py);
         else c.lineTo(px, py);
+
+        // Integrate carrier phase with Linear FM frequency modulation
+        pCar += (1.0 + mod * 1.5 * modVal) / samples;
+        pCar -= Math.floor(pCar);
     }
     c.stroke();
 }

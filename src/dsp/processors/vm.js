@@ -98,21 +98,20 @@ export class VmProcessor extends AudioWorkletProcessor {
             let sumWave = 0.0;
             let lastMod = 0.0;
 
-            // 2x Oversampling for clean high-order wavefolding
+            // 2x Oversampling for clean Linear/TZFM + multi-stage wavefolding
             for (let os = 0; os < 2; os++) {
-                this.phaseCar += carFreq * dtHalf;
-                this.phaseCar -= Math.floor(this.phaseCar);
-
                 this.phaseMod += modFreq * dtHalf;
                 this.phaseMod -= Math.floor(this.phaseMod);
 
                 const modVal = triWave(this.phaseMod);
                 lastMod = modVal;
 
-                let effPhase = this.phaseCar + modDepth * 0.35 * modVal;
-                effPhase -= Math.floor(effPhase);
+                // True Linear FM (modulator directly varies carrier frequency; wraps cleanly for TZFM)
+                const instCarFreq = carFreq * (1.0 + modDepth * 1.5 * modVal);
+                this.phaseCar += instCarFreq * dtHalf;
+                this.phaseCar -= Math.floor(this.phaseCar);
 
-                const x = triWave(effPhase);
+                const x = triWave(this.phaseCar);
                 const shaped = vmWaveFold(x, foldGain, bias, isSoft);
                 sumWave += shaped;
             }
