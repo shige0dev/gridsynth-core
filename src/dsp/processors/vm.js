@@ -1,37 +1,12 @@
 // src/dsp/processors/vm.js
-// VM - Volca Modular style Triangle-core Dual Oscillator + Ratio FM + 2x OS Wavefolder
+// VM - Volca Modular style Triangle-core Dual Oscillator + Linear/TZFM + Morphing Wavetable
 import { getSR } from './common.js';
+import { evalVmWavetable } from '../vm-wavetable.js';
 
 function triWave(p) {
-    // Zero-centered triangle wave starting at 0, peak +1 at 0.25, trough -1 at 0.75
     if (p < 0.25) return 4.0 * p;
     if (p < 0.75) return 2.0 - 4.0 * p;
     return 4.0 * p - 4.0;
-}
-
-function triFold(u) {
-    let t = u * 0.25 + 0.25;
-    t -= Math.floor(t);
-    return 4.0 * Math.abs(t - 0.5) - 1.0;
-}
-
-function vmWaveFold(x, foldGain) {
-    // <= 1.0: pure triangle scaling +/- range
-    if (foldGain <= 1.0) {
-        return x * foldGain * 0.9;
-    }
-    // > 1.0: narrow zero-crossing shelf (fast linear rise to first peak) + base triangle blend
-    const k = foldGain - 1.0;
-    const shelfAmt = Math.min(1.0, k * 1.2);
-    const d = 0.16 * shelfAmt;
-    const ax = Math.abs(x);
-    const xs = ax < d
-        ? x * 0.25
-        : (x >= 0.0 ? 1.0 : -1.0) * (d * 0.25 + (ax - d) * (1.0 - d * 0.25) / (1.0 - d));
-
-    const folded = triFold(xs * foldGain);
-    const baseMix = 0.24 * Math.min(1.0, k * 0.5);
-    return ((1.0 - baseMix) * folded + baseMix * x) * 0.9;
 }
 
 export class VmProcessor extends AudioWorkletProcessor {
@@ -110,8 +85,7 @@ export class VmProcessor extends AudioWorkletProcessor {
                 this.phaseCar += instCarFreq * dtHalf;
                 this.phaseCar -= Math.floor(this.phaseCar);
 
-                const x = triWave(this.phaseCar);
-                const shaped = vmWaveFold(x, foldGain);
+                const shaped = evalVmWavetable(this.phaseCar, foldGain) * 0.9;
                 sumWave += shaped;
             }
 

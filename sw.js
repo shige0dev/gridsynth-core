@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gridsynth-v1.0.0915';
+const CACHE_NAME = 'gridsynth-v1.0.0916';
 
 const PRECACHE_URLS = [
   './',
@@ -87,6 +87,7 @@ const PRECACHE_URLS = [
   './src/dsp/processors/timeline.js',
   './src/dsp/processors/vm.js',
   './src/dsp/processors/wave.js',
+  './src/dsp/vm-wavetable.js',
   './src/dsp/wave-grain-shifter.js',
   './src/dsp/worklet-processors.js',
   './src/main.js',
