@@ -217,15 +217,19 @@ export class DockManager {
         });
         headerEl.addEventListener('pointermove', (e) => {
             if (!drag) return;
-            const fR = frame.getBoundingClientRect(), cR = dialogEl.getBoundingClientRect();
-            const cont = document.getElementById('dock-container') || frame;
+            const cont = dialogEl.offsetParent || dialogEl.parentElement || frame;
             const contR = cont.getBoundingClientRect();
+            const cR = dialogEl.getBoundingClientRect();
             const viewportH = window.visualViewport?.height || window.innerHeight;
-            const visibleBottom = Math.max(80, Math.min(contR.bottom, viewportH) - contR.top);
+            const baseBottom = contR.height > 0 ? contR.bottom : frame.getBoundingClientRect().bottom;
+            const baseTop = contR.height > 0 ? contR.top : frame.getBoundingClientRect().top;
+            const visibleBottom = Math.max(minMargin + 40, Math.min(baseBottom, viewportH) - baseTop);
+            const maxX = Math.max(minMargin, (contR.width > 0 ? contR.width : frame.getBoundingClientRect().width) - cR.width - minMargin);
+            const maxY = Math.max(minMargin, visibleBottom - cR.height - minMargin);
             if (canMoveX()) {
-                dialogEl.style.left = `${Math.max(minMargin, Math.min(fR.width - cR.width - minMargin, initL + e.clientX - dX))}px`;
+                dialogEl.style.left = `${Math.max(minMargin, Math.min(maxX, initL + e.clientX - dX))}px`;
             }
-            dialogEl.style.top = `${Math.max(minMargin, Math.min(visibleBottom - cR.height - minMargin, initT + e.clientY - dY))}px`;
+            dialogEl.style.top = `${Math.max(minMargin, Math.min(maxY, initT + e.clientY - dY))}px`;
             dialogEl.style.bottom = 'auto';
         });
         const stop = (e) => {
