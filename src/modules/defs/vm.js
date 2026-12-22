@@ -14,14 +14,11 @@ function evalTriFold(u) {
     return 4.0 * Math.abs(t - 0.5) - 1.0;
 }
 
-function evalVmWaveFold(x, foldGain, isSoft) {
-    const k = Math.max(0.0, foldGain - 1.0);
-    const t = Math.min(1.0, k * 1.2);
-    const warpAmt = (isSoft ? 0.75 : 0.6) * t;
+function evalVmWaveFold(x, foldGain) {
+    const warp = Math.min(1.0, Math.max(0.0, (foldGain - 0.5) * 1.1));
+    const warpAmt = 0.65 * warp;
     const w = (1.0 - warpAmt) * x + warpAmt * (x * x * x);
-
-    const drive = k <= 0.8 ? 1.0 : 1.0 + (k - 0.8) * 0.75;
-    return evalTriFold(w * drive);
+    return evalTriFold(w * foldGain);
 }
 
 function drawVmWaveform(canvas, m, strokeColor = '#34d399') {
@@ -44,8 +41,7 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399') {
 
     const ratio = m.ratio ?? 2.0;
     const mod = m.mod ?? 0.0;
-    const fold = m.fold ?? 1.0;
-    const isSoft = (m.curve || 'soft') !== 'hard';
+    const fold = m.fold ?? 0.5;
 
     c.strokeStyle = strokeColor;
     c.lineWidth = W > 140 ? 2 : 1.5;
@@ -59,7 +55,7 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399') {
         const modVal = evalTriWave(pMod);
 
         const x = evalTriWave(pCar);
-        const yVal = evalVmWaveFold(x, fold, isSoft);
+        const yVal = evalVmWaveFold(x, fold);
 
         const px = t * W;
         const py = H * 0.5 - yVal * (H * 0.4);
@@ -76,16 +72,7 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399') {
 const VM_SCHEMA = {
     color: 'emerald',
     header: {
-        toggle: { key: 'quantize', label: 'QLZ', default: true, color: 'cyan' },
-        groups: [
-            {
-                key: 'curve',
-                options: [
-                    { val: 'soft', label: 'SOFT' },
-                    { val: 'hard', label: 'HARD' }
-                ]
-            }
-        ]
+        toggle: { key: 'quantize', label: 'QLZ', default: true, color: 'cyan' }
     },
     sliders: (m) => {
         const isQ = m.quantize !== false;
@@ -112,7 +99,7 @@ const VM_SCHEMA = {
             {
                 key: 'fold',
                 label: 'FOLD',
-                min: 1.0, max: 8.0, step: 0.05, default: 1.0,
+                min: 0.4, max: 5.0, step: 0.05, default: 0.5,
                 unit: 'x',
                 cvPort: 'fold_cv',
                 patchedText: 'CV MOD',
@@ -144,10 +131,9 @@ export const VM = {
         type: 'VM',
         quantize: true,
         freq: 220,
-        fold: 1.0,
+        fold: 0.5,
         ratio: 2.0,
-        mod: 0.0,
-        curve: 'soft'
+        mod: 0.0
     }),
     ports: () => ({
         in: [
