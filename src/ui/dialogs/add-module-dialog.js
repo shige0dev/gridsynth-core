@@ -29,7 +29,7 @@ export function openAddModal(slotIdx, modalManager, ui) {
                     name: 'SOUND',
                     sub: 'サウンド (音源・音響・出力)',
                     color: 'cyan',
-                    types: ['VCO', 'WAVE', 'NOISE', 'FMx3', 'FMCORE', 'FOLD', 'VCF', 'VCA', 'MIX', 'DELAY', 'REVERB', 'SPK']
+                    types: ['VCO', 'VM', 'WAVE', 'NOISE', 'FMx3', 'FMCORE', 'FOLD', 'VCF', 'VCA', 'MIX', 'DELAY', 'REVERB', 'SPK']
                 },
                 {
                     name: 'TRIGGER',

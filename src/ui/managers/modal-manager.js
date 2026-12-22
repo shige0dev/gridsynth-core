@@ -28,6 +28,7 @@ export const MODAL_WIDTHS = {
 
     // Sound Generation & Processing
     VCO: 'w-[235px]',
+    VM: 'w-[240px]',
     NOISE: 'w-[185px]',
     VCF: 'w-[210px]',
     FOLD: 'w-[220px]',

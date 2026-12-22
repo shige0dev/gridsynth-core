@@ -31,6 +31,7 @@ import { countAudioDefs } from './defs/count.js';
 import { lutAudioDefs } from './defs/lut.js';
 import { matrixAudioDefs } from './defs/matrix.js';
 import { timelineAudioDefs } from './defs/timeline.js';
+import { vmAudioDefs } from './defs/vm.js';
 import { valAudioDefs } from './defs/val.js';
 import { tiltAudioDefs } from './defs/tilt.js';
 import { geoAudioDefs } from './defs/geo.js';
@@ -76,6 +77,7 @@ export const AUDIO_REGISTRY = {
     ...lutAudioDefs,
     ...matrixAudioDefs,
     ...timelineAudioDefs,
+    ...vmAudioDefs,
     ...valAudioDefs,
     ...tiltAudioDefs,
     ...geoAudioDefs,
