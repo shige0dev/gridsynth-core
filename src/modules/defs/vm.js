@@ -99,7 +99,7 @@ const VM_SCHEMA = {
             {
                 key: 'fold',
                 label: 'FOLD',
-                min: 0.4, max: 5.0, step: 0.05, default: 0.5,
+                min: 0.4, max: 6.0, step: 0.05, default: 0.5,
                 unit: 'x',
                 cvPort: 'fold_cv',
                 patchedText: 'CV MOD',
