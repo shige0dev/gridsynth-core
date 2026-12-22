@@ -142,8 +142,8 @@ export const VM = {
             { port: 'cv_in', pin: 5, color: 'bg-yellow-400', label: '1V' }
         ],
         out: [
-            { port: 'wave_out', pin: 11, color: 'bg-blue-500', label: 'OUT' },
-            { port: 'mod_out', pin: 12, color: 'bg-yellow-400', label: 'MOD' }
+            { port: 'wave_out', pin: 12, color: 'bg-blue-500', label: 'OUT' },
+            { port: 'mod_out', pin: 13, color: 'bg-yellow-400', label: 'MOD' }
         ]
     }),
     renderPorts: (m, renderP, ports) => UIHelpers.renderChassisPorts(renderP, ports),
