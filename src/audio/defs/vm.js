@@ -42,7 +42,6 @@ export const VM = {
             ratio: d.ratio ?? 2.0,
             mod: d.mod ?? 0.0,
             fold: d.fold ?? 1.0,
-            bias: d.bias ?? 0.0,
             curve: d.curve || 'soft'
         });
     }

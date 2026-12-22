@@ -14,14 +14,14 @@ function evalTriFold(u) {
     return 4.0 * Math.abs(t - 0.5) - 1.0;
 }
 
-function evalVmWaveFold(x, foldGain, bias, isSoft) {
+function evalVmWaveFold(x, foldGain, isSoft) {
     const k = Math.max(0.0, foldGain - 1.0);
     const t = Math.min(1.0, k * 1.2);
     const warpAmt = (isSoft ? 0.75 : 0.6) * t;
     const w = (1.0 - warpAmt) * x + warpAmt * (x * x * x);
 
     const drive = k <= 0.8 ? 1.0 : 1.0 + (k - 0.8) * 0.75;
-    return evalTriFold((w + bias) * drive);
+    return evalTriFold(w * drive);
 }
 
 function drawVmWaveform(canvas, m, strokeColor = '#34d399') {
@@ -45,7 +45,6 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399') {
     const ratio = m.ratio ?? 2.0;
     const mod = m.mod ?? 0.0;
     const fold = m.fold ?? 1.0;
-    const bias = m.bias ?? 0.0;
     const isSoft = (m.curve || 'soft') !== 'hard';
 
     c.strokeStyle = strokeColor;
@@ -60,7 +59,7 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399') {
         const modVal = evalTriWave(pMod);
 
         const x = evalTriWave(pCar);
-        const yVal = evalVmWaveFold(x, fold, bias, isSoft);
+        const yVal = evalVmWaveFold(x, fold, isSoft);
 
         const px = t * W;
         const py = H * 0.5 - yVal * (H * 0.4);
@@ -122,9 +121,9 @@ const VM_SCHEMA = {
             {
                 key: 'ratio',
                 label: 'RATIO',
-                min: 0.25, max: 8.0, step: 0.25, default: 2.0,
+                min: 0.25, max: 4.0, step: 0.25, default: 2.0,
                 unit: 'x',
-                format: (v) => Number(v).toFixed(2)
+                format: (v) => (v === 0.25 ? '/4' : v === 0.5 ? '/2' : v === 0.75 ? '3/4' : `x${Number(v).toFixed(2).replace(/\.00$/, '')}`)
             },
             {
                 key: 'mod',
@@ -134,13 +133,6 @@ const VM_SCHEMA = {
                 cvPort: 'mod_cv',
                 patchedText: 'CV MOD',
                 format: (v) => Number(v).toFixed(2)
-            },
-            {
-                key: 'bias',
-                label: 'BIAS',
-                min: -0.8, max: 0.8, step: 0.02, default: 0.0,
-                unit: 'sym',
-                format: (v) => (v >= 0 ? `+${Number(v).toFixed(2)}` : Number(v).toFixed(2))
             }
         ];
     }
@@ -155,7 +147,6 @@ export const VM = {
         fold: 1.0,
         ratio: 2.0,
         mod: 0.0,
-        bias: 0.0,
         curve: 'soft'
     }),
     ports: () => ({

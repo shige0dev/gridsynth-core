@@ -15,7 +15,7 @@ function triFold(u) {
     return 4.0 * Math.abs(t - 0.5) - 1.0;
 }
 
-function vmWaveFold(x, foldGain, bias, isSoft) {
+function vmWaveFold(x, foldGain, isSoft) {
     // 1. Pure triangle at foldGain=1.0 -> morphs toward x^3 (flat zero-crossing shelf, sharp peaks)
     const k = Math.max(0.0, foldGain - 1.0);
     const t = Math.min(1.0, k * 1.2);
@@ -24,7 +24,7 @@ function vmWaveFold(x, foldGain, bias, isSoft) {
 
     // 2. Above foldGain=1.8, drive into triangle folder to form M/W peaks while preserving zero-crossing shelf
     const drive = k <= 0.8 ? 1.0 : 1.0 + (k - 0.8) * 0.75;
-    const folded = triFold((w + bias) * drive);
+    const folded = triFold(w * drive);
     return folded * 0.85;
 }
 
@@ -42,7 +42,6 @@ export class VmProcessor extends AudioWorkletProcessor {
         this.ratio = 2.0;
         this.mod = 0.0;
         this.fold = 1.0;
-        this.bias = 0.0;
         this.curve = 'soft'; // 'soft' | 'hard'
 
         this.port.onmessage = (e) => {
@@ -53,10 +52,9 @@ export class VmProcessor extends AudioWorkletProcessor {
                 this.hasModCv = !!d.hasModCv;
                 this.hasFoldCv = !!d.hasFoldCv;
                 if (d.freq !== undefined) this.freq = Math.max(10.0, Math.min(8000.0, Number(d.freq) || 220.0));
-                if (d.ratio !== undefined) this.ratio = Math.max(0.125, Math.min(16.0, Number(d.ratio) || 2.0));
+                if (d.ratio !== undefined) this.ratio = Math.max(0.25, Math.min(4.0, Number(d.ratio) || 2.0));
                 if (d.mod !== undefined) this.mod = Math.max(0.0, Math.min(4.0, Number(d.mod) || 0.0));
                 if (d.fold !== undefined) this.fold = Math.max(1.0, Math.min(10.0, Number(d.fold) || 1.0));
-                if (d.bias !== undefined) this.bias = Math.max(-1.0, Math.min(1.0, Number(d.bias) || 0.0));
                 if (d.curve === 'hard' || d.curve === 'soft') this.curve = d.curve;
             } else if (d.type === 'RESET') {
                 this.phaseCar = 0.0;
@@ -77,7 +75,6 @@ export class VmProcessor extends AudioWorkletProcessor {
         const sr = getSR();
         const dtHalf = 0.5 / sr; // 2x oversampling step
         const ratio = this.ratio;
-        const bias = this.bias;
         const isSoft = this.curve !== 'hard';
 
         for (let i = 0; i < waveOut.length; i++) {
@@ -111,7 +108,7 @@ export class VmProcessor extends AudioWorkletProcessor {
                 this.phaseCar -= Math.floor(this.phaseCar);
 
                 const x = triWave(this.phaseCar);
-                const shaped = vmWaveFold(x, foldGain, bias, isSoft);
+                const shaped = vmWaveFold(x, foldGain, isSoft);
                 sumWave += shaped;
             }
 

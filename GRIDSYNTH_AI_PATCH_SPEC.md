@@ -110,7 +110,7 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
   `wave` sawtooth|square|sine|triangle (sawtooth) / `channels` 1〜4 (1) / `quantize` bool (true) / `freq1..4` 40〜2000Hz または MIDI 24〜84のHz (220)
   `cv_in` 結線時: 該当 `freqN` を無視し `32.703 * 2^cv`（1V/Oct、0V=C1）で置換。
 - **VM**（Volca Modular風 三角波デュアルOSC＋Ratio FM＋2x OS Wavefolder。連続発振）| IN: `cv_in`, `mod_cv`, `fold_cv` | OUT: `wave_out`, `mod_out`
-  `quantize` bool (true) / `freq` 40〜2000Hz (220) / `fold` 1.0〜8.0 (1.0) / `ratio` 0.25〜8.0 (2.0) / `mod` 0.0〜2.0 (0.0) / `bias` -0.8〜0.8 (0.0) / `curve` soft|hard (soft)
+  `quantize` bool (true) / `freq` 40〜2000Hz (220) / `fold` 1.0〜8.0 (1.0) / `ratio` 0.25〜4.0 (2.0) / `mod` 0.0〜2.0 (0.0) / `curve` soft|hard (soft)
   `cv_in` 結線時: `freq` を無視し `1V/Oct` で置換。`mod_cv`/`fold_cv` 結線時は各パラメータを CV で置換。
 - **NOISE** | IN: なし | OUT: `wave_out`
   `noiseType` white|pink|brown (white) / `tone` 200〜16000Hz (8000) / `level` 0〜1 (0.8)
