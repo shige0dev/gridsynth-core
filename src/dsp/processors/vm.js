@@ -10,10 +10,23 @@ function triWave(p) {
 }
 
 function triFold(u) {
-    // Continuous multi-stage triangle wavefolder: [-1, 1] linear fold without iteration limit
+    // Continuous multi-stage triangle wavefolder: [-1, 1]
     let t = u * 0.25 + 0.25;
     t -= Math.floor(t);
     return 4.0 * Math.abs(t - 0.5) - 1.0;
+}
+
+function vmWaveFold(x, foldGain, bias, isSoft) {
+    // 1. Quadratic pre-warp as FOLD rises (bends triangle slopes like a parabola before/during folding)
+    const xb = x + bias;
+    const curveAmt = Math.min(1.0, Math.max(0.0, (foldGain - 1.0) * 0.55));
+    const warped = xb + 0.42 * curveAmt * (xb * xb);
+    // 2. Multi-stage fold + smooth quadratic/sine rounding at peaks
+    const f = triFold(warped * foldGain);
+    if (isSoft) {
+        return Math.sin(f * Math.PI * 0.5) * 0.88;
+    }
+    return f * (1.35 - 0.35 * f * f) * 0.85;
 }
 
 export class VmProcessor extends AudioWorkletProcessor {
@@ -100,8 +113,7 @@ export class VmProcessor extends AudioWorkletProcessor {
                 effPhase -= Math.floor(effPhase);
 
                 const x = triWave(effPhase);
-                const folded = triFold((x + bias) * foldGain);
-                const shaped = isSoft ? Math.tanh(1.35 * folded) * 0.88 : folded * 0.82;
+                const shaped = vmWaveFold(x, foldGain, bias, isSoft);
                 sumWave += shaped;
             }
 
