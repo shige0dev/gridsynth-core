@@ -15,10 +15,20 @@ function evalTriFold(u) {
 }
 
 function evalVmWaveFold(x, foldGain) {
-    const warp = Math.min(1.0, Math.max(0.0, (foldGain - 1.0) * 0.85));
-    const warpAmt = 0.82 * warp;
-    const w = (1.0 - warpAmt) * x + warpAmt * (x * x * x);
-    return evalTriFold(w * foldGain);
+    if (foldGain <= 1.0) {
+        return x * foldGain;
+    }
+    const k = foldGain - 1.0;
+    const shelfAmt = Math.min(1.0, k * 1.2);
+    const d = 0.16 * shelfAmt;
+    const ax = Math.abs(x);
+    const xs = ax < d
+        ? x * 0.25
+        : (x >= 0.0 ? 1.0 : -1.0) * (d * 0.25 + (ax - d) * (1.0 - d * 0.25) / (1.0 - d));
+
+    const folded = evalTriFold(xs * foldGain);
+    const baseMix = 0.24 * Math.min(1.0, k * 0.5);
+    return (1.0 - baseMix) * folded + baseMix * x;
 }
 
 function drawVmWaveform(canvas, m, strokeColor = '#34d399') {
