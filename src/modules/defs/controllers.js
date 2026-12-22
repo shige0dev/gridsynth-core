@@ -11,6 +11,91 @@ export const KEYS_16 = Array.from({ length: 16 }, (_, i) => {
     return { s, absSemi, name, isBlack };
 });
 
+// PC Keyboard -> 12 Semitones (0..11: C..B) for JIS/US home row (A S D F G H J K L ; * })
+const PC_KEY_LABELS = { 0: 'A', 1: 'S', 2: 'D', 3: 'F', 4: 'G', 5: 'H', 6: 'J', 7: 'K', 8: 'L', 9: ';', 10: '*', 11: '}' };
+const PC_CODE_TO_SEMI = {
+    KeyA: 0,
+    KeyS: 1,
+    KeyD: 2,
+    KeyF: 3,
+    KeyG: 4,
+    KeyH: 5,
+    KeyJ: 6,
+    KeyK: 7,
+    KeyL: 8,
+    Semicolon: 9,
+    Quote: 10,
+    BracketRight: 11,
+    Backslash: 11
+};
+const PC_CHAR_TO_SEMI = {
+    a: 0, s: 1, d: 2, f: 3, g: 4, h: 5, j: 6, k: 7, l: 8,
+    ';': 9, '+': 9,
+    ':': 10, '*': 10, "'": 10, '"': 10,
+    ']': 11, '}': 11, '\\': 11
+};
+
+function resolvePcKeySemi(e) {
+    if (e.code && PC_CODE_TO_SEMI[e.code] !== undefined) {
+        return PC_CODE_TO_SEMI[e.code];
+    }
+    const ch = (e.key || '').toLowerCase();
+    return PC_CHAR_TO_SEMI[ch] !== undefined ? PC_CHAR_TO_SEMI[ch] : null;
+}
+
+const _activeKeyControllers = new Map(); // uid -> { box, onKeyDown, onKeyUp, releaseAll }
+let _pcKeyListenersBound = false;
+
+function getFrontmostKeyEntry() {
+    let best = null;
+    let bestZ = -Infinity;
+    for (const [uid, entry] of _activeKeyControllers.entries()) {
+        if (!entry.box?.isConnected) {
+            entry.releaseAll?.();
+            _activeKeyControllers.delete(uid);
+            continue;
+        }
+        const dockEl = entry.box.closest('.dock-dialog');
+        const z = dockEl ? (parseInt(dockEl.style.zIndex || '0', 10) || 0) : 0;
+        if (z >= bestZ) {
+            bestZ = z;
+            best = entry;
+        }
+    }
+    return best;
+}
+
+function ensureGlobalPcKeyListeners() {
+    if (_pcKeyListenersBound) return;
+    _pcKeyListenersBound = true;
+
+    const isEditableTarget = (target) => {
+        if (!target) return false;
+        const tag = target.tagName;
+        return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
+    };
+
+    window.addEventListener('keydown', (e) => {
+        if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (isEditableTarget(e.target)) return;
+        const entry = getFrontmostKeyEntry();
+        if (!entry) return;
+        entry.onKeyDown(e);
+    });
+
+    window.addEventListener('keyup', (e) => {
+        const entry = getFrontmostKeyEntry();
+        if (!entry) return;
+        entry.onKeyUp(e);
+    });
+
+    window.addEventListener('blur', () => {
+        for (const entry of _activeKeyControllers.values()) {
+            entry.releaseAll?.();
+        }
+    });
+}
+
 const renderQuantizeMapHTML = (root, octave, mask) => {
     const scaleNotes = getScaleNotesInOctave(root, mask);
     const N = scaleNotes.length;
@@ -276,6 +361,7 @@ export const KEY = {
                     ${KEYS_16.map(k => {
                         const rel = ((k.absSemi - curRoot) % 12 + 12) % 12;
                         const isMasked = (mask[rel] ?? 1) === 1;
+                        const showPcHint = !document.documentElement.classList.contains('is-mobile-device') && PC_KEY_LABELS[k.s];
 
                         // 無彩色グレーとダークグレーのグラデーション表現。音名文字は白
                         let barBg = '';
@@ -295,6 +381,7 @@ export const KEY = {
                         return `
                             <div class="volca-key-item w-[18px] shrink-0 h-full rounded-none flex flex-col justify-end items-center pb-1.5 cursor-pointer select-none transition-all duration-75 relative overflow-hidden ${barBg}" data-key-semi="${k.s}" title="${k.name}">
                                 <div class="absolute inset-0 bg-white opacity-0 active:opacity-25 pointer-events-none"></div>
+                                ${showPcHint ? `<span class="text-[6.5px] font-mono text-cyan-300/75 leading-none mb-0.5 pointer-events-none">${PC_KEY_LABELS[k.s]}</span>` : ''}
                                 <span class="text-[7.5px] font-mono pointer-events-none ${textCls}">${k.name}</span>
                             </div>`;
                     }).join('')}
@@ -395,13 +482,19 @@ export const KEY = {
         };
 
         const activePointers = new Map(); // pointerId -> semi
+        const activePcKeys = new Map(); // keyCode -> semi
 
         const isSemiHeld = (semi) => {
             for (const s of activePointers.values()) {
                 if (s === semi) return true;
             }
+            for (const s of activePcKeys.values()) {
+                if (s === semi) return true;
+            }
             return false;
         };
+
+        const totalActiveCount = () => activePointers.size + activePcKeys.size;
 
         const getSemiFromPoint = (x, y) => {
             const el = document.elementFromPoint(x, y);
@@ -441,10 +534,12 @@ export const KEY = {
             if (prevSemi !== null && !isSemiHeld(prevSemi)) {
                 setHighlight(prevSemi, false);
             }
-            if (activePointers.size === 0) {
+            if (totalActiveCount() === 0) {
                 if (prevSemi !== null) playSemi(prevSemi, false);
             } else {
-                const remaining = Array.from(activePointers.values()).pop();
+                const remaining = activePointers.size > 0
+                    ? Array.from(activePointers.values()).pop()
+                    : Array.from(activePcKeys.values()).pop();
                 if (remaining !== undefined) {
                     playSemi(remaining, true, true);
                 }
@@ -458,6 +553,69 @@ export const KEY = {
 
         box.onpointerup = stop;
         box.onpointercancel = stop;
+
+        // PC Keyboard Binding (ASDFGHJKL;*} -> 12 Semitones 0..11)
+        ensureGlobalPcKeyListeners();
+        const prevEntry = _activeKeyControllers.get(uid);
+        if (prevEntry && prevEntry.box !== box) {
+            prevEntry.releaseAll?.();
+        }
+        _activeKeyControllers.set(uid, {
+            box,
+            onKeyDown: (e) => {
+                const semi = resolvePcKeySemi(e);
+                if (semi === null) return;
+                const token = e.code || e.key;
+                if (activePcKeys.has(token)) return;
+                e.preventDefault();
+                activePcKeys.set(token, semi);
+                setHighlight(semi, true);
+                playSemi(semi, true);
+            },
+            onKeyUp: (e) => {
+                const token = e.code || e.key;
+                let prevSemi = activePcKeys.get(token);
+                if (prevSemi === undefined) {
+                    const fallbackSemi = resolvePcKeySemi(e);
+                    if (fallbackSemi === null) return;
+                    for (const [k, s] of activePcKeys.entries()) {
+                        if (s === fallbackSemi) {
+                            activePcKeys.delete(k);
+                            prevSemi = s;
+                            break;
+                        }
+                    }
+                    if (prevSemi === undefined) return;
+                } else {
+                    activePcKeys.delete(token);
+                }
+                if (!isSemiHeld(prevSemi)) {
+                    setHighlight(prevSemi, false);
+                }
+                if (totalActiveCount() === 0) {
+                    playSemi(prevSemi, false);
+                } else {
+                    const remaining = activePcKeys.size > 0
+                        ? Array.from(activePcKeys.values()).pop()
+                        : Array.from(activePointers.values()).pop();
+                    if (remaining !== undefined) {
+                        playSemi(remaining, true, true);
+                    }
+                }
+            },
+            releaseAll: () => {
+                if (activePcKeys.size === 0) return;
+                const held = Array.from(activePcKeys.values());
+                activePcKeys.clear();
+                held.forEach(s => {
+                    if (!isSemiHeld(s)) setHighlight(s, false);
+                });
+                if (activePointers.size === 0) {
+                    const last = held[held.length - 1];
+                    if (last !== undefined) playSemi(last, false);
+                }
+            }
+        });
     }
 };
 
