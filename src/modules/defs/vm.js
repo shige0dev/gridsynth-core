@@ -15,11 +15,20 @@ function evalTriFold(u) {
 }
 
 function evalVmWaveFold(x, foldGain, bias, isSoft) {
-    const xb = x + bias;
-    const curveAmt = Math.min(1.0, Math.max(0.0, (foldGain - 1.0) * 0.55));
-    const warped = xb + 0.42 * curveAmt * (xb * xb);
-    const f = evalTriFold(warped * foldGain);
-    return isSoft ? Math.sin(f * Math.PI * 0.5) : f * (1.35 - 0.35 * f * f);
+    const k = Math.max(0.0, foldGain - 1.0);
+    const t = Math.min(1.0, k * 2.0);
+    const ax = Math.abs(x);
+    const quadX = (x >= 0.0 ? 1.0 : -1.0) * (2.0 * ax - ax * ax);
+    const curved = (1.0 - t) * x + t * quadX;
+
+    const foldDrive = k <= 0.5 ? 1.0 : 1.0 + (k - 0.5) * 1.15;
+    const f = evalTriFold((curved + bias) * foldDrive);
+    if (isSoft && t > 0.0) {
+        const af = Math.abs(f);
+        const qf = (f >= 0.0 ? 1.0 : -1.0) * (2.0 * af - af * af);
+        return (1.0 - 0.45 * t) * f + 0.45 * t * qf;
+    }
+    return f;
 }
 
 function drawVmWaveform(canvas, m, strokeColor = '#34d399') {

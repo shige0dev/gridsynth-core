@@ -17,16 +17,22 @@ function triFold(u) {
 }
 
 function vmWaveFold(x, foldGain, bias, isSoft) {
-    // 1. Quadratic pre-warp as FOLD rises (bends triangle slopes like a parabola before/during folding)
-    const xb = x + bias;
-    const curveAmt = Math.min(1.0, Math.max(0.0, (foldGain - 1.0) * 0.55));
-    const warped = xb + 0.42 * curveAmt * (xb * xb);
-    // 2. Multi-stage fold + smooth quadratic/sine rounding at peaks
-    const f = triFold(warped * foldGain);
-    if (isSoft) {
-        return Math.sin(f * Math.PI * 0.5) * 0.88;
+    // 1. Pure triangle at foldGain=1.0 -> morphs symmetrically into a quadratic (parabolic) curve as fold rises
+    const k = Math.max(0.0, foldGain - 1.0);
+    const t = Math.min(1.0, k * 2.0); // 1.0..1.5: pure tri -> quadratic parabola
+    const ax = Math.abs(x);
+    const quadX = (x >= 0.0 ? 1.0 : -1.0) * (2.0 * ax - ax * ax);
+    const curved = (1.0 - t) * x + t * quadX;
+
+    // 2. Folding begins once past the quadratic stage (foldGain > 1.5)
+    const foldDrive = k <= 0.5 ? 1.0 : 1.0 + (k - 0.5) * 1.15;
+    const f = triFold((curved + bias) * foldDrive);
+    if (isSoft && t > 0.0) {
+        const af = Math.abs(f);
+        const qf = (f >= 0.0 ? 1.0 : -1.0) * (2.0 * af - af * af);
+        return ((1.0 - 0.45 * t) * f + 0.45 * t * qf) * 0.88;
     }
-    return f * (1.35 - 0.35 * f * f) * 0.85;
+    return f * 0.85;
 }
 
 export class VmProcessor extends AudioWorkletProcessor {
