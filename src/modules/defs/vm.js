@@ -15,8 +15,8 @@ function evalTriFold(u) {
 }
 
 function evalVmWaveFold(x, foldGain) {
-    const warp = Math.min(1.0, Math.max(0.0, (foldGain - 0.5) * 1.1));
-    const warpAmt = 0.65 * warp;
+    const warp = Math.min(1.0, Math.max(0.0, (foldGain - 1.0) * 0.85));
+    const warpAmt = 0.82 * warp;
     const w = (1.0 - warpAmt) * x + warpAmt * (x * x * x);
     return evalTriFold(w * foldGain);
 }

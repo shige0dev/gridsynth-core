@@ -16,9 +16,9 @@ function triFold(u) {
 }
 
 function vmWaveFold(x, foldGain) {
-    // Starts at smaller +/- range (e.g. foldGain=0.5 -> +/-0.5 triangle), expands +/- range, then folds > 1.0
-    const warp = Math.min(1.0, Math.max(0.0, (foldGain - 0.5) * 1.1));
-    const warpAmt = 0.65 * warp;
+    // <= 1.0: pure triangle scaling +/- range; > 1.0 (after reflection starts): zero-crossing gradually flattens
+    const warp = Math.min(1.0, Math.max(0.0, (foldGain - 1.0) * 0.85));
+    const warpAmt = 0.82 * warp;
     const w = (1.0 - warpAmt) * x + warpAmt * (x * x * x);
     return triFold(w * foldGain) * 0.9;
 }
