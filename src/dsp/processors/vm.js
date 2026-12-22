@@ -9,42 +9,23 @@ function triWave(p) {
     return 4.0 * p - 4.0;
 }
 
-function cubicFoldStage(v, t) {
-    if (t <= 0.0) return v;
-    const a = 1.0 + 2.0 * t;
-    const b = 4.0 * t;
-    let y = a * v - b * (v * v * v);
-    // Normalize peak amplitude to ~1.0 across intermediate t values
-    if (t > 0.1 && t < 1.0) {
-        const xp = Math.sqrt(a / (3.0 * b));
-        if (xp < 1.0) {
-            const peak = (2.0 / 3.0) * a * xp;
-            if (peak > 0.001 && peak < 1.0) {
-                y /= peak;
-            }
-        }
-    }
-    return y;
+function triFold(u) {
+    let t = u * 0.25 + 0.25;
+    t -= Math.floor(t);
+    return 4.0 * Math.abs(t - 0.5) - 1.0;
 }
 
 function vmWaveFold(x, foldGain, bias, isSoft) {
-    // Pure triangle at foldGain=1.0 -> cubic (x - x^3) bends & folds in 3 cascaded stages
+    // 1. Pure triangle at foldGain=1.0 -> morphs toward x^3 (flat zero-crossing shelf, sharp peaks)
     const k = Math.max(0.0, foldGain - 1.0);
-    let y = Math.max(-1.0, Math.min(1.0, x + bias * 0.5));
+    const t = Math.min(1.0, k * 1.2);
+    const warpAmt = (isSoft ? 0.75 : 0.6) * t;
+    const w = (1.0 - warpAmt) * x + warpAmt * (x * x * x);
 
-    const t1 = Math.min(1.0, k / 2.0);
-    const t2 = Math.min(1.0, Math.max(0.0, (k - 1.5) / 2.5));
-    const t3 = Math.min(1.0, Math.max(0.0, (k - 3.5) / 3.5));
-
-    y = cubicFoldStage(y, t1);
-    if (t2 > 0.0) y = cubicFoldStage(Math.max(-1.0, Math.min(1.0, y)), t2);
-    if (t3 > 0.0) y = cubicFoldStage(Math.max(-1.0, Math.min(1.0, y)), t3);
-
-    if (!isSoft && k > 0.0) {
-        // Harder edge emphasis in HARD mode
-        y = Math.max(-1.0, Math.min(1.0, y * 1.15));
-    }
-    return Math.max(-1.0, Math.min(1.0, y)) * 0.85;
+    // 2. Above foldGain=1.8, drive into triangle folder to form M/W peaks while preserving zero-crossing shelf
+    const drive = k <= 0.8 ? 1.0 : 1.0 + (k - 0.8) * 0.75;
+    const folded = triFold((w + bias) * drive);
+    return folded * 0.85;
 }
 
 export class VmProcessor extends AudioWorkletProcessor {
