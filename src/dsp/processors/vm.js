@@ -72,6 +72,11 @@ export class VmProcessor extends AudioWorkletProcessor {
                 ? Math.max(0.0, Math.min(4.0, (modCvIn ? modCvIn[i] : 0.0) * 1.5))
                 : this.mod;
 
+            // Normalize mean carrier frequency so exponential FM keeps exact pitch & consistent beating across all notes
+            const expDepth = modDepth * 0.75;
+            const k = expDepth * Math.LN2;
+            const carNorm = k > 1e-4 ? k / Math.sinh(k) : 1.0;
+
             const foldGain = this.hasFoldCv
                 ? Math.max(1.0, Math.min(5.0, 1.0 + Math.max(0.0, foldCvIn ? foldCvIn[i] : 0.0) * 2.0))
                 : this.fold;
@@ -88,7 +93,7 @@ export class VmProcessor extends AudioWorkletProcessor {
                 lastMod = modVal;
 
                 // Volca Modular style analog VCO exponential FM (pitch-invariant modulation depth)
-                const instCarFreq = carFreq * Math.pow(2.0, modDepth * 0.75 * modVal);
+                const instCarFreq = carFreq * carNorm * Math.pow(2.0, expDepth * modVal);
                 this.phaseCar += instCarFreq * dtHalf;
                 this.phaseCar -= Math.floor(this.phaseCar);
 
