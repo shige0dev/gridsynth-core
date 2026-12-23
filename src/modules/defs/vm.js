@@ -9,7 +9,7 @@ function evalTriWave(p) {
     return 4.0 * p - 4.0;
 }
 
-function drawVmWaveform(canvas, m, strokeColor = '#34d399') {
+function drawVmWaveform(canvas, m, strokeColor = '#34d399', modPhaseOffset = 0.0) {
     if (!canvas) return;
     const c = canvas.getContext('2d');
     if (!c) return;
@@ -29,7 +29,11 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399') {
 
     const ratio = m.ratio ?? 2.0;
     const mod = m.mod ?? 0.0;
-    const fold = m.fold ?? 0.5;
+    const fold = m.fold ?? 1.0;
+
+    const expDepth = mod * 0.75;
+    const k = expDepth * Math.LN2;
+    const carNorm = k > 1e-4 ? k / Math.sinh(k) : 1.0;
 
     c.strokeStyle = strokeColor;
     c.lineWidth = W > 140 ? 2 : 1.5;
@@ -39,7 +43,8 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399') {
     let pCar = 0.0;
     for (let i = 0; i <= samples; i++) {
         const t = i / samples;
-        const pMod = (t * ratio) % 1.0;
+        let pMod = (t * ratio + modPhaseOffset) % 1.0;
+        if (pMod < 0) pMod += 1.0;
         const modVal = evalTriWave(pMod);
 
         const yVal = evalVmWavetable(pCar, fold);
@@ -49,8 +54,8 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399') {
         if (i === 0) c.moveTo(px, py);
         else c.lineTo(px, py);
 
-        // Integrate carrier phase with Volca Modular style exponential FM
-        pCar += Math.pow(2.0, mod * 0.75 * modVal) / samples;
+        // Integrate carrier phase with Volca Modular style exponential FM (mean-frequency normalized)
+        pCar += (carNorm * Math.pow(2.0, expDepth * modVal)) / samples;
         pCar -= Math.floor(pCar);
     }
     c.stroke();
@@ -171,12 +176,35 @@ export const VM = {
     bindEvents: (m, ctx, cb) => {
         const uid = ctx?.id || m?.id || 'vm';
         const modalCvs = document.getElementById(`vm-modal-canvas-${uid}`);
+        let modPhaseOffset = 0.0;
+        let lastTime = performance.now();
+
         const redraw = () => {
-            if (modalCvs) drawVmWaveform(modalCvs, m, '#34d399');
+            if (modalCvs) drawVmWaveform(modalCvs, m, '#34d399', modPhaseOffset);
             const gridCvs = document.getElementById(`vm-grid-canvas-${m.id}`);
-            if (gridCvs) drawVmWaveform(gridCvs, m, '#34d399');
+            if (gridCvs) drawVmWaveform(gridCvs, m, '#34d399', 0.0);
         };
         redraw();
+
+        if (modalCvs) {
+            const tick = (now) => {
+                if (!modalCvs.isConnected) return;
+                const dt = Math.min(0.1, Math.max(0, (now - lastTime) * 0.001));
+                lastTime = now;
+
+                const ratio = m.ratio ?? 2.0;
+                const mod = m.mod ?? 0.0;
+                const frac = ratio - Math.round(ratio);
+                if (mod > 0.001 && Math.abs(frac) > 1e-4) {
+                    const beatHz = Math.max(-2.5, Math.min(2.5, frac * 40.0));
+                    modPhaseOffset = (modPhaseOffset + beatHz * dt) % 1.0;
+                    drawVmWaveform(modalCvs, m, '#34d399', modPhaseOffset);
+                }
+                requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+        }
+
         UIHelpers.bindSchemaEvents(m, ctx, VM_SCHEMA, () => {
             redraw();
             cb();
