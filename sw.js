@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gridsynth-v1.0.0926';
+const CACHE_NAME = 'gridsynth-v1.0.0927';
 
 const PRECACHE_URLS = [
   './',

@@ -14,6 +14,7 @@ export class VmProcessor extends AudioWorkletProcessor {
         super();
         this.phaseCar = 0.0;
         this.phaseMod = 0.0;
+        this.phaseDrift = 0.0;
 
         this.hasCvIn = false;
         this.hasModCv = false;
@@ -38,6 +39,7 @@ export class VmProcessor extends AudioWorkletProcessor {
             } else if (d.type === 'RESET') {
                 this.phaseCar = 0.0;
                 this.phaseMod = 0.0;
+                this.phaseDrift = 0.0;
             }
         };
     }
@@ -59,7 +61,12 @@ export class VmProcessor extends AudioWorkletProcessor {
             const carFreq = this.hasCvIn
                 ? 32.70319566257483 * Math.pow(2.0, Math.max(-2.0, Math.min(8.0, cvIn ? cvIn[i] : 0.0)))
                 : this.freq;
-            const modFreq = carFreq * ratio;
+
+            // Subtle analog VCO thermal drift (~0.45..0.95 Hz) so Carrier & Modulator beat naturally at integer ratios
+            this.phaseDrift += 0.18 / sr;
+            this.phaseDrift -= Math.floor(this.phaseDrift);
+            const driftHz = 0.7 + 0.25 * triWave(this.phaseDrift);
+            const modFreq = Math.max(0.5, carFreq * ratio + driftHz);
 
             const modDepth = this.hasModCv
                 ? Math.max(0.0, Math.min(4.0, (modCvIn ? modCvIn[i] : 0.0) * 1.5))
