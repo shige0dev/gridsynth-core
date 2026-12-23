@@ -1,49 +1,44 @@
 // src/dsp/vm-wavetable.js
-// Morphing wavetable keyframes modeled from real Volca Modular wavefolder oscilloscope captures
+// Morphing wavetable built from 5 CSV keyframes (FOLD 1..5, quarter-cycle 0..1 mirrored to full cycle)
 
 export const VM_TABLE_SIZE = 256;
 
-// Each frame is a piecewise-linear anchor list [phase (0..1), amplitude (-1..1)]
-const KEYFRAME_ANCHORS = [
-    // Frame 0 (FOLD = 1.0): Pure triangle
-    [[0, 0], [0.25, 1], [0.5, 0], [0.75, -1], [1, 0]],
-
-    // Frame 1 (FOLD ~ 1.8): Narrow zero-crossing shelf + sharp peaks
-    [[0, 0], [0.10, 0.14], [0.25, 1.0], [0.40, 0.14], [0.50, 0], [0.60, -0.14], [0.75, -1.0], [0.90, -0.14], [1, 0]],
-
-    // Frame 2 (FOLD ~ 2.6): Shallow M/W fold + center shelf
-    [[0, 0], [0.08, 0.05], [0.16, 0.95], [0.25, 0.48], [0.34, 0.92], [0.42, 0.05], [0.50, 0], [0.58, -0.05], [0.66, -0.92], [0.75, -0.48], [0.84, -0.95], [0.92, -0.05], [1, 0]],
-
-    // Frame 3 (FOLD ~ 3.0): Deep M/W fold reaching near zero-crossing
-    [[0, 0], [0.06, 0.02], [0.14, 0.96], [0.25, 0.18], [0.36, 0.94], [0.44, 0.02], [0.50, 0], [0.56, -0.02], [0.64, -0.94], [0.75, -0.18], [0.86, -0.96], [0.94, -0.02], [1, 0]],
-
-    // Frame 4 (FOLD ~ 4.0): Same phase structure, M/W valleys extend cleanly across zero
-    [[0, 0], [0.06, -0.25], [0.14, 0.98], [0.25, -0.45], [0.36, 0.98], [0.44, 0.25], [0.50, 0], [0.56, -0.25], [0.64, -0.98], [0.75, 0.45], [0.86, -0.98], [0.94, 0.25], [1, 0]],
-
-    // Frame 5 (FOLD ~ 5.0): M/W valleys extend all the way to opposite peaks
-    [[0, 0], [0.06, -0.75], [0.14, 0.98], [0.25, -0.96], [0.36, 0.98], [0.44, 0.75], [0.50, 0], [0.56, -0.75], [0.64, -0.98], [0.75, 0.96], [0.86, -0.98], [0.94, 0.75], [1, 0]],
-
-    // Frame 6 (FOLD = 6.0): Extended valleys fold back cleanly at center of M/W
-    [[0, 0], [0.06, -0.95], [0.14, 0.98], [0.21, -0.85], [0.25, 0.30], [0.29, -0.85], [0.36, 0.98], [0.44, 0.95], [0.50, 0], [0.56, -0.95], [0.64, -0.98], [0.71, 0.85], [0.75, -0.30], [0.79, 0.85], [0.86, -0.98], [0.94, 0.95], [1, 0]]
+// Quarter-cycle (phase 0..0.25, x 0..1) 21-point curves for FOLD 1..5
+const CSV_QUARTER_FRAMES = [
+    [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1],
+    [0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.75, 1.8],
+    [0, 0.05, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1, 1.2, 1.35, 1.45, 1.4, 1.25, 1.1, 0.95, 0.8, 0.6, 0.4, 0.2, 0],
+    [0, 0.1, 0.25, 0.4, 0.6, 0.85, 1.15, 1.25, 1.15, 0.9, 0.65, 0.4, 0.15, -0.1, -0.35, -0.6, -0.85, -1.1, -1.35, -1.6, -1.8],
+    [0, 0.2, 0.4, 0.65, 0.95, 1.1, 0.95, 0.55, 0.2, -0.1, -0.4, -0.7, -1, -1.3, -1.6, -1.8, -1.6, -1.3, -1, -0.7, -0.3]
 ];
 
-function sampleAnchors(anchors, phase) {
-    for (let i = 0; i < anchors.length - 1; i++) {
-        const p0 = anchors[i][0];
-        const p1 = anchors[i + 1][0];
-        if (phase >= p0 && phase <= p1) {
-            const span = p1 - p0;
-            const frac = span > 0 ? (phase - p0) / span : 0;
-            return anchors[i][1] + (anchors[i + 1][1] - anchors[i][1]) * frac;
-        }
-    }
-    return 0;
+const NORM_SCALE = 1.0 / 1.8;
+
+function sampleQuarter(frame, u) {
+    // u in [0, 1] maps across the 21 quarter-cycle points
+    const maxIdx = frame.length - 1;
+    const pos = Math.max(0, Math.min(1, u)) * maxIdx;
+    const i0 = Math.floor(pos);
+    const i1 = Math.min(maxIdx, i0 + 1);
+    const frac = pos - i0;
+    return frame[i0] + (frame[i1] - frame[i0]) * frac;
 }
 
-export const VM_TABLES = KEYFRAME_ANCHORS.map((anchors) => {
+function evalFullCycle(frame, phase) {
+    // Mirror quarter-cycle via triangle symmetry:
+    // 0..0.25: +f(4p), 0.25..0.5: +f(2-4p), 0.5..0.75: -f(4p-2), 0.75..1.0: -f(4-4p)
+    let val;
+    if (phase < 0.25) val = sampleQuarter(frame, phase * 4.0);
+    else if (phase < 0.5) val = sampleQuarter(frame, 2.0 - phase * 4.0);
+    else if (phase < 0.75) val = -sampleQuarter(frame, phase * 4.0 - 2.0);
+    else val = -sampleQuarter(frame, 4.0 - phase * 4.0);
+    return val * NORM_SCALE;
+}
+
+export const VM_TABLES = CSV_QUARTER_FRAMES.map((frame) => {
     const buf = new Float32Array(VM_TABLE_SIZE);
     for (let i = 0; i < VM_TABLE_SIZE; i++) {
-        buf[i] = sampleAnchors(anchors, i / VM_TABLE_SIZE);
+        buf[i] = evalFullCycle(frame, i / VM_TABLE_SIZE);
     }
     return buf;
 });
@@ -57,13 +52,9 @@ function readTable(table, phase) {
 }
 
 export function evalVmWavetable(phase, foldGain) {
-    let p = phase - Math.floor(phase);
-    if (foldGain <= 1.0) {
-        return readTable(VM_TABLES[0], p) * foldGain;
-    }
-    const maxFrame = VM_TABLES.length - 1;
-    const norm = Math.max(0.0, Math.min(1.0, (foldGain - 1.0) / 5.0));
-    const fPos = norm * maxFrame;
+    const p = phase - Math.floor(phase);
+    const maxFrame = VM_TABLES.length - 1; // 4 (FOLD 1..5)
+    const fPos = Math.max(0.0, Math.min(maxFrame, foldGain - 1.0));
     const f0 = Math.floor(fPos);
     const f1 = Math.min(maxFrame, f0 + 1);
     const fFrac = fPos - f0;

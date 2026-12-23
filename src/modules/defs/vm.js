@@ -86,7 +86,7 @@ const VM_SCHEMA = {
             {
                 key: 'fold',
                 label: 'FOLD',
-                min: 0.4, max: 6.0, step: 0.05, default: 0.5,
+                min: 1.0, max: 5.0, step: 0.05, default: 1.0,
                 unit: 'x',
                 cvPort: 'fold_cv',
                 patchedText: 'CV MOD',
@@ -118,7 +118,7 @@ export const VM = {
         type: 'VM',
         quantize: true,
         freq: 220,
-        fold: 0.5,
+        fold: 1.0,
         ratio: 2.0,
         mod: 0.0
     }),
