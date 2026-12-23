@@ -12,8 +12,8 @@ const KEYFRAMES = [
     { uShelf: 0.10, yShelf: 0.10, yDip: -0.14, uPeak: 0.55, yPeak: 1.45, yFloor: -1.80 },
     // FOLD 4: Peak 1.25 at u=0.35, reflects at exact -m down toward -1.13
     { uShelf: 0.05, yShelf: 0.15, yDip: -0.10, uPeak: 0.35, yPeak: 1.25, yFloor: -1.80 },
-    // FOLD 5: Peak 1.00 at u=0.192, reflects at exact -m down to yFloor (-1.40) and folds back up past zero (~+10%)
-    { uShelf: 0.05, yShelf: 0.30, yDip:  0.00, uPeak: 0.192, yPeak: 1.00, yFloor: -1.40 }
+    // FOLD 5: Peak 1.00 at u=0.178, reflects at exact -m down to yFloor (-1.40) and folds back up to ~+0.70 (5.3-equivalent fold scaled to 5)
+    { uShelf: 0.05, yShelf: 0.30, yDip:  0.00, uPeak: 0.178, yPeak: 1.00, yFloor: -1.40 }
 ];
 
 const NORM_SCALE = 1.0 / 1.8;
