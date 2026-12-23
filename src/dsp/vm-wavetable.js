@@ -1,21 +1,20 @@
 // src/dsp/vm-wavetable.js
-// Morphing wavetable built from 5 CSV keyframes (FOLD 1..5, quarter-cycle 0..1 mirrored to full cycle)
+// Hybrid Wavetable + Continuous Folder:
+// FOLD 1..2 morphs Row 1 -> Row 2 (zero-crossing shelf & range expansion)
+// FOLD 2..5 drives Row 2 through continuous +/-1.0 (1.8) folding so peaks stay sharp at all intermediate values
 
 export const VM_TABLE_SIZE = 256;
 
-// Quarter-cycle (phase 0..0.25, x 0..1) 21-point curves for FOLD 1..5
 const CSV_QUARTER_FRAMES = [
+    // Row 1 (FOLD = 1.0): Pure triangle (peak 1.0 / 1.8)
     [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1],
-    [0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.75, 1.8],
-    [0, 0.05, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1, 1.2, 1.35, 1.45, 1.4, 1.25, 1.1, 0.95, 0.8, 0.6, 0.4, 0.2, 0],
-    [0, 0.15, 0.3, 0.5, 0.7, 0.95, 1.15, 1.25, 1.15, 0.9, 0.65, 0.4, 0.15, -0.1, -0.35, -0.6, -0.85, -1.1, -1.35, -1.6, -1.8],
-    [0, 0.3, 0.6, 0.9, 1, 0.7, 0.4, 0.1, -0.2, -0.5, -0.8, -1.1, -1.4, -1.7, -1.6, -1.3, -1, -0.7, -0.4, -0.1, 0.1]
+    // Row 2 (FOLD = 2.0): Zero-crossing shelf + full 1.8 peak
+    [0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.75, 1.8]
 ];
 
 const NORM_SCALE = 1.0 / 1.8;
 
 function sampleQuarter(frame, u) {
-    // u in [0, 1] maps across the 21 quarter-cycle points
     const maxIdx = frame.length - 1;
     const pos = Math.max(0, Math.min(1, u)) * maxIdx;
     const i0 = Math.floor(pos);
@@ -25,8 +24,6 @@ function sampleQuarter(frame, u) {
 }
 
 function evalFullCycle(frame, phase) {
-    // Mirror quarter-cycle via triangle symmetry:
-    // 0..0.25: +f(4p), 0.25..0.5: +f(2-4p), 0.5..0.75: -f(4p-2), 0.75..1.0: -f(4-4p)
     let val;
     if (phase < 0.25) val = sampleQuarter(frame, phase * 4.0);
     else if (phase < 0.5) val = sampleQuarter(frame, 2.0 - phase * 4.0);
@@ -51,16 +48,24 @@ function readTable(table, phase) {
     return table[i0] + (table[i1] - table[i0]) * frac;
 }
 
+function triFold(u) {
+    let t = u * 0.25 + 0.25;
+    t -= Math.floor(t);
+    return 4.0 * Math.abs(t - 0.5) - 1.0;
+}
+
 export function evalVmWavetable(phase, foldGain) {
     const p = phase - Math.floor(phase);
-    const maxFrame = VM_TABLES.length - 1; // 4 (FOLD 1..5)
-    const fPos = Math.max(0.0, Math.min(maxFrame, foldGain - 1.0));
-    const f0 = Math.floor(fPos);
-    const f1 = Math.min(maxFrame, f0 + 1);
-    const fFrac = fPos - f0;
-
-    const v0 = readTable(VM_TABLES[f0], p);
-    if (f0 === f1 || fFrac === 0.0) return v0;
-    const v1 = readTable(VM_TABLES[f1], p);
-    return v0 + (v1 - v0) * fFrac;
+    const g = Math.max(1.0, Math.min(5.0, foldGain));
+    if (g <= 2.0) {
+        const frac = g - 1.0;
+        const v0 = readTable(VM_TABLES[0], p);
+        if (frac <= 0.0) return v0;
+        const v1 = readTable(VM_TABLES[1], p);
+        return v0 + (v1 - v0) * frac;
+    }
+    // FOLD 2..5: drive Row 2 curve (1.0x .. 4.0x) and fold sharply at +/-1.0 (+/-1.8)
+    const v1 = readTable(VM_TABLES[1], p);
+    const drive = 1.0 + (g - 2.0);
+    return triFold(v1 * drive);
 }
