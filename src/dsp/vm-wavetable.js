@@ -1,71 +1,59 @@
 // src/dsp/vm-wavetable.js
-// Hybrid Wavetable + Continuous Folder:
-// FOLD 1..2 morphs Row 1 -> Row 2 (zero-crossing shelf & range expansion)
-// FOLD 2..5 drives Row 2 through continuous +/-1.0 (1.8) folding so peaks stay sharp at all intermediate values
+// Feature-point (phase, amplitude) morphing across FOLD 1..5 keyframes
+// Preserves sharp folding peaks and non-uniform peak heights (1.0 -> 1.8 -> 1.45 -> 1.25 -> 1.0) at all intermediate values
 
-export const VM_TABLE_SIZE = 256;
-
-const CSV_QUARTER_FRAMES = [
-    // Row 1 (FOLD = 1.0): Pure triangle (peak 1.0 / 1.8)
-    [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1],
-    // Row 2 (FOLD = 2.0): Zero-crossing shelf + full 1.8 peak
-    [0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.75, 1.8]
+// Quarter-cycle feature points [u (0..1), y] for FOLD 1..5:
+// [start, zero-shelf, 1st peak, 1st trough, quarter-end]
+const FEATURE_FRAMES = [
+    // FOLD 1: Pure triangle (0 -> 1.0)
+    [[0.00, 0.00], [0.10, 0.10], [1.00, 1.00], [1.00, 1.00], [1.00, 1.00]],
+    // FOLD 2: Zero-crossing shelf + expanded 1.8 peak
+    [[0.00, 0.00], [0.10, 0.10], [1.00, 1.80], [1.00, 1.80], [1.00, 1.80]],
+    // FOLD 3: Peak drops to 1.45 at u=0.55 and folds down to 0
+    [[0.00, 0.00], [0.10, 0.10], [0.55, 1.45], [1.00, 0.00], [1.00, 0.00]],
+    // FOLD 4: Peak 1.25 at u=0.35, trough punches to -1.8
+    [[0.00, 0.00], [0.05, 0.15], [0.35, 1.25], [1.00, -1.80], [1.00, -1.80]],
+    // FOLD 5: Peak 1.0 at u=0.20, trough -1.7 at u=0.70, folds back to 0.1
+    [[0.00, 0.00], [0.05, 0.30], [0.20, 1.00], [0.70, -1.70], [1.00, 0.10]]
 ];
 
 const NORM_SCALE = 1.0 / 1.8;
 
-function sampleQuarter(frame, u) {
-    const maxIdx = frame.length - 1;
-    const pos = Math.max(0, Math.min(1, u)) * maxIdx;
-    const i0 = Math.floor(pos);
-    const i1 = Math.min(maxIdx, i0 + 1);
-    const frac = pos - i0;
-    return frame[i0] + (frame[i1] - frame[i0]) * frac;
-}
-
-function evalFullCycle(frame, phase) {
-    let val;
-    if (phase < 0.25) val = sampleQuarter(frame, phase * 4.0);
-    else if (phase < 0.5) val = sampleQuarter(frame, 2.0 - phase * 4.0);
-    else if (phase < 0.75) val = -sampleQuarter(frame, phase * 4.0 - 2.0);
-    else val = -sampleQuarter(frame, 4.0 - phase * 4.0);
-    return val * NORM_SCALE;
-}
-
-export const VM_TABLES = CSV_QUARTER_FRAMES.map((frame) => {
-    const buf = new Float32Array(VM_TABLE_SIZE);
-    for (let i = 0; i < VM_TABLE_SIZE; i++) {
-        buf[i] = evalFullCycle(frame, i / VM_TABLE_SIZE);
+function evalQuarterFeature(f0, f1, frac, u) {
+    // Interpolate feature points (u, y) themselves so peaks stay sharp while moving
+    let prevU = 0.0;
+    let prevY = 0.0;
+    for (let k = 1; k < 5; k++) {
+        const curU = f0[k][0] + (f1[k][0] - f0[k][0]) * frac;
+        const curY = f0[k][1] + (f1[k][1] - f0[k][1]) * frac;
+        if (u <= curU || k === 4) {
+            const span = curU - prevU;
+            if (span <= 1e-6) return curY;
+            const segFrac = Math.max(0.0, Math.min(1.0, (u - prevU) / span));
+            return prevY + (curY - prevY) * segFrac;
+        }
+        prevU = curU;
+        prevY = curY;
     }
-    return buf;
-});
-
-function readTable(table, phase) {
-    const pos = phase * VM_TABLE_SIZE;
-    const i0 = Math.floor(pos) & (VM_TABLE_SIZE - 1);
-    const i1 = (i0 + 1) & (VM_TABLE_SIZE - 1);
-    const frac = pos - Math.floor(pos);
-    return table[i0] + (table[i1] - table[i0]) * frac;
-}
-
-function triFold(u) {
-    let t = u * 0.25 + 0.25;
-    t -= Math.floor(t);
-    return 4.0 * Math.abs(t - 0.5) - 1.0;
+    return prevY;
 }
 
 export function evalVmWavetable(phase, foldGain) {
     const p = phase - Math.floor(phase);
-    const g = Math.max(1.0, Math.min(5.0, foldGain));
-    if (g <= 2.0) {
-        const frac = g - 1.0;
-        const v0 = readTable(VM_TABLES[0], p);
-        if (frac <= 0.0) return v0;
-        const v1 = readTable(VM_TABLES[1], p);
-        return v0 + (v1 - v0) * frac;
-    }
-    // FOLD 2..5: drive Row 2 curve (1.0x .. 4.0x) and fold sharply at +/-1.0 (+/-1.8)
-    const v1 = readTable(VM_TABLES[1], p);
-    const drive = 1.0 + (g - 2.0);
-    return triFold(v1 * drive);
+    const maxFrame = FEATURE_FRAMES.length - 1; // 4 (FOLD 1..5)
+    const fPos = Math.max(0.0, Math.min(maxFrame, foldGain - 1.0));
+    const idx0 = Math.floor(fPos);
+    const idx1 = Math.min(maxFrame, idx0 + 1);
+    const frac = fPos - idx0;
+
+    const f0 = FEATURE_FRAMES[idx0];
+    const f1 = FEATURE_FRAMES[idx1];
+
+    let val;
+    if (p < 0.25) val = evalQuarterFeature(f0, f1, frac, p * 4.0);
+    else if (p < 0.5) val = evalQuarterFeature(f0, f1, frac, 2.0 - p * 4.0);
+    else if (p < 0.75) val = -evalQuarterFeature(f0, f1, frac, p * 4.0 - 2.0);
+    else val = -evalQuarterFeature(f0, f1, frac, 4.0 - p * 4.0);
+
+    return val * NORM_SCALE;
 }
