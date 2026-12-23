@@ -2,18 +2,18 @@
 // Equal-angle (incident slope == reflected slope) feature-point morphing for FOLD 1..5
 // Preserves non-uniform peak heights (1.0 -> 1.8 -> 1.45 -> 1.25 -> 1.0) with exact symmetric reflection angles
 
-// Keyframes: { uShelf, yShelf, uPeak, yPeak, yFloor }
+// Keyframes: { uShelf, yShelf, yDip, uPeak, yPeak, yFloor }
 const KEYFRAMES = [
     // FOLD 1: Pure triangle (0 -> 1.0)
-    { uShelf: 0.10, yShelf: 0.10, uPeak: 1.00, yPeak: 1.00, yFloor: -1.80 },
-    // FOLD 2: Zero-crossing shelf + expanded 1.8 peak
-    { uShelf: 0.10, yShelf: 0.10, uPeak: 1.00, yPeak: 1.80, yFloor: -1.80 },
+    { uShelf: 0.10, yShelf: 0.10, yDip:  0.00, uPeak: 1.00, yPeak: 1.00, yFloor: -1.80 },
+    // FOLD 2: Zero-crossing negative dip + expanded 1.8 peak
+    { uShelf: 0.10, yShelf: 0.10, yDip: -0.08, uPeak: 1.00, yPeak: 1.80, yFloor: -1.80 },
     // FOLD 3: Peak 1.45 at u=0.55, reflects at exact -m down toward ~0.1
-    { uShelf: 0.10, yShelf: 0.10, uPeak: 0.55, yPeak: 1.45, yFloor: -1.80 },
+    { uShelf: 0.10, yShelf: 0.10, yDip: -0.14, uPeak: 0.55, yPeak: 1.45, yFloor: -1.80 },
     // FOLD 4: Peak 1.25 at u=0.35, reflects at exact -m down toward -1.13
-    { uShelf: 0.05, yShelf: 0.15, uPeak: 0.35, yPeak: 1.25, yFloor: -1.80 },
+    { uShelf: 0.05, yShelf: 0.15, yDip: -0.10, uPeak: 0.35, yPeak: 1.25, yFloor: -1.80 },
     // FOLD 5: Peak 1.00 at u=0.20, reflects at exact -m down to yFloor (-1.40) and folds back up at +m
-    { uShelf: 0.05, yShelf: 0.30, uPeak: 0.20, yPeak: 1.00, yFloor: -1.40 }
+    { uShelf: 0.05, yShelf: 0.30, yDip:  0.00, uPeak: 0.20, yPeak: 1.00, yFloor: -1.40 }
 ];
 
 const NORM_SCALE = 1.0 / 1.8;
@@ -25,12 +25,15 @@ function lerp(a, b, t) {
 function evalQuarterEqualAngle(k0, k1, frac, u) {
     const uShelf = lerp(k0.uShelf, k1.uShelf, frac);
     const yShelf = lerp(k0.yShelf, k1.yShelf, frac);
+    const yDip = lerp(k0.yDip, k1.yDip, frac);
     const uPeak = lerp(k0.uPeak, k1.uPeak, frac);
     const yPeak = lerp(k0.yPeak, k1.yPeak, frac);
     const yFloor = lerp(k0.yFloor, k1.yFloor, frac);
 
     if (u <= uShelf) {
-        return uShelf > 1e-6 ? (yShelf * (u / uShelf)) : yShelf;
+        if (uShelf <= 1e-6) return yShelf;
+        const t = u / uShelf;
+        return yShelf * t + yDip * 4.0 * t * (1.0 - t);
     }
 
     const span = Math.max(1e-6, uPeak - uShelf);
