@@ -9,7 +9,7 @@ function evalTriWave(p) {
     return 4.0 * p - 4.0;
 }
 
-function drawVmWaveform(canvas, m, strokeColor = '#34d399', modPhaseOffset = 0.0) {
+function drawVmWaveform(canvas, m, strokeColor = '#34d399', modPhaseOffset = 0.0, cycles = 1) {
     if (!canvas) return;
     const c = canvas.getContext('2d');
     if (!c) return;
@@ -39,11 +39,11 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399', modPhaseOffset = 0.0
     c.lineWidth = W > 140 ? 2 : 1.5;
     c.beginPath();
 
-    const samples = Math.max(64, Math.min(240, W));
+    const samples = Math.max(64, Math.min(360, W * cycles));
     let pCar = 0.0;
     for (let i = 0; i <= samples; i++) {
         const t = i / samples;
-        let pMod = (t * ratio + modPhaseOffset) % 1.0;
+        let pMod = (t * cycles * ratio + modPhaseOffset) % 1.0;
         if (pMod < 0) pMod += 1.0;
         const modVal = evalTriWave(pMod);
 
@@ -55,7 +55,7 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399', modPhaseOffset = 0.0
         else c.lineTo(px, py);
 
         // Integrate carrier phase with Volca Modular style exponential FM (mean-frequency normalized)
-        pCar += (carNorm * Math.pow(2.0, expDepth * modVal)) / samples;
+        pCar += (cycles * carNorm * Math.pow(2.0, expDepth * modVal)) / samples;
         pCar -= Math.floor(pCar);
     }
     c.stroke();
@@ -180,9 +180,9 @@ export const VM = {
         let lastTime = performance.now();
 
         const redraw = () => {
-            if (modalCvs) drawVmWaveform(modalCvs, m, '#34d399', modPhaseOffset);
+            if (modalCvs) drawVmWaveform(modalCvs, m, '#34d399', modPhaseOffset, 3);
             const gridCvs = document.getElementById(`vm-grid-canvas-${m.id}`);
-            if (gridCvs) drawVmWaveform(gridCvs, m, '#34d399', 0.0);
+            if (gridCvs) drawVmWaveform(gridCvs, m, '#34d399', 0.0, 1);
         };
         redraw();
 
@@ -198,7 +198,7 @@ export const VM = {
                 if (mod > 0.001 && Math.abs(frac) > 1e-4) {
                     const beatHz = Math.max(-2.5, Math.min(2.5, frac * 40.0));
                     modPhaseOffset = (modPhaseOffset + beatHz * dt) % 1.0;
-                    drawVmWaveform(modalCvs, m, '#34d399', modPhaseOffset);
+                    drawVmWaveform(modalCvs, m, '#34d399', modPhaseOffset, 3);
                 }
                 requestAnimationFrame(tick);
             };
