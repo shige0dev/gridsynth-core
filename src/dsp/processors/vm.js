@@ -80,8 +80,8 @@ export class VmProcessor extends AudioWorkletProcessor {
                 const modVal = triWave(this.phaseMod);
                 lastMod = modVal;
 
-                // True Linear FM (modulator directly varies carrier frequency; wraps cleanly for TZFM)
-                const instCarFreq = carFreq * (1.0 + modDepth * 1.5 * modVal);
+                // Volca Modular style analog VCO exponential FM (pitch-invariant modulation depth)
+                const instCarFreq = carFreq * Math.pow(2.0, modDepth * 0.75 * modVal);
                 this.phaseCar += instCarFreq * dtHalf;
                 this.phaseCar -= Math.floor(this.phaseCar);
 

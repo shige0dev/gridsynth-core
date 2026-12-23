@@ -49,8 +49,8 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399') {
         if (i === 0) c.moveTo(px, py);
         else c.lineTo(px, py);
 
-        // Integrate carrier phase with Linear FM frequency modulation
-        pCar += (1.0 + mod * 1.5 * modVal) / samples;
+        // Integrate carrier phase with Volca Modular style exponential FM
+        pCar += Math.pow(2.0, mod * 0.75 * modVal) / samples;
         pCar -= Math.floor(pCar);
     }
     c.stroke();
