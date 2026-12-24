@@ -247,7 +247,7 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
 |---|---|---|---|
 | `FACTORY_VOICE` / `FACTORY_ACID` / `FACTORY_DUAL_VCO` | `cv_in`, `gate_in` | `wave_out` | モノシンセ / 303系アシッドベース / デュアルVCOリード |
 | `FACTORY_KICK` / `FACTORY_KICK2` / `FACTORY_SUB_KICK` | `gate_in` | `wave_out` | 808系 / ハードテクノ / 38Hzサブキック |
-| `FACTORY_SNARE` / `FACTORY_RIM` / `FACTORY_RIM2` / `FACTORY_GHOST_SNARE` / `FACTORY_CLAP` | `gate_in` | `wave_out` | スネア / リム / リム2 / ゴースト / ハンドクラップ |
+| `FACTORY_SNARE` / `FACTORY_RIM` / `FACTORY_RIM2` / `FACTORY_RIM3` / `FACTORY_GHOST_SNARE` / `FACTORY_CLAP` | `gate_in` | `wave_out` | スネア / リム / リム2 / リム3 / ゴースト / ハンドクラップ |
 | `FACTORY_HIHAT` / `FACTORY_CH_SOFT` / `FACTORY_OPEN_HAT` / `FACTORY_CRASH` | `gate_in` | `wave_out` | クローズHH / ソフトHH / オープンHH / クラッシュ |
 | `FACTORY_COWBELL` / `FACTORY_TOM` / `FACTORY_HIGH_TOM` / `FACTORY_PERC` / `FACTORY_PERC2` | `gate_in` | `wave_out` | カウベル / ロータム / ハイタム / 金属パーカッション×2 |
 | `FACTORY_SOURCE` | `cv_in`, `mod_cv`, `fold_cv` | `wave_out`, `mod_out` | 西海岸コンプレックスOSC（`FMCORE`×2→`FOLD`） |

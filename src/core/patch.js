@@ -33,6 +33,8 @@ export function resolveSubpatchTemplate(idOrSubType, userSubpatches = null) {
         'rimshot': 'FACTORY_RIM',
         'rim2': 'FACTORY_RIM2',
         'rimshot2': 'FACTORY_RIM2',
+        'rim3': 'FACTORY_RIM3',
+        'rimshot3': 'FACTORY_RIM3',
         'ghost': 'FACTORY_GHOST_SNARE',
         'ghostsnare': 'FACTORY_GHOST_SNARE',
         'hihat': 'FACTORY_HIHAT',
