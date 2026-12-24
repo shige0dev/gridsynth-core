@@ -108,6 +108,7 @@ export const WAVE = {
         let curPlayhead = 0.0;
         let isPlaying = false;
         let isTestPlaying = false;
+        let waitingTestStart = false;
         let curEffStart = d.start ?? 0.0;
         let curEffEnd = d.end ?? 1.0;
 
@@ -119,6 +120,7 @@ export const WAVE = {
 
         const resetGains = () => {
             isTestPlaying = false;
+            waitingTestStart = false;
             try {
                 previewGain.gain.setValueAtTime(0.0, ctx.currentTime);
                 outWave.gain.setValueAtTime(1.0, ctx.currentTime);
@@ -136,7 +138,9 @@ export const WAVE = {
                 if (e.data.startPatched !== undefined) isStartPatchedState = Boolean(e.data.startPatched);
                 if (e.data.endPatched !== undefined) isEndPatchedState = Boolean(e.data.endPatched);
                 if (e.data.snapMode !== undefined) isSnapModeState = Boolean(e.data.snapMode);
-                if (!isPlaying && isTestPlaying) {
+                if (isPlaying) {
+                    waitingTestStart = false;
+                } else if (isTestPlaying && !waitingTestStart) {
                     resetGains();
                 }
             }
@@ -162,6 +166,7 @@ export const WAVE = {
             },
             testPlay: () => {
                 isTestPlaying = true;
+                waitingTestStart = true;
                 try {
                     if (ctx.state === 'suspended') ctx.resume();
                     outWave.gain.cancelScheduledValues(ctx.currentTime);
