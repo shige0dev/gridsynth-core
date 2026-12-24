@@ -138,7 +138,7 @@ export function openAddModal(slotIdx, modalManager, ui) {
                             </button>
                         `).join('')}
                     </div>
-                    <div class="grid grid-cols-3 gap-1">
+                    <div class="grid grid-cols-2 gap-1">
                         ${filteredFactorySubs.map(sub => `
                             <div class="h-5 bg-slate-800/90 hover:bg-purple-950/60 border border-slate-700/80 hover:border-purple-500/80 rounded flex items-center justify-between px-1.5 transition cursor-pointer factory-sub-item shadow-sm" data-id="${sub.id}">
                                 <span class="text-[9.5px] font-bold text-purple-200 truncate pointer-events-none pr-1 leading-none" title="${sub.name}">${sub.name}</span>
