@@ -43,15 +43,17 @@ function evalQuarterEqualAngle(k0, k1, frac, u) {
         return yShelf + m * (u - uShelf);
     }
 
-    // Reflect downward with exact opposite slope (-m)
-    const downVal = yPeak - m * (u - uPeak);
+    // First reflection downward with half slope (-m * 0.5)
+    const m1 = m * 0.5;
+    const downVal = yPeak - m1 * (u - uPeak);
     if (downVal >= yFloor) {
         return downVal;
     }
 
-    // Second reflection upward from yFloor with exact slope (+m)
-    const uFloor = uPeak + (yPeak - yFloor) / Math.max(1e-6, m);
-    return yFloor + m * (u - uFloor);
+    // Second reflection upward from yFloor with quarter slope (+m * 0.25)
+    const m2 = m1 * 0.5;
+    const uFloor = uPeak + (yPeak - yFloor) / Math.max(1e-6, m1);
+    return yFloor + m2 * (u - uFloor);
 }
 
 export function evalVmWavetable(phase, foldGain) {
