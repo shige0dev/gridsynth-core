@@ -16,9 +16,7 @@ const KEYFRAMES = [
     { uShelf: 0.100, yShelf: 0.25, yDip:  0.00, uPeak: 0.240, yPeak: 1.05, yFloor: -1.75, yCeil: 0.85 },
     // FOLD 6: Stretches all the way to -1.75 and starts 2nd reflection right at FOLD 6.0
     { uShelf: 0.080, yShelf: 0.22, yDip:  0.00, uPeak: 0.198, yPeak: 1.05, yFloor: -1.75, yCeil: 0.75 },
-    // FOLD 7: 2nd reflection rising toward zero
-    { uShelf: 0.050, yShelf: 0.18, yDip:  0.00, uPeak: 0.120, yPeak: 1.00, yFloor: -1.40, yCeil: 0.65 },
-    // FOLD 8: 3rd reflection (-0.125m) from yCeil
+    // FOLD 7: 3rd reflection (-0.125m) from yCeil
     { uShelf: 0.030, yShelf: 0.15, yDip:  0.00, uPeak: 0.085, yPeak: 1.00, yFloor: -1.15, yCeil: 0.55 }
 ];
 

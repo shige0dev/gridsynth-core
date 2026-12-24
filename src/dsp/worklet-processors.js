@@ -1,4 +1,4 @@
-// v1.0.0943
+// v1.0.0944
 import './processors/clock.js';
 import './processors/seq.js';
 import './processors/adsr.js';
