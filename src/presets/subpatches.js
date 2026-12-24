@@ -606,9 +606,9 @@ export const FACTORY_SUBPATCHES = {
         name: 'RIM SHOT 2',
         category: 'Percussion',
         isSystem: true,
-        description: 'Punchy acoustic-style rimshot (390Hz wood body + dual-tone rim + crisp noise snap)',
+        description: 'Acoustic open rimshot (215Hz deep snare body + 1.18kHz rim crack + rich snare wire noise)',
         manifest: {
-            description: '太く芯のあるリムショット2（390Hz胴鳴り＋リムトーン＋豊富なノイズスナップ）',
+            description: '太くリアルなオープン・リムショット（215Hz胴鳴り＋リムアタック＋スナッピーノイズ）',
             ports: {
                 gate_in: { pin: 'PIN5', signal: 'gate' },
                 wave_out: { pin: 'PIN10', signal: 'audio' }
@@ -635,20 +635,20 @@ export const FACTORY_SUBPATCHES = {
             },
             modules: {
                 "SUB_IO1": { "type": "SUB_IO", "col": 2, "row": 0 },
-                "VCO1": { "type": "VCO", "channels": 1, "freq1": 390, "wave": "triangle", "quantize": false, "col": 0, "row": 1 },
-                "ADSR1": { "type": "ADSR", "attack": 0.0005, "attackCurve": -0.5, "decay": 0.055, "decayCurve": -0.65, "sustain": 0.0, "release": 0.02, "releaseCurve": -0.7, "col": 1, "row": 1 },
-                "MIX1": { "type": "MIX", "channels": 2, "lvl1": 0.9, "lvl2": 0.65, "col": 2, "row": 1 },
-                "ADSR2": { "type": "ADSR", "attack": 0.0005, "attackCurve": -0.5, "decay": 0.022, "decayCurve": -0.8, "sustain": 0.0, "release": 0.01, "releaseCurve": -0.8, "col": 3, "row": 1 },
-                "VCO2": { "type": "VCO", "channels": 2, "freq1": 1620, "freq2": 495, "wave": "square", "quantize": false, "col": 4, "row": 1 },
-                "VCF1": { "type": "VCF", "filterType": "bandpass", "cutoff": 480, "q": 2.8, "modDepth": 0, "col": 0, "row": 2 },
+                "VCO1": { "type": "VCO", "channels": 1, "freq1": 215, "wave": "triangle", "quantize": false, "col": 0, "row": 1 },
+                "ADSR1": { "type": "ADSR", "attack": 0.0005, "attackCurve": -0.5, "decay": 0.075, "decayCurve": -0.6, "sustain": 0.0, "release": 0.03, "releaseCurve": -0.6, "col": 1, "row": 1 },
+                "MIX1": { "type": "MIX", "channels": 2, "lvl1": 1.0, "lvl2": 0.65, "col": 2, "row": 1 },
+                "ADSR2": { "type": "ADSR", "attack": 0.0005, "attackCurve": -0.5, "decay": 0.032, "decayCurve": -0.75, "sustain": 0.0, "release": 0.015, "releaseCurve": -0.75, "col": 3, "row": 1 },
+                "VCO2": { "type": "VCO", "channels": 2, "freq1": 1180, "freq2": 520, "wave": "square", "quantize": false, "col": 4, "row": 1 },
+                "VCF1": { "type": "VCF", "filterType": "lowpass", "cutoff": 750, "q": 2.2, "modDepth": 0, "col": 0, "row": 2 },
                 "VCA1": { "type": "VCA", "level": 0.0, "col": 1, "row": 2 },
                 "MIX2": { "type": "MIX", "channels": 2, "lvl1": 0.85, "lvl2": 1.0, "col": 2, "row": 2 },
                 "VCA2": { "type": "VCA", "level": 0.0, "col": 3, "row": 2 },
-                "VCF2": { "type": "VCF", "filterType": "bandpass", "cutoff": 1650, "q": 4.0, "modDepth": 0, "col": 4, "row": 2 },
-                "NOISE1": { "type": "NOISE", "noiseType": "white", "tone": 8000, "level": 1.0, "col": 0, "row": 3 },
-                "VCF3": { "type": "VCF", "filterType": "bandpass", "cutoff": 2800, "q": 1.6, "modDepth": 0, "col": 1, "row": 3 },
+                "VCF2": { "type": "VCF", "filterType": "bandpass", "cutoff": 1350, "q": 3.2, "modDepth": 0, "col": 4, "row": 2 },
+                "NOISE1": { "type": "NOISE", "noiseType": "white", "tone": 8500, "level": 1.0, "col": 0, "row": 3 },
+                "VCF3": { "type": "VCF", "filterType": "highpass", "cutoff": 1800, "q": 1.4, "modDepth": 0, "col": 1, "row": 3 },
                 "VCA3": { "type": "VCA", "level": 0.0, "col": 2, "row": 3 },
-                "ADSR3": { "type": "ADSR", "attack": 0.0005, "attackCurve": -0.5, "decay": 0.045, "decayCurve": -0.75, "sustain": 0.0, "release": 0.018, "releaseCurve": -0.75, "col": 3, "row": 3 }
+                "ADSR3": { "type": "ADSR", "attack": 0.0005, "attackCurve": -0.5, "decay": 0.11, "decayCurve": -0.65, "sustain": 0.0, "release": 0.04, "releaseCurve": -0.65, "col": 3, "row": 3 }
             },
             connections: [
                 { from: { moduleId: "SUB_IO1", port: "PIN5_out" }, to: { moduleId: "ADSR1", port: "gate_in" } },
