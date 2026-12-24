@@ -12,12 +12,12 @@ const KEYFRAMES = [
     { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.550, yPeak: 1.45, yFloor: -1.80, yCeil: 1.00 },
     // FOLD 4: 1st reflection deeper
     { uShelf: 0.100, yShelf: 0.15, yDip: -0.10, uPeak: 0.320, yPeak: 1.25, yFloor: -1.80, yCeil: 0.90 },
-    // FOLD 5: 1st reflection reaching negative (before 2nd fold)
-    { uShelf: 0.100, yShelf: 0.25, yDip:  0.00, uPeak: 0.260, yPeak: 1.10, yFloor: -1.40, yCeil: 0.85 },
-    // FOLD 6: 2nd reflection starts right at FOLD 6.0 (+0.25m)
-    { uShelf: 0.080, yShelf: 0.22, yDip:  0.00, uPeak: 0.218, yPeak: 1.05, yFloor: -1.30, yCeil: 0.75 },
-    // FOLD 7: 2nd reflection crossing zero
-    { uShelf: 0.050, yShelf: 0.18, yDip:  0.00, uPeak: 0.125, yPeak: 1.00, yFloor: -1.20, yCeil: 0.65 },
+    // FOLD 5: 1st reflection stretching down toward max voltage (-1.75)
+    { uShelf: 0.100, yShelf: 0.25, yDip:  0.00, uPeak: 0.240, yPeak: 1.05, yFloor: -1.75, yCeil: 0.85 },
+    // FOLD 6: Stretches all the way to -1.75 and starts 2nd reflection right at FOLD 6.0
+    { uShelf: 0.080, yShelf: 0.22, yDip:  0.00, uPeak: 0.198, yPeak: 1.05, yFloor: -1.75, yCeil: 0.75 },
+    // FOLD 7: 2nd reflection rising toward zero
+    { uShelf: 0.050, yShelf: 0.18, yDip:  0.00, uPeak: 0.120, yPeak: 1.00, yFloor: -1.40, yCeil: 0.65 },
     // FOLD 8: 3rd reflection (-0.125m) from yCeil
     { uShelf: 0.030, yShelf: 0.15, yDip:  0.00, uPeak: 0.085, yPeak: 1.00, yFloor: -1.15, yCeil: 0.55 }
 ];
