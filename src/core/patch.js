@@ -31,6 +31,8 @@ export function resolveSubpatchTemplate(idOrSubType, userSubpatches = null) {
         'snaredrum': 'FACTORY_SNARE',
         'rim': 'FACTORY_RIM',
         'rimshot': 'FACTORY_RIM',
+        'rim2': 'FACTORY_RIM2',
+        'rimshot2': 'FACTORY_RIM2',
         'ghost': 'FACTORY_GHOST_SNARE',
         'ghostsnare': 'FACTORY_GHOST_SNARE',
         'hihat': 'FACTORY_HIHAT',

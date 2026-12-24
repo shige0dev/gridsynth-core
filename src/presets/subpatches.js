@@ -598,6 +598,63 @@ export const FACTORY_SUBPATCHES = {
             ]
         }
     },
+    'FACTORY_RIM2': {
+        id: 'FACTORY_RIM2',
+        subType: 'RimShot2',
+        format: 'gridsynth-submodule',
+        version: '2.1',
+        name: 'RIM SHOT 2',
+        category: 'Percussion',
+        isSystem: true,
+        description: 'Punchy thick rimshot (390Hz warm wood body resonance + dual-tone rim snap)',
+        manifest: {
+            description: '太く芯のあるリムショット2（390Hzの胴鳴りボディ＋鋭いリムスナップ）',
+            ports: {
+                gate_in: { pin: 'PIN5', signal: 'gate' },
+                wave_out: { pin: 'PIN10', signal: 'audio' }
+            }
+        },
+        pageData: {
+            name: 'RIM SHOT 2',
+            slots: {
+                "2": "SUB_IO1",
+                "5": "VCO1",
+                "6": "ADSR1",
+                "7": "MIX1",
+                "8": "ADSR2",
+                "9": "VCO2",
+                "10": "VCF1",
+                "11": "VCA1",
+                "13": "VCA2",
+                "14": "VCF2"
+            },
+            modules: {
+                "SUB_IO1": { "type": "SUB_IO", "col": 2, "row": 0 },
+                "VCO1": { "type": "VCO", "channels": 1, "freq1": 390, "wave": "triangle", "quantize": false, "col": 0, "row": 1 },
+                "ADSR1": { "type": "ADSR", "attack": 0.0005, "attackCurve": -0.5, "decay": 0.055, "decayCurve": -0.65, "sustain": 0.0, "release": 0.02, "releaseCurve": -0.7, "col": 1, "row": 1 },
+                "MIX1": { "type": "MIX", "channels": 2, "lvl1": 1.0, "lvl2": 0.75, "col": 2, "row": 1 },
+                "ADSR2": { "type": "ADSR", "attack": 0.0005, "attackCurve": -0.5, "decay": 0.024, "decayCurve": -0.8, "sustain": 0.0, "release": 0.01, "releaseCurve": -0.8, "col": 3, "row": 1 },
+                "VCO2": { "type": "VCO", "channels": 2, "freq1": 1620, "freq2": 495, "wave": "square", "quantize": false, "col": 4, "row": 1 },
+                "VCF1": { "type": "VCF", "filterType": "bandpass", "cutoff": 480, "q": 2.8, "modDepth": 0, "col": 0, "row": 2 },
+                "VCA1": { "type": "VCA", "level": 0.0, "col": 1, "row": 2 },
+                "VCA2": { "type": "VCA", "level": 0.0, "col": 3, "row": 2 },
+                "VCF2": { "type": "VCF", "filterType": "bandpass", "cutoff": 1650, "q": 4.0, "modDepth": 0, "col": 4, "row": 2 }
+            },
+            connections: [
+                { from: { moduleId: "SUB_IO1", port: "PIN5_out" }, to: { moduleId: "ADSR1", port: "gate_in" } },
+                { from: { moduleId: "SUB_IO1", port: "PIN5_out" }, to: { moduleId: "ADSR2", port: "gate_in" } },
+                { from: { moduleId: "VCO1", port: "wave_out" }, to: { moduleId: "VCF1", port: "wave_in" } },
+                { from: { moduleId: "VCF1", port: "wave_out" }, to: { moduleId: "VCA1", port: "wave_in" } },
+                { from: { moduleId: "ADSR1", port: "cv_out" }, to: { moduleId: "VCA1", port: "cv_in" } },
+                { from: { moduleId: "VCA1", port: "wave_out" }, to: { moduleId: "MIX1", port: "wave_in1" } },
+                { from: { moduleId: "VCO2", port: "wave_out" }, to: { moduleId: "VCF2", port: "wave_in" } },
+                { from: { moduleId: "VCF2", port: "wave_out" }, to: { moduleId: "VCA2", port: "wave_in" } },
+                { from: { moduleId: "ADSR2", port: "cv_out" }, to: { moduleId: "VCA2", port: "cv_in" } },
+                { from: { moduleId: "VCA2", port: "wave_out" }, to: { moduleId: "MIX1", port: "wave_in2" } },
+                { from: { moduleId: "MIX1", port: "wave_out" }, to: { moduleId: "SUB_IO1", port: "PIN10_in" } }
+            ]
+        }
+    },
     'FACTORY_GHOST_SNARE': {
         id: 'FACTORY_GHOST_SNARE',
         subType: 'GhostSnare',
