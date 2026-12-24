@@ -2,18 +2,28 @@
 // Equal-angle (incident slope == reflected slope) feature-point morphing for FOLD 1..5
 // Preserves non-uniform peak heights (1.0 -> 1.8 -> 1.45 -> 1.25 -> 1.0) with exact symmetric reflection angles
 
-// Keyframes: { uShelf, yShelf, yDip, uPeak, yPeak, yFloor }
+// Keyframes: { uShelf, yShelf, yDip, uPeak, yPeak, yFloor, yCeil }
 const KEYFRAMES = [
     // FOLD 1: Pure triangle (0 -> 1.0)
-    { uShelf: 0.10, yShelf: 0.10, yDip:  0.00, uPeak: 1.00, yPeak: 1.00, yFloor: -1.80 },
+    { uShelf: 0.100, yShelf: 0.10, yDip:  0.00, uPeak: 1.000, yPeak: 1.00, yFloor: -1.80, yCeil: 1.00 },
     // FOLD 2: Zero-crossing negative dip + expanded 1.8 peak
-    { uShelf: 0.10, yShelf: 0.10, yDip: -0.08, uPeak: 1.00, yPeak: 1.80, yFloor: -1.80 },
-    // FOLD 3: Peak 1.45 at u=0.55, reflects at exact -m down toward ~0.1
-    { uShelf: 0.10, yShelf: 0.10, yDip: -0.14, uPeak: 0.55, yPeak: 1.45, yFloor: -1.80 },
-    // FOLD 4: Peak 1.25 at u=0.35, reflects at exact -m down toward -1.13
-    { uShelf: 0.05, yShelf: 0.15, yDip: -0.10, uPeak: 0.35, yPeak: 1.25, yFloor: -1.80 },
-    // FOLD 5: Peak 1.00 at u=0.20, reflects at exact -m down to yFloor (-1.40) and folds back up at +m
-    { uShelf: 0.05, yShelf: 0.30, yDip:  0.00, uPeak: 0.20, yPeak: 1.00, yFloor: -1.40 }
+    { uShelf: 0.100, yShelf: 0.10, yDip: -0.08, uPeak: 1.000, yPeak: 1.80, yFloor: -1.80, yCeil: 1.00 },
+    // FOLD 3: 1st reflection (-0.5m)
+    { uShelf: 0.100, yShelf: 0.10, yDip: -0.14, uPeak: 0.550, yPeak: 1.45, yFloor: -1.80, yCeil: 1.00 },
+    // FOLD 4: 1st reflection deeper
+    { uShelf: 0.050, yShelf: 0.15, yDip: -0.10, uPeak: 0.350, yPeak: 1.25, yFloor: -1.80, yCeil: 0.90 },
+    // FOLD 5: 1st reflection reaching negative
+    { uShelf: 0.050, yShelf: 0.25, yDip:  0.00, uPeak: 0.220, yPeak: 1.05, yFloor: -1.40, yCeil: 0.85 },
+    // FOLD 6: 2nd reflection starts (+0.25m)
+    { uShelf: 0.040, yShelf: 0.25, yDip:  0.00, uPeak: 0.160, yPeak: 1.05, yFloor: -1.35, yCeil: 0.80 },
+    // FOLD 7: 2nd reflection rising
+    { uShelf: 0.030, yShelf: 0.25, yDip:  0.00, uPeak: 0.120, yPeak: 1.05, yFloor: -1.30, yCeil: 0.75 },
+    // FOLD 8: 2nd reflection crossing zero
+    { uShelf: 0.025, yShelf: 0.20, yDip:  0.00, uPeak: 0.100, yPeak: 1.00, yFloor: -1.25, yCeil: 0.70 },
+    // FOLD 9: 2nd reflection approaching ceiling
+    { uShelf: 0.020, yShelf: 0.18, yDip:  0.00, uPeak: 0.085, yPeak: 1.00, yFloor: -1.20, yCeil: 0.65 },
+    // FOLD 10: 3rd reflection (-0.125m) from yCeil
+    { uShelf: 0.015, yShelf: 0.15, yDip:  0.00, uPeak: 0.070, yPeak: 1.00, yFloor: -1.15, yCeil: 0.55 }
 ];
 
 const NORM_SCALE = 1.0 / 1.8;
@@ -29,6 +39,7 @@ function evalQuarterEqualAngle(k0, k1, frac, u) {
     const uPeak = lerp(k0.uPeak, k1.uPeak, frac);
     const yPeak = lerp(k0.yPeak, k1.yPeak, frac);
     const yFloor = lerp(k0.yFloor, k1.yFloor, frac);
+    const yCeil = lerp(k0.yCeil, k1.yCeil, frac);
 
     if (u <= uShelf) {
         if (uShelf <= 1e-6) return yShelf;
@@ -53,7 +64,15 @@ function evalQuarterEqualAngle(k0, k1, frac, u) {
     // Second reflection upward from yFloor with quarter slope (+m * 0.25)
     const m2 = m1 * 0.5;
     const uFloor = uPeak + (yPeak - yFloor) / Math.max(1e-6, m1);
-    return yFloor + m2 * (u - uFloor);
+    const upVal = yFloor + m2 * (u - uFloor);
+    if (upVal <= yCeil) {
+        return upVal;
+    }
+
+    // Third reflection downward from yCeil with eighth slope (-m * 0.125)
+    const m3 = m2 * 0.5;
+    const uCeil = uFloor + (yCeil - yFloor) / Math.max(1e-6, m2);
+    return yCeil - m3 * (u - uCeil);
 }
 
 export function evalVmWavetable(phase, foldGain) {

@@ -35,7 +35,7 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399', modPhaseOffset = 0.0
     c.lineWidth = W > 140 ? 2 : 1.5;
     c.beginPath();
 
-    const samples = Math.max(64, Math.min(360, W * cycles));
+    const samples = Math.max(64, Math.min(480, W * cycles));
     let pCar = 0.0;
     for (let i = 0; i <= samples; i++) {
         const t = i / samples;
@@ -87,7 +87,7 @@ const VM_SCHEMA = {
             {
                 key: 'fold',
                 label: 'FOLD',
-                min: 1.0, max: 5.0, step: 0.05, default: 1.0,
+                min: 1.0, max: 10.0, step: 0.05, default: 1.0,
                 unit: 'x',
                 cvPort: 'fold_cv',
                 patchedText: 'CV MOD',
