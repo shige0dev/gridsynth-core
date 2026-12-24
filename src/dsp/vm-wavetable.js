@@ -5,25 +5,21 @@
 // Keyframes: { uShelf, yShelf, yDip, uPeak, yPeak, yFloor, yCeil }
 const KEYFRAMES = [
     // FOLD 1: Pure triangle (0 -> 1.0)
-    { uShelf: 0.300, yShelf: 0.30, yDip:  0.00, uPeak: 1.000, yPeak: 1.00, yFloor: -1.80, yCeil: 1.00 },
-    // FOLD 2: Zero-crossing negative dip (3x width) + expanded 1.8 peak
-    { uShelf: 0.300, yShelf: 0.10, yDip: -0.08, uPeak: 1.000, yPeak: 1.80, yFloor: -1.80, yCeil: 1.00 },
+    { uShelf: 0.200, yShelf: 0.20, yDip:  0.00, uPeak: 1.000, yPeak: 1.00, yFloor: -1.80, yCeil: 1.00 },
+    // FOLD 2: Zero-crossing negative dip (2x width) + expanded 1.8 peak
+    { uShelf: 0.200, yShelf: 0.10, yDip: -0.08, uPeak: 1.000, yPeak: 1.80, yFloor: -1.80, yCeil: 1.00 },
     // FOLD 3: 1st reflection (-0.5m)
-    { uShelf: 0.300, yShelf: 0.10, yDip: -0.14, uPeak: 0.550, yPeak: 1.45, yFloor: -1.80, yCeil: 1.00 },
+    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.550, yPeak: 1.45, yFloor: -1.80, yCeil: 1.00 },
     // FOLD 4: 1st reflection deeper
-    { uShelf: 0.150, yShelf: 0.15, yDip: -0.10, uPeak: 0.350, yPeak: 1.25, yFloor: -1.80, yCeil: 0.90 },
+    { uShelf: 0.100, yShelf: 0.15, yDip: -0.10, uPeak: 0.320, yPeak: 1.25, yFloor: -1.80, yCeil: 0.90 },
     // FOLD 5: 1st reflection reaching negative
-    { uShelf: 0.150, yShelf: 0.25, yDip:  0.00, uPeak: 0.300, yPeak: 1.05, yFloor: -1.40, yCeil: 0.85 },
+    { uShelf: 0.100, yShelf: 0.25, yDip:  0.00, uPeak: 0.240, yPeak: 1.05, yFloor: -1.35, yCeil: 0.85 },
     // FOLD 6: 2nd reflection starts (+0.25m)
-    { uShelf: 0.120, yShelf: 0.25, yDip:  0.00, uPeak: 0.230, yPeak: 1.05, yFloor: -1.35, yCeil: 0.80 },
-    // FOLD 7: 2nd reflection rising
-    { uShelf: 0.090, yShelf: 0.25, yDip:  0.00, uPeak: 0.180, yPeak: 1.05, yFloor: -1.30, yCeil: 0.75 },
-    // FOLD 8: 2nd reflection approaching zero
-    { uShelf: 0.075, yShelf: 0.20, yDip:  0.00, uPeak: 0.150, yPeak: 1.00, yFloor: -1.25, yCeil: 0.70 },
-    // FOLD 9: 2nd reflection rising toward ceiling
-    { uShelf: 0.060, yShelf: 0.18, yDip:  0.00, uPeak: 0.125, yPeak: 1.00, yFloor: -1.20, yCeil: 0.65 },
-    // FOLD 10: 3rd reflection (-0.125m) from yCeil
-    { uShelf: 0.045, yShelf: 0.15, yDip:  0.00, uPeak: 0.100, yPeak: 1.00, yFloor: -1.15, yCeil: 0.55 }
+    { uShelf: 0.080, yShelf: 0.22, yDip:  0.00, uPeak: 0.175, yPeak: 1.05, yFloor: -1.30, yCeil: 0.75 },
+    // FOLD 7: 2nd reflection crossing zero
+    { uShelf: 0.050, yShelf: 0.18, yDip:  0.00, uPeak: 0.120, yPeak: 1.00, yFloor: -1.20, yCeil: 0.65 },
+    // FOLD 8: 3rd reflection (-0.125m) from yCeil
+    { uShelf: 0.030, yShelf: 0.15, yDip:  0.00, uPeak: 0.085, yPeak: 1.00, yFloor: -1.15, yCeil: 0.55 }
 ];
 
 const NORM_SCALE = 1.0 / 1.8;

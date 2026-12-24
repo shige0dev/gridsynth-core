@@ -34,7 +34,7 @@ export class VmProcessor extends AudioWorkletProcessor {
                 if (d.freq !== undefined) this.freq = Math.max(10.0, Math.min(8000.0, Number(d.freq) || 220.0));
                 if (d.ratio !== undefined) this.ratio = Math.max(0.25, Math.min(4.0, Number(d.ratio) || 2.0));
                 if (d.mod !== undefined) this.mod = Math.max(0.0, Math.min(4.0, Number(d.mod) || 0.0));
-                if (d.fold !== undefined) this.fold = Math.max(1.0, Math.min(10.0, Number(d.fold) || 1.0));
+                if (d.fold !== undefined) this.fold = Math.max(1.0, Math.min(8.0, Number(d.fold) || 1.0));
             } else if (d.type === 'RESET') {
                 this.phaseCar = 0.0;
                 this.phaseMod = 0.0;
@@ -67,7 +67,7 @@ export class VmProcessor extends AudioWorkletProcessor {
                 : this.mod;
 
             const foldGain = this.hasFoldCv
-                ? Math.max(1.0, Math.min(10.0, 1.0 + Math.max(0.0, foldCvIn ? foldCvIn[i] : 0.0) * 2.0))
+                ? Math.max(1.0, Math.min(8.0, 1.0 + Math.max(0.0, foldCvIn ? foldCvIn[i] : 0.0) * 2.0))
                 : this.fold;
 
             let sumWave = 0.0;
