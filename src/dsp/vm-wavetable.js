@@ -8,11 +8,11 @@ const KEYFRAMES = [
     // FOLD 2: Zero-crossing S-curve inversion + early folding + initial sine-mountain asymmetry
     { uShelf: 0.200, yShelf: 0.10, yDip: -0.11, uPeak: 0.800, yPeak: 1.64, yFloor: -1.80, yCeil: 1.00, sineAmt: 0.30, asymAmt: 0.30 },
     // FOLD 3: Deeper 1st reflection + stronger sine-mountain vs sharp-triangle pairing
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.433, yPeak: 1.27, yFloor: -1.80, yCeil: 0.91, sineAmt: 0.70, asymAmt: 0.65 },
+    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.415, yPeak: 1.27, yFloor: -1.80, yCeil: 0.91, sineAmt: 0.70, asymAmt: 0.65 },
     // FOLD 4: Stretching down toward max voltage (-1.75)
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.335, yPeak: 1.05, yFloor: -1.75, yCeil: 0.82, sineAmt: 0.90, asymAmt: 0.90 },
-    // FOLD 5 (MAX): 2nd & 3rd reflections with preserved S-curve inversion (no excessive folding)
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.265, yPeak: 1.01, yFloor: -1.27, yCeil: 0.59, sineAmt: 1.00, asymAmt: 1.00 }
+    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.322, yPeak: 1.05, yFloor: -1.75, yCeil: 0.82, sineAmt: 0.90, asymAmt: 0.90 },
+    // FOLD 5 (MAX): 2nd & 3rd reflections with preserved S-curve inversion (~15% sharper harmonics)
+    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.256, yPeak: 1.02, yFloor: -1.36, yCeil: 0.65, sineAmt: 1.00, asymAmt: 1.00 }
 ];
 
 const NORM_SCALE = 1.0 / 1.8;
@@ -53,8 +53,8 @@ function evalQuarterEqualAngle(k0, k1, frac, u, isPositive) {
         return linUp;
     }
 
-    // First reflection downward with half slope (-m * 0.5)
-    const m1 = m * 0.5;
+    // First reflection downward with ~15% sharper slope (-m * 0.57)
+    const m1 = m * 0.57;
     const uFloor = uPeak + (yPeak - yFloor) / Math.max(1e-6, m1);
     const downVal = yPeak - m1 * (u - uPeak);
     if (downVal >= yFloor) {
@@ -68,8 +68,8 @@ function evalQuarterEqualAngle(k0, k1, frac, u, isPositive) {
         return downVal;
     }
 
-    // Second reflection upward from yFloor with quarter slope (+m * 0.25)
-    const m2 = m1 * 0.5;
+    // Second reflection upward from yFloor with slope (+m1 * 0.57)
+    const m2 = m1 * 0.57;
     const upVal = yFloor + m2 * (u - uFloor);
     if (upVal <= yCeil) {
         if (sineAmt > 0.0) {
@@ -83,8 +83,8 @@ function evalQuarterEqualAngle(k0, k1, frac, u, isPositive) {
         return upVal;
     }
 
-    // Third reflection downward from yCeil with eighth slope (-m * 0.125)
-    const m3 = m2 * 0.5;
+    // Third reflection downward from yCeil with slope (-m2 * 0.57)
+    const m3 = m2 * 0.57;
     const uCeil = uFloor + (yCeil - yFloor) / Math.max(1e-6, m2);
     const down2Val = yCeil - m3 * (u - uCeil);
     if (sineAmt > 0.0) {
@@ -107,12 +107,12 @@ export function evalVmWavetable(phase, foldGain) {
     // Subtle analog half-cycle duty & amplitude asymmetry (0 at FOLD 1 -> max at FOLD 5)
     // Generates strong even harmonics (2nd/4th) with minimal visual waveform change
     const tAsym = Math.max(0.0, Math.min(1.0, fPos * 0.25));
-    const duty = 0.5 + 0.045 * tAsym;
+    const duty = 0.5 + 0.052 * tAsym;
     const isPosHalf = pRaw < duty;
     const p = isPosHalf
         ? (pRaw / duty) * 0.5
         : 0.5 + ((pRaw - duty) / (1.0 - duty)) * 0.5;
-    const ampScale = isPosHalf ? (1.0 + 0.14 * tAsym) : (1.0 - 0.14 * tAsym);
+    const ampScale = isPosHalf ? (1.0 + 0.16 * tAsym) : (1.0 - 0.16 * tAsym);
 
     const k0 = KEYFRAMES[idx0];
     const k1 = KEYFRAMES[idx1];
