@@ -10,14 +10,14 @@ const KEYFRAMES = [
     { uShelf: 0.200, yShelf: 0.10, yDip: -0.08, uPeak: 1.000, yPeak: 1.80, yFloor: -1.80, yCeil: 1.00, sineAmt: 0.0 },
     // FOLD 3: 1st reflection (-0.5m)
     { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.550, yPeak: 1.45, yFloor: -1.80, yCeil: 1.00, sineAmt: 0.0 },
-    // FOLD 4: 1st reflection deeper (positive area starts sine-curved folding)
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.10, uPeak: 0.420, yPeak: 1.25, yFloor: -1.80, yCeil: 0.90, sineAmt: 1.0 },
+    // FOLD 4: 1st reflection deeper (keeps FOLD 3 S-curve inversion)
+    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.420, yPeak: 1.25, yFloor: -1.80, yCeil: 0.90, sineAmt: 1.0 },
     // FOLD 5: 1st reflection stretching down toward max voltage (-1.75)
-    { uShelf: 0.200, yShelf: 0.15, yDip:  0.00, uPeak: 0.340, yPeak: 1.05, yFloor: -1.75, yCeil: 0.85, sineAmt: 1.0 },
+    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.345, yPeak: 1.05, yFloor: -1.75, yCeil: 0.85, sineAmt: 1.0 },
     // FOLD 6: Stretches all the way to -1.75 and starts 2nd reflection right at FOLD 6.0
-    { uShelf: 0.200, yShelf: 0.15, yDip:  0.00, uPeak: 0.310, yPeak: 1.05, yFloor: -1.75, yCeil: 0.75, sineAmt: 1.0 },
-    // FOLD 7: 3rd reflection (-0.125m) from yCeil
-    { uShelf: 0.200, yShelf: 0.12, yDip:  0.00, uPeak: 0.252, yPeak: 1.00, yFloor: -1.15, yCeil: 0.55, sineAmt: 1.0 }
+    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.315, yPeak: 1.05, yFloor: -1.75, yCeil: 0.75, sineAmt: 1.0 },
+    // FOLD 7: 3rd reflection (-0.125m) from yCeil (keeps S-curve inversion through 6.8)
+    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.253, yPeak: 1.00, yFloor: -1.15, yCeil: 0.55, sineAmt: 1.0 }
 ];
 
 const NORM_SCALE = 1.0 / 1.8;
