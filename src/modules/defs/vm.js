@@ -105,7 +105,7 @@ const VM_SCHEMA = {
             {
                 key: 'mod',
                 label: 'MOD',
-                min: 0.0, max: 8.0, step: 0.02, default: 0.0,
+                min: 0.0, max: 3.0, step: 0.02, default: 0.0,
                 unit: 'fm',
                 cvPort: 'mod_cv',
                 patchedText: 'CV MOD',
