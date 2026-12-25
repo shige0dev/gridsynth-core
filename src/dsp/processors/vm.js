@@ -1,7 +1,7 @@
  src/dsp/processors/vm.js
 // VM - Volca Modular style Triangle-core Dual Oscillator + Linear/TZFM + Morphing Wavetable
 import { getSR } from './common.js';
-import { evalVmWavetable } from '../vm-wavetable.js?v=970';
+import { evalVmWavetable } from '../vm-wavetable.js?v=971';
 
 function triWave(p) {
     if (p < 0.25) return 4.0 * p;
@@ -18,6 +18,7 @@ export class VmProcessor extends AudioWorkletProcessor {
         this.hasCvIn = false;
         this.hasModCv = false;
         this.hasFoldCv = false;
+        this.hasRatioCv = false;
 
         this.freq = 220.0;
         this.ratio = 2.0;
@@ -31,6 +32,7 @@ export class VmProcessor extends AudioWorkletProcessor {
                 this.hasCvIn = !!d.hasCvIn;
                 this.hasModCv = !!d.hasModCv;
                 this.hasFoldCv = !!d.hasFoldCv;
+                this.hasRatioCv = !!d.hasRatioCv;
                 if (d.freq !== undefined) this.freq = Math.max(10.0, Math.min(8000.0, Number(d.freq) || 220.0));
                 if (d.ratio !== undefined) this.ratio = Math.max(0.25, Math.min(4.0, Number(d.ratio) || 2.0));
                 if (d.mod !== undefined) this.mod = Math.max(0.0, Math.min(8.0, Number(d.mod) || 0.0));
@@ -50,15 +52,19 @@ export class VmProcessor extends AudioWorkletProcessor {
         const cvIn = inputs[0]?.[0];
         const modCvIn = inputs[1]?.[0];
         const foldCvIn = inputs[2]?.[0];
+        const ratioCvIn = inputs[3]?.[0];
 
         const sr = getSR();
         const dtHalf = 0.5 / sr; // 2x oversampling step
-        const ratio = this.ratio;
 
         for (let i = 0; i < waveOut.length; i++) {
             const carFreq = this.hasCvIn
                 ? 32.70319566257483 * Math.pow(2.0, Math.max(-2.0, Math.min(8.0, cvIn ? cvIn[i] : 0.0)))
                 : this.freq;
+
+            const ratio = this.hasRatioCv
+                ? Math.max(0.25, Math.min(4.0, this.ratio * Math.pow(2.0, Math.max(-4.0, Math.min(4.0, ratioCvIn ? ratioCvIn[i] : 0.0)))))
+                : this.ratio;
 
             const modFreq = Math.max(0.5, carFreq * ratio);
 

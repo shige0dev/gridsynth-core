@@ -127,6 +127,7 @@ export const VM = {
     }),
     ports: () => ({
         in: [
+            { port: 'ratio_cv', pin: 2, color: 'bg-yellow-400', label: 'RAT' },
             { port: 'fold_cv', pin: 3, color: 'bg-yellow-400', label: 'FLD' },
             { port: 'mod_cv', pin: 4, color: 'bg-yellow-400', label: 'MOD' },
             { port: 'cv_in', pin: 5, color: 'bg-yellow-400', label: '1V' }

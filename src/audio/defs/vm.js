@@ -4,7 +4,7 @@ import { AudioHelpers } from '../helpers.js';
 export const VM = {
     create: (ctx, d, patch, eng) => {
         const w = new AudioWorkletNode(ctx, 'vm-processor', {
-            numberOfInputs: 3,
+            numberOfInputs: 4,
             numberOfOutputs: 2,
             outputChannelCount: [1, 1]
         });
@@ -12,9 +12,11 @@ export const VM = {
         const cvIn = ctx.createGain();
         const modIn = ctx.createGain();
         const foldIn = ctx.createGain();
+        const ratioIn = ctx.createGain();
         cvIn.connect(w, 0, 0);
         modIn.connect(w, 0, 1);
         foldIn.connect(w, 0, 2);
+        ratioIn.connect(w, 0, 3);
 
         const waveOut = ctx.createGain();
         const modOut = ctx.createGain();
@@ -23,8 +25,8 @@ export const VM = {
         AudioHelpers.connectSilentSink(eng, waveOut, modOut);
 
         const inst = {
-            nodes: { w, cvIn, modIn, foldIn, waveOut, modOut },
-            inputs: { cv_in: cvIn, mod_cv: modIn, fold_cv: foldIn },
+            nodes: { w, cvIn, modIn, foldIn, ratioIn, waveOut, modOut },
+            inputs: { cv_in: cvIn, mod_cv: modIn, fold_cv: foldIn, ratio_cv: ratioIn },
             outputs: { wave_out: waveOut, mod_out: modOut },
             clear: () => w.port.postMessage({ type: 'RESET' })
         };
@@ -38,6 +40,7 @@ export const VM = {
             hasCvIn: Boolean(patch?.has('cv_in')),
             hasModCv: Boolean(patch?.has('mod_cv')),
             hasFoldCv: Boolean(patch?.has('fold_cv')),
+            hasRatioCv: Boolean(patch?.has('ratio_cv')),
             freq: d.freq ?? 220,
             ratio: d.ratio ?? 2.0,
             mod: d.mod ?? 0.0,

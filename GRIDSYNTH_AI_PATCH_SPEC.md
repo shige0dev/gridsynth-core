@@ -109,9 +109,9 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
 - **VCO** | IN: `cv_in`, `cv_in2`(ch≥2), `cv_in3`(ch≥3), `cv_in4`(ch=4) | OUT: `wave_out`
   `wave` sawtooth|square|sine|triangle (sawtooth) / `channels` 1〜4 (1) / `quantize` bool (true) / `freq1..4` 40〜2000Hz または MIDI 24〜84のHz (220)
   `cv_in` 結線時: 該当 `freqN` を無視し `32.703 * 2^cv`（1V/Oct、0V=C1）で置換。
-- **VM**（Volca Modular風 三角波デュアルOSC＋Ratio FM＋モーフィングWT。連続発振）| IN: `cv_in`, `mod_cv`, `fold_cv` | OUT: `wave_out`, `mod_out`
-  `quantize` bool (true) / `freq` 40〜2000Hz (220) / `fold` 1.0〜5.0 (1.0) / `ratio` 0.25〜4.0 (2.0) / `mod` 0.0〜4.0 (0.0)
-  `cv_in` 結線時: `freq` を無視し `1V/Oct` で置換。`mod_cv`/`fold_cv` 結線時は各パラメータを CV で置換。
+- **VM**（Volca Modular風 三角波デュアルOSC＋Ratio FM＋モーフィングWT。連続発振）| IN: `cv_in`, `mod_cv`, `fold_cv`, `ratio_cv` | OUT: `wave_out`, `mod_out`
+  `quantize` bool (true) / `freq` 40〜2000Hz (220) / `fold` 1.0〜8.0 (1.0) / `ratio` 0.25〜4.0 (2.0) / `mod` 0.0〜8.0 (0.0)
+  `cv_in` 結線時: `freq` を無視し `1V/Oct` で置換。`ratio_cv` 結線時: `ratio` を基準に指数（1V/Oct, `0.25〜4.0`）で変調。`mod_cv`/`fold_cv` 結線時は各パラメータを CV で置換。
 - **NOISE** | IN: なし | OUT: `wave_out`
   `noiseType` white|pink|brown (white) / `tone` 200〜16000Hz (8000) / `level` 0〜1 (0.8)
 - **FMx3**（各オペに ADSR 内蔵。`VCA`/`ADSR` 不要）| IN: `gate_in`, `cv_in` | OUT: `wave_out`
