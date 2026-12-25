@@ -1,7 +1,7 @@
 // src/dsp/processors/vm.js
 // VM - Volca Modular style Triangle-core Dual Oscillator + Linear/TZFM + Morphing Wavetable
 import { getSR } from './common.js';
-import { evalVmWavetable } from '../vm-wavetable.js?v=965';
+import { evalVmWavetable } from '../vm-wavetable.js?v=966';
 
 function triWave(p) {
     if (p < 0.25) return 4.0 * p;
@@ -81,8 +81,8 @@ export class VmProcessor extends AudioWorkletProcessor {
                 const modVal = triWave(this.phaseMod);
                 lastMod = modVal;
 
-                // Volca Modular style analog VCO exponential FM (pitch-invariant modulation depth)
-                const instCarFreq = carFreq * Math.pow(2.0, modDepth * 0.75 * modVal);
+                // Volca Modular style non-through-zero fixed-Hz linear FM (clamped at 0 Hz)
+                const instCarFreq = Math.max(0.0, carFreq + modDepth * 160.0 * modVal);
                 this.phaseCar += instCarFreq * dtHalf;
                 this.phaseCar -= Math.floor(this.phaseCar);
 

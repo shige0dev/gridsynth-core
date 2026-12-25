@@ -27,6 +27,7 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399', modPhaseOffset = 0.0
     c.lineTo(W, H * 0.5);
     c.stroke();
 
+    const carFreq = Math.max(10.0, m.freq ?? 220);
     const ratio = m.ratio ?? 2.0;
     const mod = m.mod ?? 0.0;
     const fold = m.fold ?? 1.0;
@@ -50,8 +51,9 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399', modPhaseOffset = 0.0
         if (i === 0) c.moveTo(px, py);
         else c.lineTo(px, py);
 
-        // Integrate carrier phase with Volca Modular style exponential FM
-        pCar += (cycles * Math.pow(2.0, mod * 0.75 * modVal)) / samples;
+        // Integrate carrier phase with Volca Modular style non-through-zero fixed-Hz linear FM
+        const instCarFreq = Math.max(0.0, carFreq + mod * 160.0 * modVal);
+        pCar += (cycles * (instCarFreq / carFreq)) / samples;
         pCar -= Math.floor(pCar);
     }
     c.stroke();
