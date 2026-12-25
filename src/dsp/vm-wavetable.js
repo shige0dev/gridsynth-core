@@ -1,18 +1,18 @@
 // src/dsp/vm-wavetable.js
 // Feature-point morphing wavetable for FOLD 1..5 (direct 1:1 mapping, no internal rescaling)
 
-// Keyframes: { uShelf, yShelf, yDip, uPeak, yPeak, yFloor, yCeil, sineAmt }
+// Keyframes: { uShelf, yShelf, yDip, uPeak, yPeak, yFloor, yCeil, sineAmt, asymAmt }
 const KEYFRAMES = [
-    // FOLD 1: Pure triangle (0 -> 1.0)
-    { uShelf: 0.200, yShelf: 0.20, yDip:  0.00, uPeak: 1.000, yPeak: 1.00, yFloor: -1.80, yCeil: 1.00, sineAmt: 0.0 },
-    // FOLD 2: Zero-crossing S-curve inversion + expanded peak + early folding
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.11, uPeak: 0.800, yPeak: 1.64, yFloor: -1.80, yCeil: 1.00, sineAmt: 0.0 },
-    // FOLD 3: Deeper 1st reflection + start of positive-area sine curvature
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.433, yPeak: 1.27, yFloor: -1.80, yCeil: 0.91, sineAmt: 0.9 },
-    // FOLD 4: Stretching down toward max voltage (-1.75)
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.335, yPeak: 1.05, yFloor: -1.75, yCeil: 0.82, sineAmt: 1.0 },
-    // FOLD 5 (MAX): 2nd & 3rd reflections with preserved S-curve inversion
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.265, yPeak: 1.01, yFloor: -1.27, yCeil: 0.59, sineAmt: 1.0 }
+    // FOLD 1: Pure triangle (0 -> 1.0, 100% symmetric)
+    { uShelf: 0.200, yShelf: 0.20, yDip:  0.00, uPeak: 1.000, yPeak: 1.00, yFloor: -1.80, yCeil: 1.00, sineAmt: 0.0, asymAmt: 0.00 },
+    // FOLD 2: Zero-crossing S-curve inversion + early folding + initial asymmetry (2nd harmonic starts)
+    { uShelf: 0.200, yShelf: 0.10, yDip: -0.11, uPeak: 0.800, yPeak: 1.64, yFloor: -1.80, yCeil: 1.00, sineAmt: 0.0, asymAmt: 0.30 },
+    // FOLD 3: Deeper 1st reflection + stronger positive-area asymmetry
+    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.433, yPeak: 1.27, yFloor: -1.80, yCeil: 0.91, sineAmt: 0.9, asymAmt: 0.60 },
+    // FOLD 4: Stretching down toward max voltage (-1.75) with full asymmetry
+    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.335, yPeak: 1.05, yFloor: -1.75, yCeil: 0.82, sineAmt: 1.0, asymAmt: 0.85 },
+    // FOLD 5 (MAX): 2nd & 3rd reflections with preserved S-curve inversion & harmonic bite
+    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.248, yPeak: 1.01, yFloor: -1.45, yCeil: 0.62, sineAmt: 1.0, asymAmt: 1.00 }
 ];
 
 const NORM_SCALE = 1.0 / 1.8;
@@ -30,6 +30,7 @@ function evalQuarterEqualAngle(k0, k1, frac, u, isPositive) {
     const yFloor = lerp(k0.yFloor, k1.yFloor, frac);
     const yCeil = lerp(k0.yCeil, k1.yCeil, frac);
     const sineAmt = isPositive ? lerp(k0.sineAmt, k1.sineAmt, frac) : 0.0;
+    const asym = isPositive ? lerp(k0.asymAmt, k1.asymAmt, frac) : 0.0;
 
     if (u <= uShelf) {
         if (uShelf <= 1e-6) return yShelf;
@@ -37,18 +38,27 @@ function evalQuarterEqualAngle(k0, k1, frac, u, isPositive) {
         return yShelf * t + yDip * 4.0 * t * (1.0 - t);
     }
 
-    const span = Math.max(1e-6, uPeak - uShelf);
-    const m = (yPeak - yShelf) / span; // Incident slope
+    // Apply positive-half asymmetry (earlier & slightly higher rounded fold) from FOLD 2+ so even harmonics emerge across the full range
+    const effUPeak = asym > 0.0 ? Math.max(uShelf + 0.025, uPeak - 0.055 * asym) : uPeak;
+    const effYPeak = asym > 0.0 ? (yPeak + 0.14 * asym) : yPeak;
 
-    if (u <= uPeak) {
+    const span = Math.max(1e-6, effUPeak - uShelf);
+    const m = (effYPeak - yShelf) / span; // Incident slope
+
+    if (u <= effUPeak) {
         return yShelf + m * (u - uShelf);
     }
 
-    // First reflection downward with half slope (-m * 0.5) — keep peak sharp for crisp high harmonics
+    // First reflection downward with half slope (-m * 0.5)
     const m1 = m * 0.5;
-    const uFloor = uPeak + (yPeak - yFloor) / Math.max(1e-6, m1);
-    const downVal = yPeak - m1 * (u - uPeak);
+    const uFloor = effUPeak + (effYPeak - yFloor) / Math.max(1e-6, m1);
+    const downVal = effYPeak - m1 * (u - effUPeak);
     if (downVal >= yFloor) {
+        if (asym > 0.0) {
+            const uEnd1 = Math.min(1.0, uFloor);
+            const s1 = (u - effUPeak) / Math.max(1e-6, uEnd1 - effUPeak);
+            return downVal + 0.14 * asym * Math.sin(Math.PI * s1);
+        }
         return downVal;
     }
 
