@@ -81,9 +81,9 @@ function evalQuarterEqualAngle(k0, k1, frac, u, isPositive) {
 export function evalVmWavetable(phase, foldGain) {
     const p = phase - Math.floor(phase);
     const maxFrame = KEYFRAMES.length - 1; // 6 (internal 1..7)
-    // Scale UI/CV fold range [1.0, 5.0] -> internal wavetable range [1.0, 6.6]
+    // Scale UI/CV fold range [1.0, 5.0] -> internal wavetable range [1.0, 6.8]
     const clampedFold = Math.max(1.0, Math.min(5.0, foldGain));
-    const scaledFold = 1.0 + (clampedFold - 1.0) * 1.4;
+    const scaledFold = 1.0 + (clampedFold - 1.0) * 1.45;
     const fPos = Math.max(0.0, Math.min(maxFrame, scaledFold - 1.0));
     const idx0 = Math.floor(fPos);
     const idx1 = Math.min(maxFrame, idx0 + 1);
