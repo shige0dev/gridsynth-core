@@ -14,6 +14,7 @@ export class VmProcessor extends AudioWorkletProcessor {
         super();
         this.phaseCar = 0.0;
         this.phaseMod = 0.0;
+        this.prevShaped = 0.0;
 
         this.hasCvIn = false;
         this.hasModCv = false;
@@ -38,6 +39,7 @@ export class VmProcessor extends AudioWorkletProcessor {
             } else if (d.type === 'RESET') {
                 this.phaseCar = 0.0;
                 this.phaseMod = 0.0;
+                this.prevShaped = 0.0;
             }
         };
     }
@@ -69,6 +71,7 @@ export class VmProcessor extends AudioWorkletProcessor {
             const foldGain = this.hasFoldCv
                 ? Math.max(1.0, Math.min(5.0, 1.0 + Math.max(0.0, foldCvIn ? foldCvIn[i] : 0.0) * 2.0))
                 : this.fold;
+            const foldAmt = Math.max(0.0, (foldGain - 1.0) * 0.25); // 0..1
 
             let sumWave = 0.0;
             let lastMod = 0.0;
@@ -86,8 +89,20 @@ export class VmProcessor extends AudioWorkletProcessor {
                 this.phaseCar += instCarFreq * dtHalf;
                 this.phaseCar -= Math.floor(this.phaseCar);
 
-                const shaped = evalVmWavetable(this.phaseCar, foldGain) * 0.9;
-                sumWave += shaped;
+                const raw = evalVmWavetable(this.phaseCar, foldGain);
+                const diff = raw - this.prevShaped;
+                this.prevShaped = raw;
+
+                let out = raw * 0.9;
+                if (foldAmt > 0.001) {
+                    // Violin-like bow rasp / harmonic bite: edge emphasis + asymmetric analog saturation
+                    const edge = raw + diff * (foldAmt * 1.15);
+                    const drive = 1.0 + foldAmt * 1.45;
+                    const bias = foldAmt * 0.24;
+                    const driven = (Math.tanh((edge + bias) * drive) - Math.tanh(bias * drive)) * 0.9;
+                    out = out + (driven - out) * Math.min(1.0, foldAmt * 1.5);
+                }
+                sumWave += out;
             }
 
             waveOut[i] = sumWave * 0.5;
