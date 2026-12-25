@@ -5,14 +5,14 @@
 const KEYFRAMES = [
     // FOLD 1: Pure triangle (0 -> 1.0, 100% symmetric)
     { uShelf: 0.200, yShelf: 0.20, yDip:  0.00, uPeak: 1.000, yPeak: 1.00, yFloor: -1.80, yCeil: 1.00, sineAmt: 0.0, asymAmt: 0.00 },
-    // FOLD 2: Zero-crossing S-curve inversion + early folding + initial asymmetry (2nd harmonic starts)
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.11, uPeak: 0.800, yPeak: 1.64, yFloor: -1.80, yCeil: 1.00, sineAmt: 0.0, asymAmt: 0.30 },
-    // FOLD 3: Deeper 1st reflection + stronger positive-area asymmetry
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.433, yPeak: 1.27, yFloor: -1.80, yCeil: 0.91, sineAmt: 0.9, asymAmt: 0.60 },
-    // FOLD 4: Stretching down toward max voltage (-1.75) with full asymmetry
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.335, yPeak: 1.05, yFloor: -1.75, yCeil: 0.82, sineAmt: 1.0, asymAmt: 0.85 },
-    // FOLD 5 (MAX): 2nd & 3rd reflections with preserved S-curve inversion & harmonic bite
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.248, yPeak: 1.01, yFloor: -1.45, yCeil: 0.62, sineAmt: 1.0, asymAmt: 1.00 }
+    // FOLD 2: Zero-crossing S-curve inversion + early folding + initial sine-mountain asymmetry
+    { uShelf: 0.200, yShelf: 0.10, yDip: -0.11, uPeak: 0.800, yPeak: 1.64, yFloor: -1.80, yCeil: 1.00, sineAmt: 0.30, asymAmt: 0.30 },
+    // FOLD 3: Deeper 1st reflection + stronger sine-mountain vs sharp-triangle pairing
+    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.433, yPeak: 1.27, yFloor: -1.80, yCeil: 0.91, sineAmt: 0.70, asymAmt: 0.65 },
+    // FOLD 4: Stretching down toward max voltage (-1.75)
+    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.335, yPeak: 1.05, yFloor: -1.75, yCeil: 0.82, sineAmt: 0.90, asymAmt: 0.90 },
+    // FOLD 5 (MAX): 2nd & 3rd reflections with preserved S-curve inversion (no excessive folding)
+    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.265, yPeak: 1.01, yFloor: -1.27, yCeil: 0.59, sineAmt: 1.00, asymAmt: 1.00 }
 ];
 
 const NORM_SCALE = 1.0 / 1.8;
@@ -38,26 +38,32 @@ function evalQuarterEqualAngle(k0, k1, frac, u, isPositive) {
         return yShelf * t + yDip * 4.0 * t * (1.0 - t);
     }
 
-    // Apply positive-half asymmetry (earlier & slightly higher rounded fold) from FOLD 2+ so even harmonics emerge across the full range
-    const effUPeak = asym > 0.0 ? Math.max(uShelf + 0.025, uPeak - 0.055 * asym) : uPeak;
-    const effYPeak = asym > 0.0 ? (yPeak + 0.14 * asym) : yPeak;
+    // Keep uPeak identical so positive/negative halves have the exact same fold count;
+    // pair rounded sine-curve hills on positive half with sharp triangle peaks on negative half
+    const span = Math.max(1e-6, uPeak - uShelf);
+    const m = (yPeak - yShelf) / span; // Incident slope
 
-    const span = Math.max(1e-6, effUPeak - uShelf);
-    const m = (effYPeak - yShelf) / span; // Incident slope
-
-    if (u <= effUPeak) {
-        return yShelf + m * (u - uShelf);
+    if (u <= uPeak) {
+        const linUp = yShelf + m * (u - uShelf);
+        if (asym > 0.0) {
+            const sUp = (u - uShelf) / span;
+            const sinePeakUp = yShelf + (yPeak - yShelf) * Math.sin(Math.PI * 0.5 * sUp);
+            return lerp(linUp, sinePeakUp, asym * 0.75);
+        }
+        return linUp;
     }
 
     // First reflection downward with half slope (-m * 0.5)
     const m1 = m * 0.5;
-    const uFloor = effUPeak + (effYPeak - yFloor) / Math.max(1e-6, m1);
-    const downVal = effYPeak - m1 * (u - effUPeak);
+    const uFloor = uPeak + (yPeak - yFloor) / Math.max(1e-6, m1);
+    const downVal = yPeak - m1 * (u - uPeak);
     if (downVal >= yFloor) {
         if (asym > 0.0) {
             const uEnd1 = Math.min(1.0, uFloor);
-            const s1 = (u - effUPeak) / Math.max(1e-6, uEnd1 - effUPeak);
-            return downVal + 0.14 * asym * Math.sin(Math.PI * s1);
+            const s1 = (u - uPeak) / Math.max(1e-6, uEnd1 - uPeak);
+            const endY1 = yPeak - m1 * (uEnd1 - uPeak);
+            const sineDown = lerp(yPeak, endY1, 0.5 * (1.0 - Math.cos(Math.PI * s1)));
+            return lerp(downVal, sineDown, asym * 0.85);
         }
         return downVal;
     }
