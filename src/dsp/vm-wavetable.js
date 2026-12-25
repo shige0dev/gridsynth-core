@@ -97,12 +97,22 @@ function evalQuarterEqualAngle(k0, k1, frac, u, isPositive) {
 }
 
 export function evalVmWavetable(phase, foldGain) {
-    const p = phase - Math.floor(phase);
+    const pRaw = phase - Math.floor(phase);
     const maxFrame = KEYFRAMES.length - 1; // 4 (FOLD 1..5)
     const fPos = Math.max(0.0, Math.min(maxFrame, foldGain - 1.0));
     const idx0 = Math.floor(fPos);
     const idx1 = Math.min(maxFrame, idx0 + 1);
     const frac = fPos - idx0;
+
+    // Subtle analog half-cycle duty & amplitude asymmetry (0 at FOLD 1 -> max at FOLD 5)
+    // Generates strong even harmonics (2nd/4th) with minimal visual waveform change
+    const tAsym = Math.max(0.0, Math.min(1.0, fPos * 0.25));
+    const duty = 0.5 + 0.045 * tAsym;
+    const isPosHalf = pRaw < duty;
+    const p = isPosHalf
+        ? (pRaw / duty) * 0.5
+        : 0.5 + ((pRaw - duty) / (1.0 - duty)) * 0.5;
+    const ampScale = isPosHalf ? (1.0 + 0.14 * tAsym) : (1.0 - 0.14 * tAsym);
 
     const k0 = KEYFRAMES[idx0];
     const k1 = KEYFRAMES[idx1];
@@ -113,5 +123,5 @@ export function evalVmWavetable(phase, foldGain) {
     else if (p < 0.75) val = -evalQuarterEqualAngle(k0, k1, frac, p * 4.0 - 2.0, false);
     else val = -evalQuarterEqualAngle(k0, k1, frac, 4.0 - p * 4.0, false);
 
-    return val * NORM_SCALE;
+    return val * ampScale * NORM_SCALE;
 }
