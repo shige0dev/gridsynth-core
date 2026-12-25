@@ -1,7 +1,7 @@
 // src/dsp/processors/vm.js
 // VM - Volca Modular style Triangle-core Dual Oscillator + Linear/TZFM + Morphing Wavetable
 import { getSR } from './common.js';
-import { evalVmWavetable } from '../vm-wavetable.js?v=958';
+import { evalVmWavetable } from '../vm-wavetable.js?v=959';
 
 function triWave(p) {
     if (p < 0.25) return 4.0 * p;

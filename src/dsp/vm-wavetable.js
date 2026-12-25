@@ -1,23 +1,18 @@
 // src/dsp/vm-wavetable.js
-// Equal-angle (incident slope == reflected slope) feature-point morphing for FOLD 1..5
-// Preserves non-uniform peak heights (1.0 -> 1.8 -> 1.45 -> 1.25 -> 1.0) with exact symmetric reflection angles
+// Feature-point morphing wavetable for FOLD 1..5 (direct 1:1 mapping, no internal rescaling)
 
 // Keyframes: { uShelf, yShelf, yDip, uPeak, yPeak, yFloor, yCeil, sineAmt }
 const KEYFRAMES = [
     // FOLD 1: Pure triangle (0 -> 1.0)
     { uShelf: 0.200, yShelf: 0.20, yDip:  0.00, uPeak: 1.000, yPeak: 1.00, yFloor: -1.80, yCeil: 1.00, sineAmt: 0.0 },
-    // FOLD 2: Zero-crossing negative dip (10% wavelength width) + expanded 1.8 peak
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.08, uPeak: 1.000, yPeak: 1.80, yFloor: -1.80, yCeil: 1.00, sineAmt: 0.0 },
-    // FOLD 3: 1st reflection (-0.5m)
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.550, yPeak: 1.45, yFloor: -1.80, yCeil: 1.00, sineAmt: 0.0 },
-    // FOLD 4: 1st reflection deeper (keeps FOLD 3 S-curve inversion)
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.420, yPeak: 1.25, yFloor: -1.80, yCeil: 0.90, sineAmt: 1.0 },
-    // FOLD 5: 1st reflection stretching down toward max voltage (-1.75)
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.345, yPeak: 1.05, yFloor: -1.75, yCeil: 0.85, sineAmt: 1.0 },
-    // FOLD 6: Stretches all the way to -1.75 and starts 2nd reflection right at FOLD 6.0
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.315, yPeak: 1.05, yFloor: -1.75, yCeil: 0.75, sineAmt: 1.0 },
-    // FOLD 7: 3rd reflection (-0.125m) from yCeil (keeps S-curve inversion through 6.8)
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.253, yPeak: 1.00, yFloor: -1.15, yCeil: 0.55, sineAmt: 1.0 }
+    // FOLD 2: Zero-crossing S-curve inversion + expanded peak + early folding
+    { uShelf: 0.200, yShelf: 0.10, yDip: -0.11, uPeak: 0.800, yPeak: 1.64, yFloor: -1.80, yCeil: 1.00, sineAmt: 0.0 },
+    // FOLD 3: Deeper 1st reflection + start of positive-area sine curvature
+    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.433, yPeak: 1.27, yFloor: -1.80, yCeil: 0.91, sineAmt: 0.9 },
+    // FOLD 4: Stretching down toward max voltage (-1.75)
+    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.335, yPeak: 1.05, yFloor: -1.75, yCeil: 0.82, sineAmt: 1.0 },
+    // FOLD 5 (MAX): 2nd & 3rd reflections with preserved S-curve inversion
+    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.265, yPeak: 1.01, yFloor: -1.27, yCeil: 0.59, sineAmt: 1.0 }
 ];
 
 const NORM_SCALE = 1.0 / 1.8;
@@ -80,11 +75,8 @@ function evalQuarterEqualAngle(k0, k1, frac, u, isPositive) {
 
 export function evalVmWavetable(phase, foldGain) {
     const p = phase - Math.floor(phase);
-    const maxFrame = KEYFRAMES.length - 1; // 6 (internal 1..7)
-    // Scale UI/CV fold range [1.0, 5.0] -> internal wavetable range [1.0, 6.8]
-    const clampedFold = Math.max(1.0, Math.min(5.0, foldGain));
-    const scaledFold = 1.0 + (clampedFold - 1.0) * 1.45;
-    const fPos = Math.max(0.0, Math.min(maxFrame, scaledFold - 1.0));
+    const maxFrame = KEYFRAMES.length - 1; // 4 (FOLD 1..5)
+    const fPos = Math.max(0.0, Math.min(maxFrame, foldGain - 1.0));
     const idx0 = Math.floor(fPos);
     const idx1 = Math.min(maxFrame, idx0 + 1);
     const frac = fPos - idx0;
