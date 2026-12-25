@@ -76,8 +76,8 @@ function evalQuarterEqualAngle(k0, k1, frac, u, isPositive) {
             const uCeilLim = Math.min(1.0, uFloor + (yCeil - yFloor) / Math.max(1e-6, m2));
             const s2 = (u - uFloor) / Math.max(1e-6, uCeilLim - uFloor);
             const endY2 = yFloor + m2 * (uCeilLim - uFloor);
-            // Smooth sine-like rise: starts gentle (0 slope) and gradually steepens into sharp ceiling
-            const sineUp = yFloor + (endY2 - yFloor) * (1.0 - Math.cos(Math.PI * 0.5 * s2));
+            // Smooth S-curve: zero slope at both bottom (uFloor) and top peak (yCeil / u=1)
+            const sineUp = lerp(yFloor, endY2, 0.5 * (1.0 - Math.cos(Math.PI * s2)));
             return lerp(upVal, sineUp, sineAmt);
         }
         return upVal;
@@ -86,7 +86,14 @@ function evalQuarterEqualAngle(k0, k1, frac, u, isPositive) {
     // Third reflection downward from yCeil with eighth slope (-m * 0.125)
     const m3 = m2 * 0.5;
     const uCeil = uFloor + (yCeil - yFloor) / Math.max(1e-6, m2);
-    return yCeil - m3 * (u - uCeil);
+    const down2Val = yCeil - m3 * (u - uCeil);
+    if (sineAmt > 0.0) {
+        const s3 = (u - uCeil) / Math.max(1e-6, 1.0 - uCeil);
+        const endY3 = yCeil - m3 * (1.0 - uCeil);
+        const sineDown2 = lerp(yCeil, endY3, 0.5 * (1.0 - Math.cos(Math.PI * s3)));
+        return lerp(down2Val, sineDown2, sineAmt);
+    }
+    return down2Val;
 }
 
 export function evalVmWavetable(phase, foldGain) {
