@@ -1,4 +1,4 @@
-// v1.0.0974
+// v1.0.0975
 import './processors/clock.js';
 import './processors/seq.js';
 import './processors/adsr.js';
@@ -23,4 +23,4 @@ import './processors/count.js';
 import './processors/lut.js';
 import './processors/matrix.js';
 import './processors/timeline.js';
-import './processors/vm.js?v=974';
+import './processors/vm.js?v=975';

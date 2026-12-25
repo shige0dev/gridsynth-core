@@ -1,19 +1,26 @@
 // src/dsp/vm-wavetable.js
 // Feature-point morphing wavetable for FOLD 1..5 (direct 1:1 mapping, no internal rescaling)
 
-// Keyframes: { uShelf, yShelf, yDip, uPeak, yPeak, yFloor, yCeil, sineAmt, asymAmt }
+// Keyframes: { yShelf, yDip, uPeak, yPeak, yFloor, yCeil, asym }
+const U_SHELF = 0.200;
 const KEYFRAMES = [
     // FOLD 1: Pure triangle (0 -> 1.0, 100% symmetric)
-    { uShelf: 0.200, yShelf: 0.20, yDip:  0.00, uPeak: 1.000, yPeak: 1.00, yFloor: -1.80, yCeil: 1.00, sineAmt: 0.0, asymAmt: 0.00 },
+    { yShelf: 0.20, yDip:  0.00, uPeak: 1.000, yPeak: 1.00, yFloor: -1.80, yCeil: 1.00, asym: 0.00 },
     // FOLD 2: Zero-crossing S-curve inversion + early folding + initial sine-mountain asymmetry
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.11, uPeak: 0.800, yPeak: 1.64, yFloor: -1.80, yCeil: 1.00, sineAmt: 0.30, asymAmt: 0.30 },
+    { yShelf: 0.10, yDip: -0.11, uPeak: 0.800, yPeak: 1.64, yFloor: -1.80, yCeil: 1.00, asym: 0.30 },
     // FOLD 3: Deeper 1st reflection + stronger sine-mountain vs sharp-triangle pairing
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.415, yPeak: 1.27, yFloor: -1.80, yCeil: 0.91, sineAmt: 0.70, asymAmt: 0.65 },
+    { yShelf: 0.10, yDip: -0.14, uPeak: 0.415, yPeak: 1.27, yFloor: -1.80, yCeil: 0.91, asym: 0.68 },
     // FOLD 4: Stretching down toward max voltage (-1.75)
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.322, yPeak: 1.05, yFloor: -1.75, yCeil: 0.82, sineAmt: 0.90, asymAmt: 0.90 },
+    { yShelf: 0.10, yDip: -0.14, uPeak: 0.322, yPeak: 1.05, yFloor: -1.75, yCeil: 0.82, asym: 0.90 },
     // FOLD 5 (MAX): 2nd & 3rd reflections with preserved S-curve inversion (~15% sharper harmonics)
-    { uShelf: 0.200, yShelf: 0.10, yDip: -0.14, uPeak: 0.256, yPeak: 1.02, yFloor: -1.36, yCeil: 0.65, sineAmt: 1.00, asymAmt: 1.00 }
+    { yShelf: 0.10, yDip: -0.14, uPeak: 0.256, yPeak: 1.02, yFloor: -1.36, yCeil: 0.65, asym: 1.00 }
 ];
+
+export function evalTriWave(p) {
+    if (p < 0.25) return 4.0 * p;
+    if (p < 0.75) return 2.0 - 4.0 * p;
+    return 4.0 * p - 4.0;
+}
 
 const NORM_SCALE = 1.0 / 1.8;
 
@@ -22,15 +29,14 @@ function lerp(a, b, t) {
 }
 
 function evalQuarterEqualAngle(k0, k1, frac, u, isPositive) {
-    const uShelf = lerp(k0.uShelf, k1.uShelf, frac);
+    const uShelf = U_SHELF;
     const yShelf = lerp(k0.yShelf, k1.yShelf, frac);
     const yDip = lerp(k0.yDip, k1.yDip, frac);
     const uPeak = lerp(k0.uPeak, k1.uPeak, frac);
     const yPeak = lerp(k0.yPeak, k1.yPeak, frac);
     const yFloor = lerp(k0.yFloor, k1.yFloor, frac);
     const yCeil = lerp(k0.yCeil, k1.yCeil, frac);
-    const sineAmt = isPositive ? lerp(k0.sineAmt, k1.sineAmt, frac) : 0.0;
-    const asym = isPositive ? lerp(k0.asymAmt, k1.asymAmt, frac) : 0.0;
+    const asym = isPositive ? lerp(k0.asym, k1.asym, frac) : 0.0;
 
     if (u <= uShelf) {
         if (uShelf <= 1e-6) return yShelf;
@@ -72,13 +78,13 @@ function evalQuarterEqualAngle(k0, k1, frac, u, isPositive) {
     const m2 = m1 * 0.57;
     const upVal = yFloor + m2 * (u - uFloor);
     if (upVal <= yCeil) {
-        if (sineAmt > 0.0) {
+        if (asym > 0.0) {
             const uCeilLim = Math.min(1.0, uFloor + (yCeil - yFloor) / Math.max(1e-6, m2));
             const s2 = (u - uFloor) / Math.max(1e-6, uCeilLim - uFloor);
             const endY2 = yFloor + m2 * (uCeilLim - uFloor);
             // Smooth S-curve: zero slope at both bottom (uFloor) and top peak (yCeil / u=1)
             const sineUp = lerp(yFloor, endY2, 0.5 * (1.0 - Math.cos(Math.PI * s2)));
-            return lerp(upVal, sineUp, sineAmt);
+            return lerp(upVal, sineUp, asym);
         }
         return upVal;
     }
@@ -87,11 +93,11 @@ function evalQuarterEqualAngle(k0, k1, frac, u, isPositive) {
     const m3 = m2 * 0.57;
     const uCeil = uFloor + (yCeil - yFloor) / Math.max(1e-6, m2);
     const down2Val = yCeil - m3 * (u - uCeil);
-    if (sineAmt > 0.0) {
+    if (asym > 0.0) {
         const s3 = (u - uCeil) / Math.max(1e-6, 1.0 - uCeil);
         const endY3 = yCeil - m3 * (1.0 - uCeil);
         const sineDown2 = lerp(yCeil, endY3, 0.5 * (1.0 - Math.cos(Math.PI * s3)));
-        return lerp(down2Val, sineDown2, sineAmt);
+        return lerp(down2Val, sineDown2, asym);
     }
     return down2Val;
 }

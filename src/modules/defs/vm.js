@@ -1,13 +1,7 @@
 // src/modules/defs/vm.js
 // VM - Volca Modular style Triangle-core Dual Oscillator + Ratio FM + Morphing Wavetable
 import { UIHelpers } from '../../ui/helpers.js';
-import { evalVmWavetable } from '../../dsp/vm-wavetable.js';
-
-function evalTriWave(p) {
-    if (p < 0.25) return 4.0 * p;
-    if (p < 0.75) return 2.0 - 4.0 * p;
-    return 4.0 * p - 4.0;
-}
+import { evalVmWavetable, evalTriWave } from '../../dsp/vm-wavetable.js';
 
 function drawVmWaveform(canvas, m, strokeColor = '#34d399', modPhaseOffset = 0.0, cycles = 1) {
     if (!canvas) return;
