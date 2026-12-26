@@ -302,7 +302,7 @@ export const preset03 = {
         },
         "REVERB1": {
           "type": "REVERB",
-          "time": 4.2,
+          "time": 1.0,
           "damp": 8500,
           "mix": 0.74,
           "cvDepth": 1,
