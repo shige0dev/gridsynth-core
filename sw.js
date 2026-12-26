@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gridsynth-v1.0.0998';
+const CACHE_NAME = 'gridsynth-v1.0.0999';
 
 const PRECACHE_URLS = [
   './',
@@ -103,7 +103,8 @@ const PRECACHE_URLS = [
   './src/modules/defs/dist4.js',
   './src/modules/defs/effects.js',
   './src/modules/defs/filter.js',
-  './src/modules/defs/fm.js',
+  './src/modules/
+  をdefs/fm.js',
   './src/modules/defs/geo.js',
   './src/modules/defs/io.js',
   './src/modules/defs/lfo.js',

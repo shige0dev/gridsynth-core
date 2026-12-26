@@ -3,15 +3,26 @@ export const preset07 = {
     pages: {
         "0": {
             name: "DEEP SPACE DUB",
+            rowDividers: [2, 4, 5, 7, 10],
             slots: {
-                "0": "PAT1", "1": "VCO1", "2": "VCF1", "3": "ADSR1", "4": "VCA1",
-                "5": "DELAY1", "6": "REVERB1", "7": "CLK1", "8": "SH1", "9": "LFO1",
-                "10": "CLK2", "11": "VCO2", "12": "MATH2_1", "13": "ADSR2", "14": "ADSR3",
-                "15": "VCA2", "16": "PAT2", "17": "VCO3", "18": "ADSR4", "19": "VCA3",
-                "20": "NOISE1", "21": "LFO2", "22": "VCF2", "23": "VCA4", "24": "DELAY2",
-                "25": "CLK3", "26": "NOISE2", "27": "VCF3", "28": "ADSR5", "29": "VCA5",
-                "30": "CLK4", "31": "VCO4", "32": "ADSR6", "33": "VCA6", "34": "MIX1",
-                "37": "MIX2", "39": "SPK1"
+                // Dub Chord
+                "0": "CLK1", "1": "PAT1", "2": "SH1", "3": "LFO1",
+                "4": "VCO1", "5": "VCF1", "6": "ADSR1", "7": "VCA1",
+                "8": "DELAY1", "9": "REVERB1",
+                // Kick
+                "12": "CLK2", "13": "ADSR2", "14": "MATH2_1", "15": "VCO2",
+                "16": "ADSR3", "17": "VCA2",
+                // Rolling Sub
+                "20": "PAT2", "21": "VCO3", "22": "ADSR4", "23": "VCA3",
+                // Noise Sweep
+                "24": "NOISE1", "25": "LFO2", "26": "VCF2", "27": "VCA4",
+                "28": "DELAY2",
+                // Percussion (Hat & Square)
+                "32": "CLK3", "33": "NOISE2", "34": "VCF3", "35": "ADSR5",
+                "36": "VCA5", "37": "CLK4", "38": "VCO4", "39": "ADSR6",
+                "40": "VCA6",
+                // Master Mix & Output
+                "44": "MIX1", "45": "MIX2", "47": "SPK1"
             },
             modules: {
                 "PAT1": { type: "PAT", pattern: "[~ c2] ~ ~ [~ c2]  ~ ~ [~ eb2] ~  ~ ~ ~ [~ c2]  ~ [~ g2] ~ ~  [~ c2] ~ ~ ~  ~ [~ eb2] ~ ~  ~ ~ [~ d2] ~  ~ ~ ~ [~ bb1]", cycleBeats: 16, gateLen: 0.65, presetName: "Low Dub Chord" },
