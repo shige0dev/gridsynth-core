@@ -1,8 +1,8 @@
-# Gridsynth AI Patch Generation Spec (v3.3 Compact)
+# Gridsynth AI Patch Generation Spec (v3.4 Compact)
 
 Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュアライザー。
 あなた（AI）は、依頼に応じて **インポート可能な単一 JSON パッチ** を生成する。
-※ 本書は [docs/SPEC_GENERATION_RULES.md](docs/SPEC_GENERATION_RULES.md) に基づき、実装コード（`v1.0.0863`）から直接抽出・検証した唯一の正です。
+※ 本書は [docs/SPEC_GENERATION_RULES.md](docs/SPEC_GENERATION_RULES.md) に基づき、実装コード（`v1.0.0996`）から直接抽出・検証した唯一の正です。
 
 ---
 
@@ -88,12 +88,12 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
 
 ---
 
-## 3. 全 55 type 一覧
+## 3. 全 56 type 一覧
 
 - **音源 (6)**: `VCO` `VM` `NOISE` `FMx3`(x小文字) `FMCORE` `WAVE`
 - **加工 (2)**: `VCF` `FOLD`
 - **アンプ/EG/変調 (7)**: `VCA` `ADSR` `AR` `RF` `LFO` `SH` `LAG`
-- **制御 (18)**: `CLK` `SEQ8` `SEQ16` `PAT` `KEY` `COUNT` `MATRIX` `LUT` `CHORD` `MARKOV` `DIST4` `SLCT4` `MATH1` `MATH2` `VALUE` `SWITCH` `PAD` `GSENSOR`
+- **制御 (19)**: `CLK` `SEQ8` `SEQ16` `PAT` `TIMELINE` `KEY` `COUNT` `MATRIX` `LUT` `CHORD` `MARKOV` `DIST4` `SLCT4` `MATH1` `MATH2` `VALUE` `SWITCH` `PAD` `GSENSOR`
 - **MIX/FX/出力/計測 (7)**: `MIX` `DELAY` `REVERB` `SPK` `SCOPE` `LISS` `SPEC`
 - **サブパッチ (2)**: `SUB` `SUB_IO`
 - **3D/映像 (13)**: `OBJECT` `PATH` `PARTICLE` `WAVE3D` `ROTATE` `MOVE` `SCALE` `VERTEX` `SCATTER` `RENDER` `VFX` `VMIX` `DISPLAY`
@@ -174,8 +174,8 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
 - **COUNT** | IN: `gate_in`, `reset_in` | OUT: `cv_out`(=step/max), `carry_out`(1周で15msパルス)
   `max` 1〜1024 (16。よく使う値: 8,16,32,64,128,256)
 - **MATRIX**（4トラック・CVスキャン出力）| IN: `cv_in`(0〜1。`COUNT:cv_out` を接続) | OUT: `out_1`, `out_2`, `out_3`, `out_4`
-  `divisions` 16|32|64 (16。`COUNT.max` と揃える) / `patterns` 4本の `0`/`1` 配列（先頭 `divisions` 要素で可）
-  注意: 出力は選択ステップが `1` の間ずっと `1.0V`（ゲート波形）。短いトリガーが欲しければ後段に `RF` / `ADSR` 等を使う。
+  `divisions` 16|32|64 (16。`COUNT.max` と揃える) / `patterns` 4本の `0`/`1` 配列（先頭 `divisions` 要素で可） / `modes` 4要素の `gate`|`trig` 配列 (`["gate","gate","gate","gate"]`)
+  `gate` は選択ステップが `1` の間 `1.0V` 保持、`trig` はステップ進入時に短いトリガーパルスを出力（ドラム音源への接続は `trig` 推奨）。
 - **LUT** | IN: `cv_in` | OUT: `cv_out`
   `divisions` 16|32|64|256 (16) / `quantize` bool (false) / `table` 長さ256の 0〜1 配列
 - **CHORD**（単音CV→4声CV）| IN: `cv_in` | OUT: `cv_out1`, `cv_out2`, `cv_out3`, `cv_out4`
@@ -208,9 +208,9 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
   `mode` ir|fdn|fb (fdn) / `time` .2〜10 (2.8。`decay` ではない) / `damp` 500〜16000 (6500) / `space` 0〜1 (.5) / `mix` 0〜1 (.45)
   `cv_in` 結線時: Dry=0.85固定、Wet = `cv_in`（`mix` を置換）。
 - **SPK** | IN: `wave_in_l`, `wave_in_r` | OUT: なし ｜ `masterVol` 0〜.5 (.12。推奨 .16〜.35)
-- **SCOPE** | IN: `cv_in`, `gate_in` | OUT: なし ｜ `timeSpan` .001|.005|.01|.02|.05|.1|.25|.5|1|2|5 (1.0) / `vRange` .5|1|2|5|10|20 (2.0) / `trigMode` free|auto (free)
-- **LISS** | IN: `cv_in_x`, `cv_in_y` | OUT: なし ｜ `vRange` .5|1|2|5|10 (2.0)
-- **SPEC** | IN: `wave_in` | OUT: なし ｜ `mode` bar|curve (bar)
+- **SCOPE** | IN: `cv_in`, `gate_in` | OUT: なし ｜ `timeSpan` .001|.005|.01|.02|.05|.1|.25|.5|1|2|5 (1.0) / `vRange` .5|1|2|5|10|20 (2.0) / `trigMode` free|auto (free) / `opacity` 0〜1 (.8)
+- **LISS** | IN: `cv_in_x`, `cv_in_y` | OUT: なし ｜ `vRange` .5|1|2|5|10 (2.0) / `opacity` 0〜1 (.8)
+- **SPEC** | IN: `wave_in` | OUT: なし ｜ `mode` bar|curve (bar) / `smooth` 0〜.95 (.75)
 
 ### 3D / 映像
 - **OBJECT** | IN: なし | OUT: `obj_out`
@@ -229,7 +229,7 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
 - **VERTEX** | IN: `cv_in`, `obj_in` | OUT: `obj_out` ｜ `mode` wave|spike|twist|wobble|pinch (wave) / `depth` 0〜1 (.35) / `freq` 1〜10 (3.0) / `speed` 0〜3 (1.0)。`cv_in` 結線時は `depth` を置換。
 - **SCATTER** | IN: `cv_in`, `base_in`, `child_in` | OUT: `obj_out` ｜ `scale` .05〜1 (.25) / `showBase` bool (true) / `alignNormal` bool (true)。`cv_in` 結線時は `scale` を置換。
 - **RENDER** | IN: `fov_in`, `obj_in`(複数可) | OUT: `video_out`
-  `camX,camY` -10〜10 (0) / `camZ` 1〜20 (5.0) / `targetX,Y,Z` -5〜5 (0) / `fov` 15〜110 (45) / `camRoll` -180〜180 (0) / `materialOverride` auto|wire|solid|normal|toon|point|glass (auto)
+  `camX,camY` -10〜10 (0) / `camZ` 1〜20 (5.0) / `targetX,Y,Z` -5〜5 (0) / `fov` 15〜110 (45) / `camRoll` -180〜180 (0) / `materialOverride` auto|wire|solid|normal|toon|point|glass (auto) / `vrIpd` (-80)
 - **VFX** | IN: `cv_in`, `video_in` | OUT: `video_out`
   `mode` bypass|blur|mosaic|invert|crt|rgb|trail (mosaic) / `trailType` peak|fade|diffuse|zoom|drift|prism (peak) / `amount` 0〜1 (.7)。`cv_in` 結線時は `amount` を置換。
 - **VMIX** | IN: `cv_in`, `video_in1`, `video_in2` | OUT: `video_out`
@@ -307,6 +307,7 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
   "pages": {
     "0": {
       "name": "Wave3D_Space_Synth",
+      "rowDividers": [1],
       "slots": {
         "0": "CLK1", "1": "SEQ8_1", "2": "VCO1", "3": "SPK1",
         "4": "VCF1", "5": "ADSR1", "6": "VCA1", "7": "REVERB1",
@@ -354,11 +355,12 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
 ```
 
 ### 6.3 ドラム + アシッドベース（接続スニペット）
-`MATRIX1.patterns` は `divisions: 16` 分（各配列 16 要素）で動作する（トリガー化が必要な場合は `RF` 等を経由する）。
+`MATRIX1.patterns` は `divisions: 16` 分（各配列 16 要素）で動作し、`modes` に `"trig"` を指定するとドラム向けトリガーパルスを出力する。
 ```json
 "COUNT1": { "type": "COUNT", "max": 16 },
 "MATRIX1": {
   "type": "MATRIX", "divisions": 16,
+  "modes": ["trig", "trig", "trig", "trig"],
   "patterns": [
     [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
     [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
