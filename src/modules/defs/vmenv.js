@@ -1,20 +1,30 @@
 // src/modules/defs/vmenv.js
 import { UIHelpers } from '../../ui/helpers.js';
 
-const formatP1 = (v, mode) => {
+const calcRfTimes = (p1, p2) => {
+    const n1 = Math.max(0, Math.min(1, p1));
+    const pk = Math.max(-1, Math.min(1, p2));
+    const scale = Math.pow(20.0, n1);
+    const riseSec = (pk >= 0 ? (0.0006 + 0.0494 * pk) : 0.0006) * scale;
+    const fallSec = (pk <= 0 ? (0.0006 + 0.0494 * (-pk)) : 0.0006) * scale;
+    return { riseSec, fallSec, totalSec: riseSec + fallSec };
+};
+
+const formatP1 = (v, mode, m) => {
     const n = Math.max(0, Math.min(1, v));
     if (mode === 'rf') {
-        const sec = 0.0506 * Math.pow(20.0, n);
-        return UIHelpers.formatTime(sec);
+        const { totalSec } = calcRfTimes(n, m?.p2 ?? 0);
+        return UIHelpers.formatTime(totalSec);
     }
     return UIHelpers.formatTime(0.005 * Math.pow(400.0, n));
 };
 
 const formatP2 = (v, mode) => {
-    const n = Math.max(0, Math.min(1, v));
     if (mode === 'rf') {
-        return `${Math.round(n * 100)}%`;
+        const pk = Math.max(-1, Math.min(1, v));
+        return (pk > 0 ? '+' : '') + pk.toFixed(2);
     }
+    const n = Math.max(0, Math.min(1, v));
     return UIHelpers.formatTime(0.005 * Math.pow(600.0, n));
 };
 
@@ -24,7 +34,8 @@ function renderVmEnvSvg(m, mode) {
     const yPeak = padY;
     const isExp = m.curve !== 'lin';
     const p1 = Math.max(0, Math.min(1, m.p1 ?? (mode === 'ar' ? 0.38 : 0.40)));
-    const p2 = Math.max(0, Math.min(1, m.p2 ?? (mode === 'ar' ? 0.57 : 0.50)));
+    const p2Raw = m.p2 ?? (mode === 'ar' ? 0.57 : 0.0);
+    const p2 = mode === 'ar' ? Math.max(0, Math.min(1, p2Raw)) : Math.max(-1, Math.min(1, p2Raw));
     const expNorm = 1.0 / (1.0 - Math.exp(-4.6));
     const N = 12;
     const pts = [[padX, yBot]];
@@ -57,11 +68,10 @@ function renderVmEnvSvg(m, mode) {
             </svg>`;
     }
 
-    const scale = Math.pow(20.0, p1);
-    const riseSec = (0.0006 + 0.0494 * p2) * scale;
-    const fallSec = (0.0006 + 0.0494 * (1.0 - p2)) * scale;
-    const peak = riseSec / (riseSec + fallSec);
-    const totalW = Math.max(12, W * (0.15 + 0.85 * p1));
+    const { riseSec, fallSec, totalSec } = calcRfTimes(p1, p2);
+    const peak = riseSec / totalSec;
+    const maxPossible = 0.0506 * 20.0;
+    const totalW = Math.max(8, W * Math.pow(totalSec / maxPossible, 0.38));
     const wRise = totalW * peak;
     const wFall = totalW - wRise;
     for (let i = 1; i <= N; i++) {
@@ -116,7 +126,10 @@ function createVmEnvDef({ type, mode, defaultCurve, defaultP1, defaultP2, p1Port
         renderGrid: (m) => {
             const curveLabel = (m.curve || defaultCurve) === 'lin' ? 'LIN' : 'EXP';
             const p1Pct = Math.max(5, Math.min(100, Math.round((m.p1 ?? defaultP1) * 100)));
-            const p2Pct = Math.max(5, Math.min(100, Math.round((m.p2 ?? defaultP2) * 100)));
+            const p2Val = m.p2 ?? defaultP2;
+            const p2Pct = mode === 'rf'
+                ? Math.max(5, Math.min(100, Math.round((p2Val + 1.0) * 50)))
+                : Math.max(5, Math.min(100, Math.round(p2Val * 100)));
             return `
                 <div class="relative flex items-center justify-center w-full h-full pointer-events-none select-none">
                     <div class="relative w-[50px] h-7 flex items-center justify-center">
@@ -132,8 +145,10 @@ function createVmEnvDef({ type, mode, defaultCurve, defaultP1, defaultP2, p1Port
             const curve = (m.curve || defaultCurve) === 'lin' ? 'lin' : 'exp';
             const isP1Patched = UIHelpers.hasAnyPort(ctx, [p1Port, 'p1_cv']);
             const isP2Patched = UIHelpers.hasAnyPort(ctx, [p2Port, 'p2_cv']);
-            const p1Disp = isP1Patched ? 'EXT' : formatP1(m.p1 ?? defaultP1, mode);
+            const p1Disp = isP1Patched ? 'EXT' : formatP1(m.p1 ?? defaultP1, mode, m);
             const p2Disp = isP2Patched ? 'EXT' : formatP2(m.p2 ?? defaultP2, mode);
+            const p2Min = mode === 'rf' ? -1.0 : 0.0;
+            const p2Unit = mode === 'rf' ? 'peak' : 'norm';
 
             return `
                 <div class="space-y-3">
@@ -150,7 +165,7 @@ function createVmEnvDef({ type, mode, defaultCurve, defaultP1, defaultP2, p1Port
                     </div>
                     <div class="flex justify-center gap-4 py-1">
                         ${UIHelpers.createVSliderHTML(`${idPrefix}-slider-p1`, p1Label, 0.0, 1.0, 0.01, m.p1 ?? defaultP1, 'norm', 'sky', isP1Patched, p1Disp, 2)}
-                        ${UIHelpers.createVSliderHTML(`${idPrefix}-slider-p2`, p2Label, 0.0, 1.0, 0.01, m.p2 ?? defaultP2, 'norm', 'sky', isP2Patched, p2Disp, 2)}
+                        ${UIHelpers.createVSliderHTML(`${idPrefix}-slider-p2`, p2Label, p2Min, 1.0, 0.01, m.p2 ?? defaultP2, p2Unit, 'sky', isP2Patched, p2Disp, 2)}
                     </div>
                 </div>
             `;
@@ -175,7 +190,8 @@ function createVmEnvDef({ type, mode, defaultCurve, defaultP1, defaultP2, p1Port
                 inst?.trigger?.();
             });
 
-            UIHelpers.bindSlider(`${idPrefix}-slider-p1`, v => formatP1(v, mode), v => {
+            const p2Min = mode === 'rf' ? -1.0 : 0.0;
+            UIHelpers.bindSlider(`${idPrefix}-slider-p1`, v => formatP1(v, mode, m), v => {
                 m.p1 = v;
                 refreshCurve();
                 cb();
@@ -183,9 +199,13 @@ function createVmEnvDef({ type, mode, defaultCurve, defaultP1, defaultP2, p1Port
 
             UIHelpers.bindSlider(`${idPrefix}-slider-p2`, v => formatP2(v, mode), v => {
                 m.p2 = v;
+                if (mode === 'rf') {
+                    const p1ValEl = document.getElementById(`${idPrefix}-slider-p1-val`);
+                    if (p1ValEl) p1ValEl.textContent = formatP1(m.p1 ?? defaultP1, mode, m);
+                }
                 refreshCurve();
                 cb();
-            }, 2, 0.0, 1.0);
+            }, 2, p2Min, 1.0);
         },
         updateLive: (cell, data, isPlaying, targetModal) => {
             const val = data?.values?.[0] ?? 0;
@@ -223,7 +243,7 @@ export const vmRF = createVmEnvDef({
     mode: 'rf',
     defaultCurve: 'lin',
     defaultP1: 0.40,
-    defaultP2: 0.50,
+    defaultP2: 0.0,
     p1Port: 'time_cv',
     p2Port: 'peak_cv',
     p1Label: 'TIME',

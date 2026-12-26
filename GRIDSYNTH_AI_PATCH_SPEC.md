@@ -2,7 +2,7 @@
 
 Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュアライザー。
 あなた（AI）は、依頼に応じて **インポート可能な単一 JSON パッチ** を生成する。
-※ 本書は [docs/SPEC_GENERATION_RULES.md](docs/SPEC_GENERATION_RULES.md) に基づき、実装コード（`v1.0.1004`）から直接抽出・検証した唯一の正です。
+※ 本書は [docs/SPEC_GENERATION_RULES.md](docs/SPEC_GENERATION_RULES.md) に基づき、実装コード（`v1.0.1005`）から直接抽出・検証した唯一の正です。
 
 ---
 
@@ -141,8 +141,8 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
   `curve` exp|lin (exp) / `p1` 0〜1 (.38: Attack 5ms〜2s) / `p2` 0〜1 (.57: Release 5ms〜3s)
   `attack_in` / `release_in` 結線時（0〜1V）: 該当手動値を置換。
 - **vmRF**（Volca Modular風 Rise/Fallジェネレータ＋EOC。入力ピン PIN2/3/4）| IN: `time_cv`, `peak_cv`, `gate_in` | OUT: `gate_out`(EOC), `cv_out`(0〜1)
-  `curve` exp|lin (lin) / `p1` 0〜1 (.40: 全体の時間倍率 1〜20倍) / `p2` 0〜1 (.50: 山位置。最小でRise 0.6ms/Fall 50ms、最大でRise 50ms/Fall 0.6ms、×20倍)
-  `time_cv` / `peak_cv` 結線時（0〜1V）: トリガー立ち上がり時にサンプルし該当手動値を置換。
+  `curve` exp|lin (lin) / `p1` 0〜1 (.40: 全体の時間倍率 1〜20倍) / `p2` -1〜1 (0: 中央でRise/Fallとも0.6ms、+側でRiseのみ50msへ伸長、-側でFallのみ50msへ伸長、各×20倍)
+  `time_cv` (0〜1V) / `peak_cv` (-1〜1V) 結線時: トリガー立ち上がり時にサンプルし該当手動値を置換。
 - **LFO** | IN: `reset_in`, `freq_cv_in` | OUT: `cv_out`
   `waveType` sine|triangle|sawtooth|ramp|square (sine) / `polarity` bipolar|unipolar (bipolar) / `syncMode` free|sync (free)
   `division` 4/1|2/1|1/1|1/2|1/4|1/8|1/16|1/32|1/4T|1/8T|1/4D|1/8D (1/4) / `period` .01〜32 (.5) / `rate` .001〜200 (2.0) / `depth` 0〜5 (1.0) / `phase` 0〜360 (0) / `duty` .05〜.95 (.5)

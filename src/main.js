@@ -1,7 +1,7 @@
-export const APP_VERSION = 'v1.0.1004';
+export const APP_VERSION = 'v1.0.1005';
 
-import { SynthEngine } from './audio/engine.js?v=1004';
-import { UIController } from './ui/controller.js?v=1004';
+import { SynthEngine } from './audio/engine.js?v=1005';
+import { UIController } from './ui/controller.js?v=1005';
 import { initExternalAPI } from './core/api.js';
 
 function applyDeviceMode() {

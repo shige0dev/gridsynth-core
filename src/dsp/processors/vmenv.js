@@ -41,7 +41,10 @@ export class VmEnvProcessor extends AudioWorkletProcessor {
                 if (msg.mode === 'ar' || msg.mode === 'rf') this.mode = msg.mode;
                 if (msg.curve === 'exp' || msg.curve === 'lin') this.curve = msg.curve;
                 if (msg.p1 !== undefined) this.p1 = Math.max(0.0, Math.min(1.0, Number(msg.p1) || 0));
-                if (msg.p2 !== undefined) this.p2 = Math.max(0.0, Math.min(1.0, Number(msg.p2) || 0));
+                if (msg.p2 !== undefined) {
+                    const minP2 = this.mode === 'rf' ? -1.0 : 0.0;
+                    this.p2 = Math.max(minP2, Math.min(1.0, Number(msg.p2) || 0));
+                }
                 if (msg.isP1Patched !== undefined) this.isP1Patched = !!msg.isP1Patched;
                 if (msg.isP2Patched !== undefined) this.isP2Patched = !!msg.isP2Patched;
             } else if (msg.type === 'TRIGGER' || msg.type === 'TRIG') {
@@ -83,12 +86,12 @@ export class VmEnvProcessor extends AudioWorkletProcessor {
 
     calcRfDurations(cvP1, cvP2, sr) {
         const n1 = Math.max(0.0, Math.min(1.0, this.isP1Patched ? cvP1 : this.p1));
-        const n2 = Math.max(0.0, Math.min(1.0, this.isP2Patched ? cvP2 : this.p2));
+        const pk = Math.max(-1.0, Math.min(1.0, this.isP2Patched ? cvP2 : this.p2));
         const scale = Math.pow(20.0, n1);
-        const riseSec = (0.0006 + 0.0494 * n2) * scale;
-        const fallSec = (0.0006 + 0.0494 * (1.0 - n2)) * scale;
-        this.riseSamples = Math.max(1, Math.round(riseSec * sr));
-        this.fallSamples = Math.max(1, Math.round(fallSec * sr));
+        const baseRise = pk >= 0 ? (0.0006 + 0.0494 * pk) : 0.0006;
+        const baseFall = pk <= 0 ? (0.0006 + 0.0494 * (-pk)) : 0.0006;
+        this.riseSamples = Math.max(1, Math.round(baseRise * scale * sr));
+        this.fallSamples = Math.max(1, Math.round(baseFall * scale * sr));
         this.totalSamples = this.riseSamples + this.fallSamples;
     }
 

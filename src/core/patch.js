@@ -510,7 +510,8 @@ export function parsePatch(patchData, cols = 4, userSubpatches = null, errorSink
                     delete mod.time;
                 }
                 if (raw.peak !== undefined) {
-                    mod.p2 = Math.max(0.01, Math.min(0.99, Number(raw.peak) || 0.5));
+                    const oldPk = Math.max(0.01, Math.min(0.99, Number(raw.peak) || 0.5));
+                    mod.p2 = (oldPk - 0.5) * 2.0;
                     delete mod.peak;
                 }
             }

@@ -57,7 +57,7 @@ function createVmEnvAudio(fixedMode, defaultCurve) {
                 mode: fixedMode,
                 curve: d.curve ? (d.curve === 'lin' ? 'lin' : 'exp') : defaultCurve,
                 p1: d.p1 ?? (fixedMode === 'ar' ? 0.38 : 0.40),
-                p2: d.p2 ?? (fixedMode === 'ar' ? 0.57 : 0.50),
+                p2: d.p2 ?? (fixedMode === 'ar' ? 0.57 : 0.0),
                 isP1Patched,
                 isP2Patched
             });
