@@ -94,6 +94,8 @@ const VM_SCHEMA = {
                 label: 'RATIO',
                 min: 0.25, max: 4.0, step: 0.01, default: 2.0,
                 unit: 'x',
+                cvPort: 'ratio_cv',
+                patchedText: 'CV MOD',
                 format: (v) => (Math.abs(v - 0.25) < 0.005 ? '/4' : Math.abs(v - 0.5) < 0.005 ? '/2' : `x${Number(v).toFixed(2)}`)
             },
             {

@@ -1,7 +1,7 @@
 // src/dsp/processors/vm.js
 // VM - Volca Modular style Triangle-core Dual Oscillator + Linear/TZFM + Morphing Wavetable
 import { getSR } from './common.js';
-import { evalVmWavetable, evalTriWave } from '../vm-wavetable.js?v=975';
+import { evalVmWavetable, evalTriWave } from '../vm-wavetable.js?v=976';
 
 export class VmProcessor extends AudioWorkletProcessor {
     constructor() {
@@ -57,7 +57,7 @@ export class VmProcessor extends AudioWorkletProcessor {
                 : this.freq;
 
             const ratio = this.hasRatioCv
-                ? Math.max(0.25, Math.min(4.0, this.ratio * Math.pow(2.0, Math.max(-4.0, Math.min(4.0, ratioCvIn ? ratioCvIn[i] : 0.0)))))
+                ? Math.max(0.25, Math.min(4.0, Math.pow(2.0, Math.max(-2.0, Math.min(2.0, ratioCvIn ? ratioCvIn[i] : 0.0)))))
                 : this.ratio;
 
             const modFreq = Math.max(0.5, carFreq * ratio);
