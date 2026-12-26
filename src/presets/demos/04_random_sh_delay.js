@@ -10,6 +10,7 @@ export const preset04 = {
         "3": "VCF1",
         "4": "SPK1",
         "6": "KEY1",
+        "7": "KEY2",
         "8": "DELAY1"
       },
       "modules": {
@@ -37,9 +38,9 @@ export const preset04 = {
         },
         "VCF1": {
           "type": "VCF",
+          "filterType": "lowpass",
           "cutoff": 2400,
           "q": 2.2,
-          "filterType": "lowpass",
           "modDepth": 1000
         },
         "SPK1": {
@@ -48,7 +49,7 @@ export const preset04 = {
         },
         "KEY1": {
           "type": "KEY",
-          "octave": 3,
+          "octave": 1,
           "root": 0,
           "scale": "CUSTOM",
           "mask": [
@@ -65,15 +66,40 @@ export const preset04 = {
             0,
             1
           ],
-          "lastNote": "C3",
-          "currentMidi": 60,
-          "cv": 2.0
+          "lastNote": "E1",
+          "currentMidi": 28,
+          "cv": 0.3333333333333333,
+          "legato": false
         },
         "DELAY1": {
           "type": "DELAY",
           "delayTime": 0.38,
           "feedback": 0.58,
           "mix": 0.38
+        },
+        "KEY2": {
+          "type": "KEY",
+          "octave": 3,
+          "root": 0,
+          "scale": "CHROMATIC",
+          "mask": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "lastNote": "F3",
+          "currentMidi": 53,
+          "cv": 2.4166666666666665,
+          "legato": false
         }
       },
       "connections": [
@@ -140,6 +166,16 @@ export const preset04 = {
         {
           "from": {
             "moduleId": "KEY1",
+            "port": "cv_out"
+          },
+          "to": {
+            "moduleId": "VCO1",
+            "port": "cv_in"
+          }
+        },
+        {
+          "from": {
+            "moduleId": "KEY2",
             "port": "cv_out"
           },
           "to": {
