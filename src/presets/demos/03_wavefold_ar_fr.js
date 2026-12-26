@@ -10,55 +10,44 @@ export const preset03 = {
         "3": "CLK1",
         "4": "KEY1",
         "5": "SEQ16_1",
-        "7": "SCOPE1",
-        "11": "SCOPE2",
         "12": "VALUE8",
         "13": "SLIDER1",
         "14": "VALUE6",
         "15": "VM1",
-        "21": "SLIDER2",
-        "22": "VALUE5",
-        "23": "AR1",
-        "24": "LFO1",
-        "25": "VALUE3",
-        "26": "VALUE4",
-        "27": "RF1",
-        "32": "VALUE7",
-        "33": "SUB4",
-        "34": "NOISE1",
-        "35": "SH1",
-        "40": "VALUE1",
-        "41": "SUB2",
-        "42": "VALUE2",
-        "43": "SUB3",
-        "45": "SCOPE4",
-        "48": "SLIDER4",
-        "49": "REVERB1",
-        "50": "SPK1",
-        "51": "SCOPE3"
+        "18": "SCOPE1",
+        "19": "SCOPE2",
+        "24": "SLIDER2",
+        "25": "VALUE5",
+        "26": "AR1",
+        "27": "SCOPE5",
+        "28": "VALUE4",
+        "29": "VALUE3",
+        "30": "RF1",
+        "31": "SCOPE6",
+        "39": "SCOPE7",
+        "41": "VALUE7",
+        "42": "SUB4",
+        "43": "SCOPE8",
+        "48": "LFO1",
+        "49": "NOISE1",
+        "50": "SH1",
+        "57": "VALUE1",
+        "58": "SUB2",
+        "59": "SCOPE4",
+        "61": "VALUE2",
+        "62": "SUB3",
+        "63": "SCOPE9",
+        "69": "SLIDER4",
+        "70": "REVERB1",
+        "71": "SPK1",
+        "74": "DELAY1",
+        "75": "SCOPE3"
       },
       "modules": {
-        "DIST4_1": {
-          "type": "DIST4",
-          "steps": 4,
-          "mode": "up"
-        },
-        "DIST4_2": {
-          "type": "DIST4",
-          "steps": 3,
-          "mode": "up"
-        },
-        "DIST4_3": {
-          "type": "DIST4",
-          "steps": 2,
-          "mode": "up"
-        },
-        "CLK1": {
-          "type": "CLK",
-          "div": "x1",
-          "pulseWidthMs": 30,
-          "limitPct": 90
-        },
+        "DIST4_1": { "type": "DIST4", "steps": 4, "mode": "up" },
+        "DIST4_2": { "type": "DIST4", "steps": 3, "mode": "up" },
+        "DIST4_3": { "type": "DIST4", "steps": 2, "mode": "up" },
+        "CLK1": { "type": "CLK", "div": "x4", "pulseWidthMs": 302, "limitPct": 44 },
         "KEY1": {
           "type": "KEY",
           "octave": 2,
@@ -75,176 +64,52 @@ export const preset03 = {
           "quantize": true,
           "steps": [
             { "cv": 1, "active": true, "cvActive": true, "gate": true },
+            { "cv": 1, "active": true, "cvActive": true, "gate": false },
+            { "cv": 1.583327, "active": true, "cvActive": true, "gate": true },
+            { "cv": 0.999996, "active": true, "cvActive": true, "gate": false },
             { "cv": 1, "active": true, "cvActive": true, "gate": true },
+            { "cv": 1, "active": true, "cvActive": true, "gate": false },
+            { "cv": 1, "active": true, "cvActive": true, "gate": false },
+            { "cv": 1, "active": true, "cvActive": true, "gate": false },
             { "cv": 1, "active": true, "cvActive": true, "gate": true },
-            { "cv": 1, "active": true, "cvActive": true, "gate": true },
-            { "cv": 1, "active": true, "cvActive": true, "gate": true },
-            { "cv": 1, "active": true, "cvActive": true, "gate": true },
-            { "cv": 1, "active": true, "cvActive": true, "gate": true },
-            { "cv": 1, "active": true, "cvActive": true, "gate": true },
-            { "cv": 1, "active": true, "cvActive": true, "gate": true },
-            { "cv": 1, "active": true, "cvActive": true, "gate": true },
-            { "cv": 1, "active": true, "cvActive": true, "gate": true },
-            { "cv": 1, "active": true, "cvActive": true, "gate": true },
-            { "cv": 1, "active": true, "cvActive": true, "gate": true },
-            { "cv": 1, "active": true, "cvActive": true, "gate": true },
-            { "cv": 1, "active": true, "cvActive": true, "gate": true },
-            { "cv": 1, "active": true, "cvActive": true, "gate": true }
+            { "cv": 1, "active": true, "cvActive": true, "gate": false },
+            { "cv": 1, "active": true, "cvActive": true, "gate": false },
+            { "cv": 1, "active": true, "cvActive": true, "gate": false },
+            { "cv": 1.66666, "active": true, "cvActive": true, "gate": true },
+            { "cv": 1, "active": true, "cvActive": true, "gate": false },
+            { "cv": 1, "active": true, "cvActive": true, "gate": false },
+            { "cv": 1.999992, "active": true, "cvActive": true, "gate": true }
           ]
         },
-        "SCOPE1": {
-          "type": "SCOPE",
-          "timeSpan": 0.05,
-          "vRange": 2,
-          "trigMode": "auto",
-          "opacity": 0.8
-        },
-        "SCOPE2": {
-          "type": "SCOPE",
-          "timeSpan": 0.05,
-          "vRange": 2,
-          "trigMode": "auto",
-          "opacity": 0.8
-        },
-        "VALUE8": {
-          "type": "VALUE",
-          "label": "RATIO",
-          "val": 0,
-          "min": -2,
-          "max": 2,
-          "def": 0,
-          "step": 0.01,
-          "stepType": "0.01",
-          "name": "VALUE"
-        },
-        "SLIDER1": {
-          "type": "VALUE",
-          "label": "FOLD",
-          "val": 0.14,
-          "min": 0,
-          "max": 1,
-          "def": 0,
-          "step": 0.01,
-          "stepType": "0.01",
-          "name": "VALUE"
-        },
-        "VALUE6": {
-          "type": "VALUE",
-          "label": "MOD",
-          "val": 0.08,
-          "min": 0,
-          "max": 1,
-          "def": 0,
-          "step": 0.01,
-          "stepType": "0.01",
-          "name": "VALUE"
-        },
-        "SLIDER2": {
-          "type": "VALUE",
-          "label": "FOLD LVL",
-          "val": 0.27,
-          "min": 0,
-          "max": 1,
-          "def": 0.7,
-          "step": 0.01,
-          "stepType": "0.01",
-          "name": "VALUE"
-        },
-        "VALUE5": {
-          "type": "VALUE",
-          "label": "FOLD LVL",
-          "val": 0.34,
-          "min": 0,
-          "max": 1,
-          "def": 0.7,
-          "step": 0.01,
-          "stepType": "0.01",
-          "name": "VALUE"
-        },
-        "AR1": {
-          "type": "AR",
-          "attack": 0.008,
-          "release": 2.653434262630505,
-          "level": 1
-        },
+        "SCOPE1": { "type": "SCOPE", "timeSpan": 0.05, "vRange": 2, "trigMode": "auto", "opacity": 0.8 },
+        "SCOPE2": { "type": "SCOPE", "timeSpan": 0.05, "vRange": 2, "trigMode": "auto", "opacity": 0.8 },
+        "VALUE8": { "type": "VALUE", "label": "RATIO", "val": 0, "min": -2, "max": 2, "def": 0, "step": 0.01, "stepType": "0.01", "name": "VALUE" },
+        "SLIDER1": { "type": "VALUE", "label": "FOLD", "val": 0.14, "min": 0, "max": 1, "def": 0, "step": 0.01, "stepType": "0.01", "name": "VALUE" },
+        "VALUE6": { "type": "VALUE", "label": "MOD", "val": 0.08, "min": 0, "max": 1, "def": 0, "step": 0.01, "stepType": "0.01", "name": "VALUE" },
+        "VM1": { "type": "VM", "quantize": true, "freq": 220, "fold": 0, "ratio": 2, "mod": 0 },
+        "SLIDER2": { "type": "VALUE", "label": "FOLD LVL", "val": 0, "min": 0, "max": 1, "def": 0.7, "step": 0.01, "stepType": "0.01", "name": "VALUE" },
+        "VALUE5": { "type": "VALUE", "label": "FOLD LVL", "val": 0.75, "min": 0, "max": 1, "def": 0.7, "step": 0.01, "stepType": "0.01", "name": "VALUE" },
+        "AR1": { "type": "AR", "attack": 0.008, "release": 2.653434262630505, "level": 1 },
         "LFO1": {
           "type": "LFO",
           "waveType": "sine",
           "polarity": "unipolar",
           "syncMode": "free",
           "division": "4/1",
-          "period": 0.5,
-          "rate": 2,
+          "period": 12.157666687493752,
+          "rate": 0.08225262508871639,
           "depth": 1,
           "phase": 0,
           "duty": 0.5
         },
-        "VALUE3": {
-          "type": "VALUE",
-          "label": "FOLD LVL",
-          "val": 0.42,
-          "min": 0,
-          "max": 1,
-          "def": 0.7,
-          "step": 0.01,
-          "stepType": "0.01",
-          "name": "VALUE"
-        },
-        "VALUE4": {
-          "type": "VALUE",
-          "label": "FOLD LVL",
-          "val": 0.1,
-          "min": 0,
-          "max": 1,
-          "def": 0.7,
-          "step": 0.01,
-          "stepType": "0.01",
-          "name": "VALUE"
-        },
-        "RF1": {
-          "type": "RF",
-          "time": 1.2440525462210172,
-          "peak": 0.11,
-          "level": 0.9
-        },
-        "VALUE7": {
-          "type": "VALUE",
-          "label": "FOLD LVL",
-          "val": 1,
-          "min": 0,
-          "max": 1,
-          "def": 0.7,
-          "step": 0.01,
-          "stepType": "0.01",
-          "name": "VALUE"
-        },
-        "SUB4": {
-          "type": "SUB",
-          "targetPage": 4
-        },
-        "NOISE1": {
-          "type": "NOISE",
-          "noiseType": "white",
-          "tone": 8000,
-          "level": 0.8
-        },
-        "SH1": {
-          "type": "SH",
-          "glide": 0,
-          "scale": 1,
-          "polarity": "unipolar"
-        },
-        "VALUE1": {
-          "type": "VALUE",
-          "label": "LPG ENV",
-          "val": 1,
-          "min": 0,
-          "max": 1,
-          "def": 1,
-          "step": 0.01,
-          "stepType": "0.01",
-          "name": "VALUE"
-        },
+        "VALUE3": { "type": "VALUE", "label": "FOLD LVL", "val": 0.64, "min": 0, "max": 1, "def": 0.7, "step": 0.01, "stepType": "0.01", "name": "VALUE" },
+        "VALUE4": { "type": "VALUE", "label": "FOLD LVL", "val": 0.78, "min": 0, "max": 1, "def": 0.7, "step": 0.01, "stepType": "0.01", "name": "VALUE" },
+        "RF1": { "type": "RF", "time": 1.2440525462210172, "peak": 0.11, "level": 0.9 },
+        "VALUE7": { "type": "VALUE", "label": "FOLD LVL", "val": 1, "min": 0, "max": 1, "def": 0.7, "step": 0.01, "stepType": "0.01", "name": "VALUE" },
+        "SUB4": { "type": "SUB", "targetPage": 4 },
+        "NOISE1": { "type": "NOISE", "noiseType": "white", "tone": 8000, "level": 0.8 },
+        "SH1": { "type": "SH", "glide": 0, "scale": 1, "polarity": "unipolar" },
+        "VALUE1": { "type": "VALUE", "label": "LPG ENV", "val": 1, "min": 0, "max": 1, "def": 1, "step": 0.01, "stepType": "0.01", "name": "VALUE" },
         "SUB2": {
           "type": "SUB",
           "targetPage": 2,
@@ -258,17 +123,7 @@ export const preset03 = {
             }
           }
         },
-        "VALUE2": {
-          "type": "VALUE",
-          "label": "LPG ENV",
-          "val": 0.92,
-          "min": 0,
-          "max": 1,
-          "def": 1,
-          "step": 0.01,
-          "stepType": "0.01",
-          "name": "VALUE"
-        },
+        "VALUE2": { "type": "VALUE", "label": "LPG ENV", "val": 0.92, "min": 0, "max": 1, "def": 1, "step": 0.01, "stepType": "0.01", "name": "VALUE" },
         "SUB3": {
           "type": "SUB",
           "targetPage": 3,
@@ -282,51 +137,17 @@ export const preset03 = {
             }
           }
         },
-        "SCOPE4": {
-          "type": "SCOPE",
-          "timeSpan": 1,
-          "vRange": 2,
-          "trigMode": "free",
-          "opacity": 0.8
-        },
-        "SLIDER4": {
-          "type": "VALUE",
-          "label": "SPACE",
-          "val": 0.74,
-          "min": 0,
-          "max": 1,
-          "def": 0.74,
-          "step": 0.01,
-          "stepType": "0.01",
-          "name": "VALUE"
-        },
-        "REVERB1": {
-          "type": "REVERB",
-          "time": 1.0,
-          "damp": 8500,
-          "mix": 0.74,
-          "cvDepth": 1,
-          "mode": "space"
-        },
-        "SPK1": {
-          "type": "SPK",
-          "masterVol": 0.4
-        },
-        "SCOPE3": {
-          "type": "SCOPE",
-          "timeSpan": 1,
-          "vRange": 2,
-          "trigMode": "free",
-          "opacity": 0.8
-        },
-        "VM1": {
-          "type": "VM",
-          "quantize": true,
-          "freq": 220,
-          "fold": 0,
-          "ratio": 2,
-          "mod": 0
-        }
+        "SCOPE4": { "type": "SCOPE", "timeSpan": 1, "vRange": 2, "trigMode": "free", "opacity": 0.8 },
+        "SLIDER4": { "type": "VALUE", "label": "SPACE", "val": 0.74, "min": 0, "max": 1, "def": 0.74, "step": 0.01, "stepType": "0.01", "name": "VALUE" },
+        "REVERB1": { "type": "REVERB", "time": 1, "damp": 8500, "mix": 0.74, "cvDepth": 1, "mode": "space" },
+        "SPK1": { "type": "SPK", "masterVol": 0.4 },
+        "SCOPE3": { "type": "SCOPE", "timeSpan": 1, "vRange": 2, "trigMode": "free", "opacity": 0.8 },
+        "SCOPE5": { "type": "SCOPE", "timeSpan": 1, "vRange": 2, "trigMode": "free", "opacity": 0.8 },
+        "SCOPE6": { "type": "SCOPE", "timeSpan": 1, "vRange": 2, "trigMode": "free", "opacity": 0.8 },
+        "SCOPE7": { "type": "SCOPE", "timeSpan": 1, "vRange": 2, "trigMode": "free", "opacity": 0.8 },
+        "SCOPE8": { "type": "SCOPE", "timeSpan": 1, "vRange": 2, "trigMode": "free", "opacity": 0.8 },
+        "SCOPE9": { "type": "SCOPE", "timeSpan": 1, "vRange": 2, "trigMode": "free", "opacity": 0.8 },
+        "DELAY1": { "type": "DELAY", "delayTime": 0.3, "feedback": 0.4, "mix": 0.5 }
       },
       "connections": [
         { "from": { "moduleId": "REVERB1", "port": "wave_out" }, "to": { "moduleId": "SPK1", "port": "wave_in_l" } },
@@ -348,7 +169,6 @@ export const preset03 = {
         { "from": { "moduleId": "REVERB1", "port": "wave_out" }, "to": { "moduleId": "SCOPE3", "port": "cv_in" } },
         { "from": { "moduleId": "CLK1", "port": "gate_out" }, "to": { "moduleId": "DIST4_3", "port": "gate_in" } },
         { "from": { "moduleId": "SUB2", "port": "PIN10_out" }, "to": { "moduleId": "SCOPE4", "port": "cv_in" } },
-        { "from": { "moduleId": "RF1", "port": "cv_out" }, "to": { "moduleId": "SUB2", "port": "PIN3_in" } },
         { "from": { "moduleId": "SEQ16_1", "port": "gate_out" }, "to": { "moduleId": "RF1", "port": "trig_in" } },
         { "from": { "moduleId": "VALUE6", "port": "cv_out" }, "to": { "moduleId": "VM1", "port": "mod_cv" } },
         { "from": { "moduleId": "SLIDER1", "port": "cv_out" }, "to": { "moduleId": "VM1", "port": "fold_cv" } },
@@ -358,7 +178,14 @@ export const preset03 = {
         { "from": { "moduleId": "VM1", "port": "mod_out" }, "to": { "moduleId": "SCOPE1", "port": "trig_in" } },
         { "from": { "moduleId": "VM1", "port": "wave_out" }, "to": { "moduleId": "SCOPE2", "port": "cv_in" } },
         { "from": { "moduleId": "VM1", "port": "wave_out" }, "to": { "moduleId": "SCOPE2", "port": "trig_in" } },
-        { "from": { "moduleId": "VM1", "port": "wave_out" }, "to": { "moduleId": "SUB2", "port": "PIN5_in" } }
+        { "from": { "moduleId": "VM1", "port": "wave_out" }, "to": { "moduleId": "SUB2", "port": "PIN5_in" } },
+        { "from": { "moduleId": "AR1", "port": "cv_out" }, "to": { "moduleId": "SCOPE5", "port": "cv_in" } },
+        { "from": { "moduleId": "AR1", "port": "cv_out" }, "to": { "moduleId": "SUB2", "port": "PIN3_in" } },
+        { "from": { "moduleId": "RF1", "port": "cv_out" }, "to": { "moduleId": "SUB4", "port": "PIN4_in" } },
+        { "from": { "moduleId": "RF1", "port": "cv_out" }, "to": { "moduleId": "SCOPE6", "port": "cv_in" } },
+        { "from": { "moduleId": "SUB4", "port": "PIN10_out" }, "to": { "moduleId": "SCOPE8", "port": "cv_in" } },
+        { "from": { "moduleId": "SUB3", "port": "PIN10_out" }, "to": { "moduleId": "SCOPE9", "port": "cv_in" } },
+        { "from": { "moduleId": "SEQ16_1", "port": "cv_out" }, "to": { "moduleId": "VM1", "port": "cv_in" } }
       ]
     },
     "2": {
@@ -419,17 +246,7 @@ export const preset03 = {
         "VCF1": { "type": "VCF", "filterType": "lowpass", "cutoff": 420, "q": 6, "modDepth": 2600 },
         "VCA1": { "type": "VCA", "level": 0, "cvDepth": 1 },
         "MATH2_1": { "type": "MATH2", "mode": "MULTI", "valA": 0, "valB": 1 },
-        "VALUE_1": {
-          "type": "VALUE",
-          "label": "AMOUNT",
-          "val": 1,
-          "min": 0,
-          "max": 1,
-          "def": 1,
-          "step": 0.01,
-          "stepType": "0.01",
-          "name": "VALUE"
-        }
+        "VALUE_1": { "type": "VALUE", "label": "AMOUNT", "val": 1, "min": 0, "max": 1, "def": 1, "step": 0.01, "stepType": "0.01", "name": "VALUE" }
       },
       "connections": [
         { "from": { "moduleId": "SUB_IO1", "port": "PIN5_out" }, "to": { "moduleId": "VCF1", "port": "wave_in" } },
@@ -445,15 +262,15 @@ export const preset03 = {
       "name": "A+BxC A-BxC",
       "slots": {
         "2": "SUB_IO1",
-        "6": "MATH2_1",
-        "8": "MATH2_3",
-        "12": "MATH2_2"
+        "5": "MATH2_1",
+        "7": "MATH2_3",
+        "10": "MATH2_2"
       },
       "modules": {
-        "SUB_IO1": { "type": "SUB_IO", "col": 2, "row": 0 },
-        "MATH2_1": { "type": "MATH2", "mode": "ADD", "valA": 0, "valB": 1, "col": 1, "row": 1 },
-        "MATH2_3": { "type": "MATH2", "mode": "DIFF", "valA": 0, "valB": 1, "col": 3, "row": 1 },
-        "MATH2_2": { "type": "MATH2", "mode": "MULTI", "valA": 0, "valB": 1, "col": 2, "row": 2 }
+        "SUB_IO1": { "type": "SUB_IO" },
+        "MATH2_1": { "type": "MATH2", "mode": "ADD", "valA": 0, "valB": 1 },
+        "MATH2_3": { "type": "MATH2", "mode": "DIFF", "valA": 0, "valB": 1 },
+        "MATH2_2": { "type": "MATH2", "mode": "MULTI", "valA": 0, "valB": 1 }
       },
       "connections": [
         { "from": { "moduleId": "SUB_IO1", "port": "PIN3_out" }, "to": { "moduleId": "MATH2_1", "port": "cv_in_a" } },
