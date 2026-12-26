@@ -1,4 +1,4 @@
-// v1.0.1002
+// v1.0.1003
 import './processors/clock.js';
 import './processors/seq.js';
 import './processors/adsr.js';
@@ -15,9 +15,9 @@ import './processors/fm.js';
 import './processors/dist4.js';
 import './processors/slct4.js';
 import './processors/scale.js';
-import './processors/vmenv.js?v=1002';
-import './processors/vm.js?v=1002';
-import './processors/reverb.js?v=1002';
+import './processors/vmenv.js?v=1003';
+import './processors/vm.js?v=1003';
+import './processors/reverb.js?v=1003';
 import './processors/wave.js';
 import './processors/pad.js';
 import './processors/count.js';

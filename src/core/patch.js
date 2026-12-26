@@ -471,9 +471,10 @@ export function parsePatch(patchData, cols = 4, userSubpatches = null, errorSink
             if (type === 'TILT') type = 'GSENSOR';
             if (type === 'CVDELAY') type = 'LAG';
             if (type === 'VM' || type === 'VMOSC' || type === 'VMVCO') type = 'vmVCO';
-            const wasAr = (type === 'AR');
-            const wasRf = (type === 'RF');
-            if (wasAr || wasRf || type === 'VMENV') type = 'vmENV';
+            const wasAr = (type === 'AR' || type === 'VMAR' || ((type === 'VMENV' || type === 'vmENV') && raw.mode !== 'rf'));
+            const wasRf = (type === 'RF' || type === 'FR' || type === 'VMFR' || ((type === 'VMENV' || type === 'vmENV') && raw.mode === 'rf'));
+            if (wasAr) type = 'vmAR';
+            if (wasRf) type = 'vmFR';
             if (!MODULE_REGISTRY[type] && !isSubModule(type)) {
                 const msg = `モジュール設定エラー: 未知のモジュールタイプ "${type}" (モジュールID: "${id}") を検出したため除去しました。`;
                 console.warn(`[Gridsynth Parse] ${msg}`);
@@ -488,8 +489,8 @@ export function parsePatch(patchData, cols = 4, userSubpatches = null, errorSink
                 row: Math.floor(slotIdx / cols)
             });
             if (wasAr) {
-                mod.mode = 'ar';
-                mod.curve = 'exp';
+                delete mod.mode;
+                if (!mod.curve) mod.curve = 'exp';
                 if (raw.attack !== undefined) {
                     const sec = Math.max(0.005, Math.min(2.0, Number(raw.attack) || 0.05));
                     mod.p1 = Math.log(sec / 0.005) / Math.log(400.0);
@@ -501,8 +502,8 @@ export function parsePatch(patchData, cols = 4, userSubpatches = null, errorSink
                     delete mod.release;
                 }
             } else if (wasRf) {
-                mod.mode = 'rf';
-                mod.curve = 'lin';
+                delete mod.mode;
+                if (!mod.curve) mod.curve = 'lin';
                 if (raw.time !== undefined) {
                     const sec = Math.max(0.0, Math.min(2.0, Number(raw.time) || 0.2));
                     mod.p1 = sec <= 0 ? 0 : Math.pow(sec / 2.0, 1 / 2.5);

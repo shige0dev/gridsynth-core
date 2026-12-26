@@ -2,7 +2,7 @@
 
 Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュアライザー。
 あなた（AI）は、依頼に応じて **インポート可能な単一 JSON パッチ** を生成する。
-※ 本書は [docs/SPEC_GENERATION_RULES.md](docs/SPEC_GENERATION_RULES.md) に基づき、実装コード（`v1.0.1002`）から直接抽出・検証した唯一の正です。
+※ 本書は [docs/SPEC_GENERATION_RULES.md](docs/SPEC_GENERATION_RULES.md) に基づき、実装コード（`v1.0.1003`）から直接抽出・検証した唯一の正です。
 
 ---
 
@@ -88,11 +88,11 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
 
 ---
 
-## 3. 全 55 type 一覧
+## 3. 全 56 type 一覧
 
 - **音源 (6)**: `VCO` `vmVCO` `NOISE` `FMx3`(x小文字) `FMCORE` `WAVE`
 - **加工 (2)**: `VCF` `FOLD`
-- **アンプ/EG/変調 (6)**: `VCA` `ADSR` `vmENV` `LFO` `SH` `LAG`
+- **アンプ/EG/変調 (7)**: `VCA` `ADSR` `vmAR` `vmFR` `LFO` `SH` `LAG`
 - **制御 (19)**: `CLK` `SEQ8` `SEQ16` `PAT` `TIMELINE` `KEY` `COUNT` `MATRIX` `LUT` `CHORD` `MARKOV` `DIST4` `SLCT4` `MATH1` `MATH2` `VALUE` `SWITCH` `PAD` `GSENSOR`
 - **MIX/FX/出力/計測 (7)**: `MIX` `DELAY` `REVERB` `SPK` `SCOPE` `LISS` `SPEC`
 - **サブパッチ (2)**: `SUB` `SUB_IO`
@@ -137,9 +137,12 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
   `cv_in` 結線時: `gain = cv_in * cvDepth`（`level` を置換。EG 使用時は `"level": 0.0` を明記）。未結線時: `gain = level`。
 - **ADSR** | IN: `gate_in` | OUT: `cv_out`(0〜1)
   `attack` .0005〜2 (.02) / `decay` .005〜3 (.2) / `sustain` 0〜1 (.6) / `release` .005〜5 (.4) / `aCurve,dCurve,rCurve` log|lin|exp (lin)
-- **vmENV**（Volca Modular風 統合AR/RFエンベロープ）| IN: `gate_in`, `p1_cv`, `p2_cv` | OUT: `cv_out`(0〜1), `gate_out`(RF時のEOC)
-  `mode` ar|rf (ar) / `curve` exp|lin (exp) / `p1` 0〜1 (.38: AR時はAttack 5ms〜2s、RF時はTime 0〜2s) / `p2` 0〜1 (.57: AR時はRelease 5ms〜3s、RF時はPeak 1〜99%)
-  `p1_cv` / `p2_cv` 結線時（0〜1V）: 該当手動値を置換（旧 `AR`/`RF` および `attack_in`/`release_in`/`time_cv`/`peak_cv` も互換変換）。
+- **vmAR**（Volca Modular風 ARエンベロープ。入力ピン PIN2/3/4）| IN: `attack_in`, `release_in`, `gate_in` | OUT: `cv_out`(0〜1)
+  `curve` exp|lin (exp) / `p1` 0〜1 (.38: Attack 5ms〜2s) / `p2` 0〜1 (.57: Release 5ms〜3s)
+  `attack_in` / `release_in` 結線時（0〜1V）: 該当手動値を置換。
+- **vmFR**（Volca Modular風 Rise/Fallジェネレータ＋EOC。入力ピン PIN2/3/4）| IN: `time_cv`, `peak_cv`, `gate_in` | OUT: `gate_out`(EOC), `cv_out`(0〜1)
+  `curve` exp|lin (lin) / `p1` 0〜1 (.40: Time 0〜2s) / `p2` 0〜1 (.50: Peak 1〜99%)
+  `time_cv` / `peak_cv` 結線時（0〜1V）: トリガー立ち上がり時にサンプルし該当手動値を置換。
 - **LFO** | IN: `reset_in`, `freq_cv_in` | OUT: `cv_out`
   `waveType` sine|triangle|sawtooth|ramp|square (sine) / `polarity` bipolar|unipolar (bipolar) / `syncMode` free|sync (free)
   `division` 4/1|2/1|1/1|1/2|1/4|1/8|1/16|1/32|1/4T|1/8T|1/4D|1/8D (1/4) / `period` .01〜32 (.5) / `rate` .001〜200 (2.0) / `depth` 0〜5 (1.0) / `phase` 0〜360 (0) / `duty` .05〜.95 (.5)

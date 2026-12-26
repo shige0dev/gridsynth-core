@@ -67,19 +67,15 @@ export const PORT_ALIASES = {
     'wave_in1': 'wave_in',
     'in2': 'wave_in2',
 
-    // FOLD / EFFECTS / VMENV
+    // FOLD / EFFECTS / vmAR / vmFR
     'fold_cv': 'gain_cv',
     'sig_in': 'cv_in',
-    'a_cv': 'p1_cv',
-    'attack_cv': 'p1_cv',
-    'attack_in': 'p1_cv',
-    'time_cv': 'p1_cv',
-    'cv_time': 'p1_cv',
-    'r_cv': 'p2_cv',
-    'release_cv': 'p2_cv',
-    'release_in': 'p2_cv',
-    'peak_cv': 'p2_cv',
-    'cv_peak': 'p2_cv'
+    'a_cv': 'attack_in',
+    'attack_cv': 'attack_in',
+    'r_cv': 'release_in',
+    'release_cv': 'release_in',
+    'cv_time': 'time_cv',
+    'cv_peak': 'peak_cv'
 };
 
 export const getPortAliases = (port) => {

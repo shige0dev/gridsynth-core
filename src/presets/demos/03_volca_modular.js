@@ -89,7 +89,7 @@ export const preset03 = {
         "VM1": { "type": "vmVCO", "quantize": true, "freq": 220, "fold": 0, "ratio": 2, "mod": 0 },
         "SLIDER2": { "type": "VALUE", "label": "ATTACK", "val": 0, "min": 0, "max": 1, "def": 0.7, "step": 0.01, "stepType": "0.01", "name": "VALUE" },
         "VALUE5": { "type": "VALUE", "label": "RELEASE", "val": 0.75, "min": 0, "max": 1, "def": 0.7, "step": 0.01, "stepType": "0.01", "name": "VALUE" },
-        "AR1": { "type": "vmENV", "mode": "ar", "curve": "exp", "p1": 0.078, "p2": 0.981 },
+        "AR1": { "type": "vmAR", "curve": "exp", "p1": 0.078, "p2": 0.981 },
         "LFO1": {
           "type": "LFO",
           "waveType": "sine",
@@ -104,7 +104,7 @@ export const preset03 = {
         },
         "VALUE3": { "type": "VALUE", "label": "RF TIME", "val": 0.64, "min": 0, "max": 1, "def": 0.7, "step": 0.01, "stepType": "0.01", "name": "VALUE" },
         "VALUE4": { "type": "VALUE", "label": "RF PEAK", "val": 0.78, "min": 0, "max": 1, "def": 0.7, "step": 0.01, "stepType": "0.01", "name": "VALUE" },
-        "RF1": { "type": "vmENV", "mode": "rf", "curve": "lin", "p1": 0.827, "p2": 0.11 },
+        "RF1": { "type": "vmFR", "curve": "lin", "p1": 0.827, "p2": 0.11 },
         "VALUE7": { "type": "VALUE", "label": "A±BxC", "val": 1, "min": 0, "max": 1, "def": 0.7, "step": 0.01, "stepType": "0.01", "name": "VALUE" },
         "SUB4": { "type": "SUB", "targetPage": 4 },
         "NOISE1": { "type": "NOISE", "noiseType": "white", "tone": 8000, "level": 0.8 },
