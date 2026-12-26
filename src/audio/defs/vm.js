@@ -1,7 +1,7 @@
 // src/audio/defs/vm.js
 import { AudioHelpers } from '../helpers.js';
 
-export const VMOSC = {
+export const vmVCO = {
     create: (ctx, d, patch, eng) => {
         const w = new AudioWorkletNode(ctx, 'vm-processor', {
             numberOfInputs: 4,
@@ -47,7 +47,7 @@ export const VMOSC = {
             clear: () => w.port.postMessage({ type: 'RESET' })
         };
 
-        VMOSC.update(ctx, inst, d, patch);
+        vmVCO.update(ctx, inst, d, patch);
         return inst;
     },
     update: (ctx, inst, d, patch) => {
@@ -65,4 +65,4 @@ export const VMOSC = {
     }
 };
 
-export const vmAudioDefs = { VMOSC };
+export const vmAudioDefs = { vmVCO };

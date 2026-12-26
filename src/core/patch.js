@@ -470,10 +470,10 @@ export function parsePatch(patchData, cols = 4, userSubpatches = null, errorSink
             if (type === 'THROUGH') type = 'SWITCH';
             if (type === 'TILT') type = 'GSENSOR';
             if (type === 'CVDELAY') type = 'LAG';
-            if (type === 'VM') type = 'VMOSC';
+            if (type === 'VM' || type === 'VMOSC' || type === 'VMVCO') type = 'vmVCO';
             const wasAr = (type === 'AR');
             const wasRf = (type === 'RF');
-            if (wasAr || wasRf) type = 'VMENV';
+            if (wasAr || wasRf || type === 'VMENV') type = 'vmENV';
             if (!MODULE_REGISTRY[type] && !isSubModule(type)) {
                 const msg = `モジュール設定エラー: 未知のモジュールタイプ "${type}" (モジュールID: "${id}") を検出したため除去しました。`;
                 console.warn(`[Gridsynth Parse] ${msg}`);

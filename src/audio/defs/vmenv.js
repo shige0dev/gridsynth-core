@@ -1,7 +1,7 @@
 // src/audio/defs/vmenv.js
 import { AudioHelpers } from '../helpers.js';
 
-export const VMENV = {
+export const vmENV = {
     create: (ctx, d, patch, eng) => {
         const w = new AudioWorkletNode(ctx, 'vmenv-processor', { numberOfInputs: 3, numberOfOutputs: 2 });
         const gateIn = ctx.createGain();
@@ -37,7 +37,7 @@ export const VMENV = {
             trigger: () => w.port.postMessage({ type: 'TRIGGER' }),
             read: () => ({ values: [reader.read(0)], stage: curStage })
         };
-        VMENV.update(ctx, inst, d, patch);
+        vmENV.update(ctx, inst, d, patch);
         return inst;
     },
     update: (ctx, inst, d, patch) => {
@@ -55,4 +55,4 @@ export const VMENV = {
     }
 };
 
-export const vmenvAudioDefs = { VMENV };
+export const vmenvAudioDefs = { vmENV };

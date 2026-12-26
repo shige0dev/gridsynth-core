@@ -18,10 +18,10 @@ const formatP2 = (v, mode) => {
     return UIHelpers.formatTime(0.005 * Math.pow(600.0, n));
 };
 
-export const VMENV = {
+export const vmENV = {
     color: 'sky',
     defaults: () => ({
-        type: 'VMENV',
+        type: 'vmENV',
         mode: 'ar',   // 'ar' | 'rf'
         curve: 'exp', // 'exp' | 'lin'
         p1: 0.38,     // 0..1 (AR: Attack, RF: Time)
@@ -142,7 +142,7 @@ export const VMENV = {
                     </div>
                 </div>
                 <div id="vmenv-svg-wrap" class="p-1.5 bg-slate-950/80 rounded-xl border border-slate-800/80 flex flex-col items-center justify-center shadow-inner">
-                    ${VMENV.renderSvgCurve(m)}
+                    ${vmENV.renderSvgCurve(m)}
                 </div>
                 <div class="flex items-center justify-between px-1">
                     <button type="button" id="vmenv-trig-btn" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[9px] font-bold text-cyan-300">TRIG</button>
@@ -159,7 +159,7 @@ export const VMENV = {
         const mode = m.mode === 'rf' ? 'rf' : 'ar';
         const svgWrap = document.getElementById('vmenv-svg-wrap');
         const refreshCurve = () => {
-            if (svgWrap) svgWrap.innerHTML = VMENV.renderSvgCurve(m);
+            if (svgWrap) svgWrap.innerHTML = vmENV.renderSvgCurve(m);
         };
 
         document.querySelectorAll('[data-vmenv-mode]').forEach(btn => {
@@ -214,4 +214,4 @@ export const VMENV = {
     }
 };
 
-export const vmenvDefs = { VMENV };
+export const vmenvDefs = { vmENV };

@@ -29,7 +29,7 @@ export function openAddModal(slotIdx, modalManager, ui) {
                     name: 'SOUND',
                     sub: 'サウンド (音源・音響・出力)',
                     color: 'cyan',
-                    types: ['VCO', 'VMOSC', 'WAVE', 'NOISE', 'FMx3', 'FMCORE', 'FOLD', 'VCF', 'VCA', 'MIX', 'DELAY', 'REVERB', 'SPK']
+                    types: ['VCO', 'vmVCO', 'WAVE', 'NOISE', 'FMx3', 'FMCORE', 'FOLD', 'VCF', 'VCA', 'MIX', 'DELAY', 'REVERB', 'SPK']
                 },
                 {
                     name: 'TRIGGER',
@@ -41,7 +41,7 @@ export function openAddModal(slotIdx, modalManager, ui) {
                     name: 'CV',
                     sub: 'CV (変調・演算・エンベロープ)',
                     color: 'purple',
-                    types: ['LFO', 'ADSR', 'VMENV', 'CHORD', 'MATH1', 'MATH2', 'SH', 'COUNT', 'LUT', 'MATRIX', 'LAG', 'VALUE', 'GSENSOR', 'SWITCH', 'SUB_IO']
+                    types: ['LFO', 'ADSR', 'vmENV', 'CHORD', 'MATH1', 'MATH2', 'SH', 'COUNT', 'LUT', 'MATRIX', 'LAG', 'VALUE', 'GSENSOR', 'SWITCH', 'SUB_IO']
                 },
                 {
                     name: 'VISUALIZER',

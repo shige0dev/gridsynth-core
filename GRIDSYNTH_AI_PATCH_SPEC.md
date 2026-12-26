@@ -2,7 +2,7 @@
 
 Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュアライザー。
 あなた（AI）は、依頼に応じて **インポート可能な単一 JSON パッチ** を生成する。
-※ 本書は [docs/SPEC_GENERATION_RULES.md](docs/SPEC_GENERATION_RULES.md) に基づき、実装コード（`v1.0.1001`）から直接抽出・検証した唯一の正です。
+※ 本書は [docs/SPEC_GENERATION_RULES.md](docs/SPEC_GENERATION_RULES.md) に基づき、実装コード（`v1.0.1002`）から直接抽出・検証した唯一の正です。
 
 ---
 
@@ -90,9 +90,9 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
 
 ## 3. 全 55 type 一覧
 
-- **音源 (6)**: `VCO` `VMOSC` `NOISE` `FMx3`(x小文字) `FMCORE` `WAVE`
+- **音源 (6)**: `VCO` `vmVCO` `NOISE` `FMx3`(x小文字) `FMCORE` `WAVE`
 - **加工 (2)**: `VCF` `FOLD`
-- **アンプ/EG/変調 (6)**: `VCA` `ADSR` `VMENV` `LFO` `SH` `LAG`
+- **アンプ/EG/変調 (6)**: `VCA` `ADSR` `vmENV` `LFO` `SH` `LAG`
 - **制御 (19)**: `CLK` `SEQ8` `SEQ16` `PAT` `TIMELINE` `KEY` `COUNT` `MATRIX` `LUT` `CHORD` `MARKOV` `DIST4` `SLCT4` `MATH1` `MATH2` `VALUE` `SWITCH` `PAD` `GSENSOR`
 - **MIX/FX/出力/計測 (7)**: `MIX` `DELAY` `REVERB` `SPK` `SCOPE` `LISS` `SPEC`
 - **サブパッチ (2)**: `SUB` `SUB_IO`
@@ -110,7 +110,7 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
 - **VCO** | IN: `cv_in`, `cv_in2`(ch≥2), `cv_in3`(ch≥3), `cv_in4`(ch=4) | OUT: `wave_out`
   `wave` sawtooth|square|sine|triangle (sawtooth) / `channels` 1〜4 (1) / `quantize` bool (true) / `freq1..4` 40〜2000Hz または MIDI 24〜84のHz (220)
   `cv_in` 結線時: 該当 `freqN` を無視し `32.703 * 2^cv`（1V/Oct、0V=C1）で置換。
-- **VMOSC**（Volca Modular風 三角波デュアルOSC＋Ratio FM＋モーフィングWT。連続発振）| IN: `cv_in`, `mod_cv`, `fold_cv`, `ratio_cv` | OUT: `wave_out`, `mod_out`
+- **vmVCO**（Volca Modular風 三角波デュアルOSC＋Ratio FM＋モーフィングWT。連続発振）| IN: `cv_in`, `mod_cv`, `fold_cv`, `ratio_cv` | OUT: `wave_out`, `mod_out`
   `quantize` bool (true) / `freq` 40〜2000Hz (220) / `fold` 0.0〜1.0 (0.0) / `ratio` 0.25〜4.0 (2.0) / `mod` 0.0〜1.0 (0.0)
   `cv_in` 結線時: `freq` を無視し `1V/Oct` で置換。`ratio_cv` 結線時: `ratio` を無視し `2^cv`（1V/Oct, `0V=1.0`, `0.25〜4.0`）で置換。`fold_cv` (`0.0〜1.0`) / `mod_cv` (`0.0〜1.0`) 結線時は各パラメータを CV 値（1:1）で置換。
 - **NOISE** | IN: なし | OUT: `wave_out`
@@ -137,7 +137,7 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
   `cv_in` 結線時: `gain = cv_in * cvDepth`（`level` を置換。EG 使用時は `"level": 0.0` を明記）。未結線時: `gain = level`。
 - **ADSR** | IN: `gate_in` | OUT: `cv_out`(0〜1)
   `attack` .0005〜2 (.02) / `decay` .005〜3 (.2) / `sustain` 0〜1 (.6) / `release` .005〜5 (.4) / `aCurve,dCurve,rCurve` log|lin|exp (lin)
-- **VMENV**（Volca Modular風 統合AR/RFエンベロープ）| IN: `gate_in`, `p1_cv`, `p2_cv` | OUT: `cv_out`(0〜1), `gate_out`(RF時のEOC)
+- **vmENV**（Volca Modular風 統合AR/RFエンベロープ）| IN: `gate_in`, `p1_cv`, `p2_cv` | OUT: `cv_out`(0〜1), `gate_out`(RF時のEOC)
   `mode` ar|rf (ar) / `curve` exp|lin (exp) / `p1` 0〜1 (.38: AR時はAttack 5ms〜2s、RF時はTime 0〜2s) / `p2` 0〜1 (.57: AR時はRelease 5ms〜3s、RF時はPeak 1〜99%)
   `p1_cv` / `p2_cv` 結線時（0〜1V）: 該当手動値を置換（旧 `AR`/`RF` および `attack_in`/`release_in`/`time_cv`/`peak_cv` も互換変換）。
 - **LFO** | IN: `reset_in`, `freq_cv_in` | OUT: `cv_out`
