@@ -24,10 +24,26 @@ export const VM = {
         w.connect(modOut, 1, 0);
         AudioHelpers.connectSilentSink(eng, waveOut, modOut);
 
+        const liveState = {
+            freq: d.freq ?? 220,
+            ratio: d.ratio ?? 2.0,
+            mod: d.mod ?? 0.0,
+            fold: d.fold ?? 1.0
+        };
+        w.port.onmessage = (e) => {
+            if (e.data?.type === 'STATE') {
+                liveState.freq = e.data.freq;
+                liveState.ratio = e.data.ratio;
+                liveState.mod = e.data.mod;
+                liveState.fold = e.data.fold;
+            }
+        };
+
         const inst = {
             nodes: { w, cvIn, modIn, foldIn, ratioIn, waveOut, modOut },
             inputs: { cv_in: cvIn, mod_cv: modIn, fold_cv: foldIn, ratio_cv: ratioIn },
             outputs: { wave_out: waveOut, mod_out: modOut },
+            read: () => liveState,
             clear: () => w.port.postMessage({ type: 'RESET' })
         };
 

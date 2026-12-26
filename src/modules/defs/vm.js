@@ -146,7 +146,7 @@ export const VM = {
         return `
             <div class="relative flex items-center justify-center w-full h-full pointer-events-none select-none">
                 <div class="relative w-[50px] h-7 flex items-center justify-center">
-                    <span class="absolute bottom-full mb-[2px] left-1/2 -translate-x-1/2 text-[7.5px] font-mono font-bold text-amber-400 truncate tracking-tight text-center max-w-[64px] leading-none pointer-events-none">${topText}</span>
+                    <span id="vm-grid-top-${m.id}" class="absolute bottom-full mb-[2px] left-1/2 -translate-x-1/2 text-[7.5px] font-mono font-bold text-amber-400 truncate tracking-tight text-center max-w-[64px] leading-none pointer-events-none">${topText}</span>
                     <div class="w-full h-full border border-slate-600 bg-slate-950 p-[1px] flex items-center justify-center shadow-inner panel-bar-slot">
                         <canvas id="vm-grid-canvas-${m.id}" class="w-full h-full block bg-slate-950" width="96" height="28"></canvas>
                     </div>
@@ -156,7 +156,27 @@ export const VM = {
     },
     bindGridEvents: (cell, m) => {
         const cvs = cell.querySelector(`#vm-grid-canvas-${m.id}`);
-        if (cvs) drawVmWaveform(cvs, m, '#34d399');
+        if (cvs) drawVmWaveform(cvs, m._liveState || m, '#34d399');
+    },
+    updateLive: (cell, data, isPlaying, targetModal, m) => {
+        if (!m) return;
+        const st = (data && data.freq !== undefined) ? data : (m._liveState || m);
+        m._liveState = { freq: st.freq, ratio: st.ratio, mod: st.mod, fold: st.fold };
+
+        const gridCvs = cell?.querySelector(`#vm-grid-canvas-${m.id}`);
+        if (gridCvs) {
+            const key = `${Math.round(st.freq)}_${st.fold.toFixed(2)}_${st.ratio.toFixed(2)}_${st.mod.toFixed(2)}`;
+            if (gridCvs._lastKey !== key) {
+                gridCvs._lastKey = key;
+                drawVmWaveform(gridCvs, st, '#34d399', 0.0, 1);
+                const topEl = cell.querySelector(`#vm-grid-top-${m.id}`);
+                if (topEl) topEl.textContent = `F:${Number(st.fold ?? 1).toFixed(1)} R:${Number(st.ratio ?? 2).toFixed(1)}`;
+            }
+        }
+        if (targetModal) {
+            const modalCvs = targetModal.querySelector(`#vm-modal-canvas-${m.id}`) || document.getElementById(`vm-modal-canvas-${m.id}`);
+            if (modalCvs) modalCvs._needsRedraw = true;
+        }
     },
     renderModal: (m, ctx) => {
         const uid = ctx?.id || m?.id || 'vm';
@@ -174,10 +194,12 @@ export const VM = {
         let modPhaseOffset = 0.0;
         let lastTime = performance.now();
 
+        const getDrawState = () => m._liveState || m;
         const redraw = () => {
-            if (modalCvs) drawVmWaveform(modalCvs, m, '#34d399', modPhaseOffset, 3);
+            const st = getDrawState();
+            if (modalCvs) drawVmWaveform(modalCvs, st, '#34d399', modPhaseOffset, 3);
             const gridCvs = document.getElementById(`vm-grid-canvas-${m.id}`);
-            if (gridCvs) drawVmWaveform(gridCvs, m, '#34d399', 0.0, 1);
+            if (gridCvs) drawVmWaveform(gridCvs, st, '#34d399', 0.0, 1);
         };
         redraw();
 
@@ -187,13 +209,18 @@ export const VM = {
                 const dt = Math.min(0.1, Math.max(0, (now - lastTime) * 0.001));
                 lastTime = now;
 
-                const ratio = m.ratio ?? 2.0;
-                const mod = m.mod ?? 0.0;
+                const st = getDrawState();
+                const ratio = st.ratio ?? 2.0;
+                const mod = st.mod ?? 0.0;
                 const frac = ratio - Math.round(ratio);
-                if (mod > 0.001 && Math.abs(frac) > 1e-4) {
+                const animating = mod > 0.001 && Math.abs(frac) > 1e-4;
+                if (animating) {
                     const beatHz = Math.max(-2.5, Math.min(2.5, frac * 40.0));
                     modPhaseOffset = (modPhaseOffset + beatHz * dt) % 1.0;
-                    drawVmWaveform(modalCvs, m, '#34d399', modPhaseOffset, 3);
+                }
+                if (animating || modalCvs._needsRedraw) {
+                    modalCvs._needsRedraw = false;
+                    drawVmWaveform(modalCvs, st, '#34d399', modPhaseOffset, 3);
                 }
                 requestAnimationFrame(tick);
             };
