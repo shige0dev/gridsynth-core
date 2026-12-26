@@ -94,13 +94,6 @@ export const REVERB = {
         const damp = ctx.createBiquadFilter();
         const cvG = ctx.createGain();
 
-        wet.channelCount = 2;
-        wet.channelCountMode = 'explicit';
-        wet.channelInterpretation = 'speakers';
-        out.channelCount = 2;
-        out.channelCountMode = 'explicit';
-        out.channelInterpretation = 'speakers';
-
         const isCvPatched = !!(patch?.has?.('cv_in'));
         const rawMix = Math.max(0, Math.min(1, d.mix ?? 0.4));
         const dryGain = isCvPatched ? 0.85 : Math.cos(rawMix * Math.PI * 0.46);
