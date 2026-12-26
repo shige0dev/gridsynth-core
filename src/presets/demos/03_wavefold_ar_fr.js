@@ -108,7 +108,7 @@ export const preset03 = {
         },
         "VALUE8": {
           "type": "VALUE",
-          "label": "MOD LVL",
+          "label": "RATIO",
           "val": 0.77,
           "min": -2,
           "max": 2,
@@ -119,7 +119,7 @@ export const preset03 = {
         },
         "SLIDER1": {
           "type": "VALUE",
-          "label": "MOD LVL",
+          "label": "FOLD",
           "val": 0.5,
           "min": 0,
           "max": 3.5,
@@ -130,7 +130,7 @@ export const preset03 = {
         },
         "VALUE6": {
           "type": "VALUE",
-          "label": "MOD LVL",
+          "label": "MOD",
           "val": 0.32,
           "min": 0,
           "max": 4,
