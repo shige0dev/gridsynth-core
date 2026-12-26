@@ -1,7 +1,7 @@
 // src/dsp/processors/vm.js
 // VM - Volca Modular style Triangle-core Dual Oscillator + Linear/TZFM + Morphing Wavetable
 import { getSR } from './common.js';
-import { evalVmWavetable, evalTriWave } from '../vm-wavetable.js?v=980';
+import { evalVmWavetable, evalTriWave } from '../vm-wavetable.js?v=981';
 
 export class VmProcessor extends AudioWorkletProcessor {
     constructor() {
@@ -19,7 +19,7 @@ export class VmProcessor extends AudioWorkletProcessor {
         this.freq = 220.0;
         this.ratio = 2.0;
         this.mod = 0.0;
-        this.fold = 1.0;
+        this.fold = 0.0;
 
         this.port.onmessage = (e) => {
             const d = e.data;
@@ -31,8 +31,8 @@ export class VmProcessor extends AudioWorkletProcessor {
                 this.hasRatioCv = !!d.hasRatioCv;
                 if (d.freq !== undefined) this.freq = Math.max(10.0, Math.min(8000.0, Number(d.freq) || 220.0));
                 if (d.ratio !== undefined) this.ratio = Math.max(0.25, Math.min(4.0, Number(d.ratio) || 2.0));
-                if (d.mod !== undefined) this.mod = Math.max(0.0, Math.min(8.0, Number(d.mod) || 0.0));
-                if (d.fold !== undefined) this.fold = Math.max(1.0, Math.min(8.0, Number(d.fold) || 1.0));
+                if (d.mod !== undefined) this.mod = Math.max(0.0, Math.min(1.0, Number(d.mod) || 0.0));
+                if (d.fold !== undefined) this.fold = Math.max(0.0, Math.min(1.0, Number(d.fold) || 0.0));
             } else if (d.type === 'RESET') {
                 this.phaseCar = 0.0;
                 this.phaseMod = 0.0;
@@ -70,11 +70,11 @@ export class VmProcessor extends AudioWorkletProcessor {
             const modFreq = Math.max(0.5, carFreq * ratio);
 
             const modDepth = this.hasModCv
-                ? Math.max(0.0, Math.min(8.0, modCvIn ? modCvIn[i] : 0.0))
+                ? Math.max(0.0, Math.min(1.0, modCvIn ? modCvIn[i] : 0.0))
                 : this.mod;
 
             const foldGain = this.hasFoldCv
-                ? Math.max(1.0, Math.min(8.0, foldCvIn ? foldCvIn[i] : 1.0))
+                ? Math.max(0.0, Math.min(1.0, foldCvIn ? foldCvIn[i] : 0.0))
                 : this.fold;
 
             repFreq = carFreq;
@@ -93,8 +93,8 @@ export class VmProcessor extends AudioWorkletProcessor {
                 const modVal = evalTriWave(this.phaseMod);
                 lastMod = modVal;
 
-                // Volca Modular style non-through-zero fixed-Hz linear FM (clamped at 0 Hz)
-                const instCarFreq = Math.max(0.0, carFreq + modDepth * 160.0 * modVal);
+                // Volca Modular style non-through-zero fixed-Hz linear FM (0..1 scaled to 0..1280 Hz, clamped at 0 Hz)
+                const instCarFreq = Math.max(0.0, carFreq + modDepth * 1280.0 * modVal);
                 this.phaseCar += instCarFreq * dtHalf;
                 this.phaseCar -= Math.floor(this.phaseCar);
 

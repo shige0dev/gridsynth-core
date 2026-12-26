@@ -28,7 +28,7 @@ export const VM = {
             freq: d.freq ?? 220,
             ratio: d.ratio ?? 2.0,
             mod: d.mod ?? 0.0,
-            fold: d.fold ?? 1.0
+            fold: d.fold ?? 0.0
         };
         w.port.onmessage = (e) => {
             if (e.data?.type === 'STATE') {
@@ -60,7 +60,7 @@ export const VM = {
             freq: d.freq ?? 220,
             ratio: d.ratio ?? 2.0,
             mod: d.mod ?? 0.0,
-            fold: d.fold ?? 1.0
+            fold: d.fold ?? 0.0
         });
     }
 };

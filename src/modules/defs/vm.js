@@ -24,7 +24,7 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399', modPhaseOffset = 0.0
     const carFreq = Math.max(10.0, m.freq ?? 220);
     const ratio = m.ratio ?? 2.0;
     const mod = m.mod ?? 0.0;
-    const fold = m.fold ?? 1.0;
+    const fold = m.fold ?? 0.0;
 
     c.strokeStyle = strokeColor;
     c.lineWidth = W > 140 ? 2 : 1.5;
@@ -45,8 +45,8 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399', modPhaseOffset = 0.0
         if (i === 0) c.moveTo(px, py);
         else c.lineTo(px, py);
 
-        // Integrate carrier phase with Volca Modular style non-through-zero fixed-Hz linear FM
-        const instCarFreq = Math.max(0.0, carFreq + mod * 160.0 * modVal);
+        // Integrate carrier phase with Volca Modular style non-through-zero fixed-Hz linear FM (0..1 -> 0..1280 Hz)
+        const instCarFreq = Math.max(0.0, carFreq + mod * 1280.0 * modVal);
         pCar += (cycles * (instCarFreq / carFreq)) / samples;
         pCar -= Math.floor(pCar);
     }
@@ -83,8 +83,8 @@ const VM_SCHEMA = {
             {
                 key: 'fold',
                 label: 'FOLD',
-                min: 1.0, max: 8.0, step: 0.05, default: 1.0,
-                unit: 'x',
+                min: 0.0, max: 1.0, step: 0.01, default: 0.0,
+                unit: '',
                 cvPort: 'fold_cv',
                 patchedText: 'CV MOD',
                 format: (v) => Number(v).toFixed(2)
@@ -101,8 +101,8 @@ const VM_SCHEMA = {
             {
                 key: 'mod',
                 label: 'MOD',
-                min: 0.0, max: 8.0, step: 0.02, default: 0.0,
-                unit: 'fm',
+                min: 0.0, max: 1.0, step: 0.01, default: 0.0,
+                unit: '',
                 cvPort: 'mod_cv',
                 patchedText: 'CV MOD',
                 format: (v) => Number(v).toFixed(2)
@@ -117,7 +117,7 @@ export const VM = {
         type: 'VM',
         quantize: true,
         freq: 220,
-        fold: 1.0,
+        fold: 0.0,
         ratio: 2.0,
         mod: 0.0
     }),
@@ -141,7 +141,7 @@ export const VM = {
         const bottomText = isExt
             ? 'EXT'
             : (isQ ? UIHelpers.midiToNoteName(UIHelpers.freqToMidi(f)) : `${Math.round(f)}hz`);
-        const topText = `F:${Number(m.fold ?? 1).toFixed(1)} R:${Number(m.ratio ?? 2).toFixed(1)}`;
+        const topText = `F:${Number(m.fold ?? 0).toFixed(2)} R:${Number(m.ratio ?? 2).toFixed(1)}`;
 
         return `
             <div class="relative flex items-center justify-center w-full h-full pointer-events-none select-none">
@@ -170,7 +170,7 @@ export const VM = {
                 gridCvs._lastKey = key;
                 drawVmWaveform(gridCvs, st, '#34d399', 0.0, 1);
                 const topEl = cell.querySelector(`#vm-grid-top-${m.id}`);
-                if (topEl) topEl.textContent = `F:${Number(st.fold ?? 1).toFixed(1)} R:${Number(st.ratio ?? 2).toFixed(1)}`;
+                if (topEl) topEl.textContent = `F:${Number(st.fold ?? 0).toFixed(2)} R:${Number(st.ratio ?? 2).toFixed(1)}`;
             }
         }
         if (targetModal) {
