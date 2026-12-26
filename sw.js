@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gridsynth-v1.0.0986';
+const CACHE_NAME = 'gridsynth-v1.0.0987';
 
 const PRECACHE_URLS = [
   './',
@@ -137,7 +137,7 @@ const PRECACHE_URLS = [
   './src/presets/default.js',
   './src/presets/demos/01_delay_techno.js',
   './src/presets/demos/02_keyboard_lead.js',
-  './src/presets/demos/03_wavefold_ar_fr.js',
+  './src/presets/demos/03_volca_modular.js',
   './src/presets/demos/04_random_sh_delay.js',
   './src/presets/demos/05_subpatch_multi_groove.js',
   './src/presets/demos/06_strudel_house_bassline.js',
