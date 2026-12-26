@@ -120,10 +120,10 @@ export const preset03 = {
         "SLIDER1": {
           "type": "VALUE",
           "label": "FOLD",
-          "val": 0.5,
-          "min": 0,
-          "max": 3.5,
-          "def": 0,
+          "val": 2,
+          "min": 1,
+          "max": 8,
+          "def": 1,
           "step": 0.01,
           "stepType": "0.01",
           "name": "VALUE"
@@ -131,9 +131,9 @@ export const preset03 = {
         "VALUE6": {
           "type": "VALUE",
           "label": "MOD",
-          "val": 0.32,
+          "val": 0.64,
           "min": 0,
-          "max": 4,
+          "max": 8,
           "def": 0,
           "step": 0.01,
           "stepType": "0.01",
