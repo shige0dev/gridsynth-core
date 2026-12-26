@@ -446,19 +446,24 @@ export const preset03 = {
       "slots": {
         "2": "SUB_IO1",
         "6": "MATH2_1",
-        "10": "MATH2_2"
+        "8": "MATH2_3",
+        "12": "MATH2_2"
       },
       "modules": {
-        "SUB_IO1": { "type": "SUB_IO" },
-        "MATH2_1": { "type": "MATH2", "mode": "ADD", "valA": 0, "valB": 1 },
-        "MATH2_2": { "type": "MATH2", "mode": "MULTI", "valA": 0, "valB": 1 }
+        "SUB_IO1": { "type": "SUB_IO", "col": 2, "row": 0 },
+        "MATH2_1": { "type": "MATH2", "mode": "ADD", "valA": 0, "valB": 1, "col": 1, "row": 1 },
+        "MATH2_3": { "type": "MATH2", "mode": "DIFF", "valA": 0, "valB": 1, "col": 3, "row": 1 },
+        "MATH2_2": { "type": "MATH2", "mode": "MULTI", "valA": 0, "valB": 1, "col": 2, "row": 2 }
       },
       "connections": [
         { "from": { "moduleId": "SUB_IO1", "port": "PIN3_out" }, "to": { "moduleId": "MATH2_1", "port": "cv_in_a" } },
+        { "from": { "moduleId": "SUB_IO1", "port": "PIN3_out" }, "to": { "moduleId": "MATH2_3", "port": "cv_in_a" } },
         { "from": { "moduleId": "SUB_IO1", "port": "PIN4_out" }, "to": { "moduleId": "MATH2_2", "port": "cv_in_a" } },
         { "from": { "moduleId": "SUB_IO1", "port": "PIN5_out" }, "to": { "moduleId": "MATH2_2", "port": "cv_in_b" } },
         { "from": { "moduleId": "MATH2_2", "port": "cv_out" }, "to": { "moduleId": "MATH2_1", "port": "cv_in_b" } },
-        { "from": { "moduleId": "MATH2_1", "port": "cv_out" }, "to": { "moduleId": "SUB_IO1", "port": "PIN10_in" } }
+        { "from": { "moduleId": "MATH2_2", "port": "cv_out" }, "to": { "moduleId": "MATH2_3", "port": "cv_in_b" } },
+        { "from": { "moduleId": "MATH2_1", "port": "cv_out" }, "to": { "moduleId": "SUB_IO1", "port": "PIN10_in" } },
+        { "from": { "moduleId": "MATH2_3", "port": "cv_out" }, "to": { "moduleId": "SUB_IO1", "port": "PIN11_in" } }
       ]
     }
   }
