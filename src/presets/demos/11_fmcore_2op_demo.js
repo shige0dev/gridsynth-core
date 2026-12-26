@@ -105,9 +105,7 @@ export const preset11 = {
           "type": "SCOPE",
           "timeSpan": 0.02,
           "vRange": 5.0,
-          "trigMode": "auto",
-          "displayMode": "time",
-          "ySpread": 0.22
+          "trigMode": "auto"
         },
         "SPK1": {
           "type": "SPK",

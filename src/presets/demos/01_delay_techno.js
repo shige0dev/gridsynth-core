@@ -252,9 +252,7 @@ export const preset01 = {
           "type": "SCOPE",
           "timeSpan": 0.001,
           "vRange": 2.5,
-          "trigMode": "auto",
-          "displayMode": "time",
-          "ySpread": 0
+          "trigMode": "auto"
         },
         "SEQ8_4": {
           "type": "SEQ8",

@@ -51,10 +51,44 @@ export const SPK = {
             } catch (_) {}
         }
 
+        let recScriptNode = null;
+        let recSilentGain = null;
+
+        const stopRecording = () => {
+            try {
+                if (recScriptNode) {
+                    limiter.disconnect(recScriptNode);
+                    recScriptNode.disconnect();
+                    recScriptNode.onaudioprocess = null;
+                    recScriptNode = null;
+                }
+                if (recSilentGain) {
+                    recSilentGain.disconnect();
+                    recSilentGain = null;
+                }
+            } catch (_) {}
+        };
+
         return {
             nodes: { inL, inR, splitL, splitR, outL, outR, anL, anR, merger, limiter, recDest },
             getMediaStream: () => recDest?.stream,
             getOutputNode: () => limiter,
+            startRecording: (onChunk) => {
+                stopRecording();
+                if (!ctx.createScriptProcessor) return false;
+                recScriptNode = ctx.createScriptProcessor(4096, 2, 2);
+                recSilentGain = ctx.createGain();
+                recSilentGain.gain.value = 0;
+                recScriptNode.onaudioprocess = (e) => {
+                    onChunk?.(e.inputBuffer.getChannelData(0), e.inputBuffer.getChannelData(1));
+                };
+                limiter.connect(recScriptNode);
+                recScriptNode.connect(recSilentGain);
+                recSilentGain.connect(ctx.destination);
+                return true;
+            },
+            stopRecording,
+            destroy: stopRecording,
             inputs: {
                 wave_inL: inL,
                 wave_inR: inR,

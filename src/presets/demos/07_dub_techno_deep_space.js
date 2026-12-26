@@ -10,7 +10,7 @@ export const preset07 = {
                 "15": "VCA2", "16": "PAT2", "17": "VCO3", "18": "ADSR4", "19": "VCA3",
                 "20": "NOISE1", "21": "LFO2", "22": "VCF2", "23": "VCA4", "24": "DELAY2",
                 "25": "CLK3", "26": "NOISE2", "27": "VCF3", "28": "ADSR5", "29": "VCA5",
-                "30": "CLK4", "31": "FOLD1", "32": "ADSR6", "33": "VCA6", "34": "MIX1",
+                "30": "CLK4", "31": "VCO4", "32": "ADSR6", "33": "VCA6", "34": "MIX1",
                 "37": "MIX2", "39": "SPK1"
             },
             modules: {
@@ -20,7 +20,7 @@ export const preset07 = {
                 "ADSR1": { type: "ADSR", attack: 0.004, attackCurve: -0.2, decay: 0.42, decayCurve: -0.4, sustain: 0.06, release: 0.45, releaseCurve: -0.5 },
                 "VCA1": { type: "VCA", level: 0, cvDepth: 1 },
                 "DELAY1": { type: "DELAY", delayTime: 0.38, feedback: 0.68, mix: 0.55 },
-                "REVERB1": { type: "REVERB", time: 5.2, damp: 2200, mix: 0.52 },
+                "REVERB1": { type: "REVERB", mode: "fdn", time: 5.2, damp: 2200, space: 0.7, mix: 0.52 },
                 "CLK1": { type: "CLK", div: "/4", pulseWidthMs: 40, limitPct: 90 },
                 "SH1": { type: "SH", glide: 0.45, scale: 0.22, polarity: "unipolar" },
                 "LFO1": { type: "LFO", waveType: "sine", polarity: "bipolar", syncMode: "free", rate: 0.04, depth: 0.35 },
@@ -45,7 +45,7 @@ export const preset07 = {
                 "ADSR5": { type: "ADSR", attack: 0.0005, attackCurve: -0.5, decay: 0.045, decayCurve: -0.85, sustain: 0.0, release: 0.02, releaseCurve: -0.8 },
                 "VCA5": { type: "VCA", level: 0, cvDepth: 1 },
                 "CLK4": { type: "CLK", div: "x1", pulseWidthMs: 20, limitPct: 90 },
-                "FOLD1": { type: "FOLD", channels: 1, freq1: 220, wave: "square", fold: 2.4, bias: 0.12 },
+                "VCO4": { type: "VCO", channels: 1, quantize: false, wave: "square", freq1: 220 },
                 "ADSR6": { type: "ADSR", attack: 0.0005, attackCurve: -0.5, decay: 0.065, decayCurve: -0.8, sustain: 0.0, release: 0.02, releaseCurve: -0.8 },
                 "VCA6": { type: "VCA", level: 0, cvDepth: 1 },
                 "MIX1": { type: "MIX", channels: 4, lvl1: 0.85, lvl2: 0.42, lvl3: 0.32, lvl4: 0.28 },
@@ -93,7 +93,7 @@ export const preset07 = {
                 "VCA5:wave_out > MIX1:wave_in3",
 
                 "CLK4:gate_out > ADSR6:gate_in",
-                "FOLD1:wave_out > VCA6:wave_in",
+                "VCO4:wave_out > VCA6:wave_in",
                 "ADSR6:cv_out > VCA6:cv_in",
                 "VCA6:wave_out > MIX1:wave_in4",
 

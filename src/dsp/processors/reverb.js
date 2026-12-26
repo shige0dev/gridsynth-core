@@ -55,8 +55,8 @@ export class ReverbProcessor extends AudioWorkletProcessor {
         this.ys = new Float32Array(4);
         this.combFb = new Float32Array(8);
 
-        // Dual-head granular octave-up shifter for shimmer feedback
-        this.shimSize = 4096;
+        // Dual-head granular octave-up shifter for shimmer feedback (8192 covers up to 96kHz+)
+        this.shimSize = 8192;
         this.shimBuf = new Float32Array(this.shimSize);
         this.shimWrite = 0;
         this.shimPhase = 0;
@@ -66,7 +66,11 @@ export class ReverbProcessor extends AudioWorkletProcessor {
             const msg = e.data;
             if (!msg) return;
             if (msg.type === 'SET_MODE') {
-                this.mode = msg.mode || 'ir';
+                const nextMode = msg.mode || 'ir';
+                if (nextMode !== this.mode) {
+                    this.mode = nextMode;
+                    this.resetBuffers();
+                }
             } else if (msg.type === 'RESET' || msg.type === 'CLEAR') {
                 this.resetBuffers();
             }
@@ -109,8 +113,9 @@ export class ReverbProcessor extends AudioWorkletProcessor {
     }
 
     processPreStage(raw, sr, preMs) {
-        const hp = 0.988 * (this.hpfState + raw - this.hpfPrev);
-        this.hpfPrev = raw;
+        const safeRaw = Number.isFinite(raw) ? raw : 0;
+        const hp = 0.988 * (this.hpfState + safeRaw - this.hpfPrev);
+        this.hpfPrev = safeRaw;
         this.hpfState = hp;
 
         this.preBuf[this.preWrite] = hp;
@@ -145,9 +150,12 @@ export class ReverbProcessor extends AudioWorkletProcessor {
         const sigIn = ins[0]?.[0];
         const sr = getSR();
 
-        const timeVal = Math.max(0.2, Math.min(10.0, params.time[0] ?? 2.8));
-        const dampHz = Math.max(500, Math.min(16000, params.damp[0] ?? 6500));
-        const spaceTarget = Math.max(0.0, Math.min(1.0, params.space[0] ?? 0.5));
+        const rawTime = params.time[0];
+        const rawDamp = params.damp[0];
+        const rawSpace = params.space[0];
+        const timeVal = Math.max(0.2, Math.min(10.0, Number.isFinite(rawTime) ? rawTime : 2.8));
+        const dampHz = Math.max(500, Math.min(16000, Number.isFinite(rawDamp) ? rawDamp : 6500));
+        const spaceTarget = Math.max(0.0, Math.min(1.0, Number.isFinite(rawSpace) ? rawSpace : 0.5));
 
         const gDamp = Math.exp((-2.0 * Math.PI * dampHz) / sr);
         const srScale44 = sr / 44100;

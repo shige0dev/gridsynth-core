@@ -244,6 +244,7 @@ export class PresetManager {
                 description: template.description || '',
                 ports: {}
             },
+            ...(Array.isArray(template.pageData?.rowDividers) && template.pageData.rowDividers.length > 0 ? { rowDividers: [...template.pageData.rowDividers] } : {}),
             slots: template.pageData?.slots || {},
             modules: template.pageData?.modules || {},
             connections: template.pageData?.connections || []
@@ -286,6 +287,7 @@ export class PresetManager {
                             pageData = parsed.pages["0"];
                         } else if (parsed.modules || parsed.slots) {
                             pageData = {
+                                ...(Array.isArray(parsed.rowDividers) && parsed.rowDividers.length > 0 ? { rowDividers: [...parsed.rowDividers] } : {}),
                                 slots: parsed.slots || {},
                                 modules: parsed.modules || {},
                                 connections: parsed.connections || []

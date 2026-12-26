@@ -13,12 +13,14 @@ export const DELAY = {
             nodes: { del, fb, wet, dry, inp, out },
             inputs: { wave_in: inp },
             outputs: { wave_out: out },
+            data: d,
             clear: () => {
                 try {
+                    const curD = inst.data || d;
                     const curTime = ctx.currentTime;
                     fb.gain.cancelScheduledValues(curTime);
                     fb.gain.setValueAtTime(0, curTime);
-                    fb.gain.setValueAtTime(d.feedback ?? 0.4, curTime + 0.05);
+                    fb.gain.setValueAtTime(curD.feedback ?? 0.4, curTime + 0.05);
 
                     inp.disconnect(inst.nodes.del);
                     fb.disconnect(inst.nodes.del);
@@ -26,7 +28,7 @@ export const DELAY = {
                     inst.nodes.del.disconnect(wet);
 
                     const newDel = ctx.createDelay(5.0);
-                    newDel.delayTime.value = d.delayTime ?? 0.3;
+                    newDel.delayTime.value = curD.delayTime ?? 0.3;
                     inp.connect(newDel);
                     fb.connect(newDel);
                     newDel.connect(fb);
@@ -38,6 +40,7 @@ export const DELAY = {
         return inst;
     },
     update: (ctx, inst, d) => {
+        inst.data = d;
         AudioHelpers.set(inst.nodes.del.delayTime, d.delayTime ?? 0.3, ctx);
         AudioHelpers.set(inst.nodes.fb.gain, d.feedback ?? 0.4, ctx);
         const mix = d.mix ?? 0.5;
@@ -87,7 +90,7 @@ const normalizeReverbMode = (m) => (m === 'fdn' || m === 'fb' || m === 'ir') ? m
 
 const calcReverbGains = (d, patch) => {
     const isCvPatched = !!(patch?.has?.('cv_in'));
-    const rawMix = Math.max(0, Math.min(1, d.mix ?? 0.45));
+    const rawMix = Math.max(0, Math.min(1, Number.isFinite(d.mix) ? d.mix : 0.45));
     return {
         dryGain: isCvPatched ? 0.85 : Math.cos(rawMix * Math.PI * 0.5),
         wetGain: isCvPatched ? 0.0 : Math.sin(rawMix * Math.PI * 0.5)
@@ -168,6 +171,7 @@ export const REVERB = {
             inputs: { wave_in: inp, cv_in: cvG },
             outputs: { wave_out: out },
             patch: patch,
+            data: d,
             _time: time,
             _space: space,
             _mode: mode,
@@ -175,10 +179,13 @@ export const REVERB = {
             clear: () => {
                 try {
                     const curTime = ctx.currentTime;
-                    const { wetGain: wG } = calcReverbGains(d, inst.patch);
+                    const { wetGain: wG } = calcReverbGains(inst.data || d, inst.patch);
                     wet.gain.cancelScheduledValues(curTime);
                     wet.gain.setValueAtTime(0, curTime);
                     wet.gain.setValueAtTime(wG, curTime + 0.05);
+                    if (inst._mode === 'ir' && inst._irBuilt) {
+                        conv.buffer = AudioHelpers.buildReverbBuffer(ctx, inst._time, inst._space);
+                    }
                     w.port.postMessage({ type: 'RESET' });
                 } catch (e) {}
             }
@@ -186,6 +193,7 @@ export const REVERB = {
         return inst;
     },
     update: (ctx, inst, d, patch) => {
+        inst.data = d;
         if (patch !== undefined) {
             inst.patch = patch;
         }

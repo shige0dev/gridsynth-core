@@ -228,11 +228,15 @@ export function bindSubtypesAndExpandPages(rawPages, userSubpatches = null) {
                     const baseName = tmpl.name || `SUBPATCH ${newPageId}`;
                     const uniqueName = resolveUniquePageName(baseName, usedNames);
 
+                    const tDividers = Array.isArray(tPageData.rowDividers)
+                        ? [...new Set(tPageData.rowDividers.map(Number).filter(n => Number.isInteger(n) && n >= 0))].sort((a, b) => a - b)
+                        : [];
                     rawPages[newPageId] = {
                         name: uniqueName,
                         subType: tmpl.subType || subType,
                         sourceTemplateId: tmpl.id || subType,
                         manifest: safeClone(tmpl.manifest || mod.manifest || { description: '', ports: {} }),
+                        ...(tDividers.length > 0 ? { rowDividers: tDividers } : {}),
                         slots: safeClone(tPageData.slots || {}),
                         modules: safeClone(tPageData.modules || {}),
                         connections: safeClone(tPageData.connections || [])
@@ -555,11 +559,16 @@ export function parsePatch(patchData, cols = 4, userSubpatches = null, errorSink
             return normConn;
         }).filter(Boolean);
 
+        const rowDividers = Array.isArray(pData.rowDividers)
+            ? [...new Set(pData.rowDividers.map(Number).filter(n => Number.isInteger(n) && n >= 0))].sort((a, b) => a - b)
+            : [];
+
         parsedPages[pageId] = {
             name: pData.name || '',
             ...(pData.subType ? { subType: pData.subType } : {}),
             ...(pData.sourceTemplateId ? { sourceTemplateId: pData.sourceTemplateId } : {}),
             ...(pData.manifest ? { manifest: sanitizeManifestPorts(safeClone(pData.manifest)) } : {}),
+            ...(rowDividers.length > 0 ? { rowDividers } : {}),
             slots: validSlots,
             modules: resolvedMods,
             connections
@@ -621,11 +630,16 @@ export function exportPatch(pagesData, bpm = 120, cols = 4, rows = 32) {
             cleanMods[id] = exportModuleData(m);
         });
 
+        const rowDividers = Array.isArray(pData.rowDividers)
+            ? [...new Set(pData.rowDividers.map(Number).filter(n => Number.isInteger(n) && n >= 0))].sort((a, b) => a - b)
+            : [];
+
         exportPages[pId] = {
             name: pData.name || '',
             ...(pData.subType ? { subType: pData.subType } : {}),
             ...(pData.sourceTemplateId ? { sourceTemplateId: pData.sourceTemplateId } : {}),
             ...(pData.manifest ? { manifest: sanitizeManifestPorts(safeClone(pData.manifest)) } : {}),
+            ...(rowDividers.length > 0 ? { rowDividers } : {}),
             slots,
             modules: cleanMods,
             connections: (pData.connections || []).map(parseConn).filter(Boolean).filter(c => {

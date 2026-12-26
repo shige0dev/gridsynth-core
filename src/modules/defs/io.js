@@ -5,9 +5,7 @@ let spkRecState = {
     startTime: 0,
     maxDuration: 16.0,
     timerId: null,
-    scriptNode: null,
-    silentGain: null,
-    sourceNode: null,
+    inst: null,
     leftChunks: [],
     rightChunks: [],
     lastBlob: null,
@@ -77,43 +75,29 @@ function startSpkRecording(m, ui, updateUI) {
     }
     const fullId = synth.modules[m.id] ? m.id : `0/${m.id}`;
     const inst = synth.modules[fullId] || synth.modules[m.id];
-    const sourceNode = inst?.getOutputNode?.() || inst?.nodes?.limiter;
-    if (!sourceNode) {
+    if (!inst?.startRecording) {
         ui?.showToast('録音ノードを取得できません');
         return;
     }
 
     try {
-        const audioCtx = synth.ctx;
-        const bufferSize = 4096;
-        const scriptNode = audioCtx.createScriptProcessor ? audioCtx.createScriptProcessor(bufferSize, 2, 2) : null;
-        if (!scriptNode) {
-            ui?.showToast('録音プロセッサを作成できません');
-            return;
-        }
-
-        const silentGain = audioCtx.createGain();
-        silentGain.gain.value = 0;
-
         spkRecState.leftChunks = [];
         spkRecState.rightChunks = [];
         spkRecState.isRecording = true;
         spkRecState.startTime = Date.now();
-        spkRecState.scriptNode = scriptNode;
-        spkRecState.silentGain = silentGain;
-        spkRecState.sourceNode = sourceNode;
+        spkRecState.inst = inst;
 
-        scriptNode.onaudioprocess = (e) => {
+        const started = inst.startRecording((l, r) => {
             if (!spkRecState.isRecording) return;
-            const l = e.inputBuffer.getChannelData(0);
-            const r = e.inputBuffer.getChannelData(1);
             spkRecState.leftChunks.push(new Float32Array(l));
             spkRecState.rightChunks.push(new Float32Array(r));
-        };
-
-        sourceNode.connect(scriptNode);
-        scriptNode.connect(silentGain);
-        silentGain.connect(audioCtx.destination);
+        });
+        if (!started) {
+            spkRecState.isRecording = false;
+            spkRecState.inst = null;
+            ui?.showToast('録音プロセッサを作成できません');
+            return;
+        }
 
         spkRecState.timerId = setInterval(() => {
             const elapsed = (Date.now() - spkRecState.startTime) / 1000;
@@ -129,6 +113,7 @@ function startSpkRecording(m, ui, updateUI) {
         console.error('REC error:', err);
         ui?.showToast('録音開始エラー: ' + err.message);
         spkRecState.isRecording = false;
+        spkRecState.inst = null;
     }
 }
 
@@ -139,17 +124,9 @@ function stopSpkRecording(ui, updateUI) {
     spkRecState.timerId = null;
 
     try {
-        if (spkRecState.sourceNode && spkRecState.scriptNode) {
-            spkRecState.sourceNode.disconnect(spkRecState.scriptNode);
-        }
-        if (spkRecState.scriptNode) {
-            spkRecState.scriptNode.disconnect();
-            spkRecState.scriptNode.onaudioprocess = null;
-        }
-        if (spkRecState.silentGain) {
-            spkRecState.silentGain.disconnect();
-        }
+        spkRecState.inst?.stopRecording?.();
     } catch (_) {}
+    spkRecState.inst = null;
 
     const synth = ui?.synth || window.__GS_SYNTH__;
     const sampleRate = synth?.ctx?.sampleRate || 44100;

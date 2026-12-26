@@ -251,7 +251,7 @@ export const WAVE3D = {
                     transform
                 };
             },
-            dispose: () => {
+            destroy: () => {
                 disposeGeoms();
                 try { waveIn.disconnect(); } catch (_) {}
                 try { an.disconnect(); } catch (_) {}

@@ -431,10 +431,11 @@ input[type="range"].no-thumb::-moz-range-thumb {
     content: '';
     position: absolute;
     inset: 0;
+    height: auto !important;
     border: 2px solid #d946ef !important;
     border-radius: 0 !important;
     box-shadow: 0 0 15px rgba(217, 70, 239, 0.5) !important;
-    background-color: rgba(217, 70, 239, 0.06) !important;
+    background: rgba(217, 70, 239, 0.06) !important;
     pointer-events: none;
     z-index: 45;
 }

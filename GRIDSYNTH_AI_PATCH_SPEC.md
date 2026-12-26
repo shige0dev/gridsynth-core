@@ -88,7 +88,7 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
 
 ---
 
-## 3. 全 54 type 一覧
+## 3. 全 55 type 一覧
 
 - **音源 (6)**: `VCO` `VM` `NOISE` `FMx3`(x小文字) `FMCORE` `WAVE`
 - **加工 (2)**: `VCF` `FOLD`

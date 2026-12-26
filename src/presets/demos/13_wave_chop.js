@@ -16,7 +16,6 @@ export const preset13 = {
       "modules": {
         "CLK1": {
           "type": "CLK",
-          "bpm": 120,
           "div": "/4",
           "pulseWidthMs": 25,
           "limitPct": 90

@@ -32,7 +32,8 @@ export const AudioHelpers = {
     },
     buildReverbBuffer: (ctx, dur, space = 0.5) => {
         const sr = ctx.sampleRate;
-        const clampedDur = Math.max(0.1, Math.min(dur, 10.0));
+        const safeDur = Number.isFinite(dur) ? dur : 2.8;
+        const clampedDur = Math.max(0.1, Math.min(safeDur, 10.0));
         const len = Math.max(128, Math.floor(sr * clampedDur));
         const b = ctx.createBuffer(1, len, sr);
         const ch = b.getChannelData(0);
