@@ -52,7 +52,7 @@ export class ReverbProcessor extends AudioWorkletProcessor {
             lp: 0
         }));
         this.lfoPhases = [0.0, 0.25, 0.5, 0.75];
-        this.lfoRates = [0.37, 0.53, 0.71, 0.89];
+        this.lfoRates = [0.65, 0.95, 1.32, 1.78];
 
         // Dual-head granular octave-up shifter for shimmer feedback
         this.shimSize = 4096;
@@ -193,14 +193,25 @@ export class ReverbProcessor extends AudioWorkletProcessor {
             this.hpfPrev = raw;
             this.hpfState = hp;
 
-            // Pre-delay: 8ms .. 55ms
+            // Pre-delay: 15ms .. 75ms (swell separation)
             this.preBuf[this.preWrite] = hp;
-            const preSamples = ((8 + sp * 47) * 0.001) * sr;
-            const preOut = this.readLinear(this.preBuf, this.preMax, this.preWrite, preSamples);
+            const preSamples = ((15 + sp * 60) * 0.001) * sr;
+            let preOut = this.readLinear(this.preBuf, this.preMax, this.preWrite, preSamples);
             this.preWrite = (this.preWrite + 1) % this.preMax;
 
-            const sizeScale = (0.65 + sp * 0.75) * srScale48;
-            const modDepth = (1.5 + sp * 16.0) * srScale48;
+            // Input smear through 2 allpasses so attack blooms smoothly instead of dry echoes
+            for (let a = 0; a < 2; a++) {
+                const ap = this.allpasses[a];
+                const dSamples = Math.min(this.apMax - 2, Math.max(8, Math.round(this.apBase44k[a] * srScale44)));
+                const bufOut = this.readLinear(ap.buf, this.apMax, ap.idx, dSamples);
+                const v = preOut + bufOut * 0.55;
+                ap.buf[ap.idx] = v;
+                ap.idx = (ap.idx + 1) % this.apMax;
+                preOut = bufOut - v * 0.55;
+            }
+
+            const sizeScale = (0.70 + sp * 0.80) * srScale48;
+            const modDepth = (6.0 + sp * 48.0) * srScale48;
 
             const ys = [0, 0, 0, 0];
             let avgFb = 0;
@@ -232,10 +243,10 @@ export class ReverbProcessor extends AudioWorkletProcessor {
             const sA = this.readLinear(this.shimBuf, this.shimSize, this.shimWrite, (grainSamples - phA) + 8);
             const sB = this.readLinear(this.shimBuf, this.shimSize, this.shimWrite, (grainSamples - phB) + 8);
             const shimRaw = sA * wA + sB * wB;
-            this.shimLp = shimRaw * 0.35 + this.shimLp * 0.65;
+            this.shimLp = shimRaw * 0.70 + this.shimLp * 0.30;
             this.shimWrite = (this.shimWrite + 1) % this.shimSize;
 
-            const shimAmt = sp * 0.36;
+            const shimAmt = 0.12 + sp * 0.52;
             const houseSum = (ys[0] + ys[1] + ys[2] + ys[3]) * 0.5;
 
             for (let c = 0; c < 4; c++) {
@@ -247,19 +258,8 @@ export class ReverbProcessor extends AudioWorkletProcessor {
                 line.idx = (line.idx + 1) % this.fbMax;
             }
 
-            let sig = (ys[0] - ys[1] + ys[2] - ys[3]) * 0.38;
-            // Light 2-stage allpass smear for silky tail
-            for (let a = 0; a < 2; a++) {
-                const ap = this.allpasses[a];
-                const dSamples = Math.min(this.apMax - 2, Math.max(8, Math.round(this.apBase44k[a] * srScale44)));
-                const bufOut = this.readLinear(ap.buf, this.apMax, ap.idx, dSamples);
-                const v = sig + bufOut * 0.5;
-                ap.buf[ap.idx] = v;
-                ap.idx = (ap.idx + 1) % this.apMax;
-                sig = bufOut - v * 0.5;
-            }
-
-            out[i] = Math.tanh(sig * 1.1);
+            const sig = (ys[0] - ys[1] + ys[2] - ys[3]) * 0.38 + this.shimLp * shimAmt * 0.35;
+            out[i] = Math.tanh(sig * 1.15);
         }
         return true;
     }
