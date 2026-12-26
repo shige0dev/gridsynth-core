@@ -204,8 +204,8 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
 - **DELAY** | IN: `wave_in` | OUT: `wave_out`(Dry+Wet)
   `delayTime` .005〜2.0s または音価文字列 (.3) / `feedback` 0〜.95 (.4) / `mix` 0〜1 (.5)
 - **REVERB** | IN: `wave_in`, `cv_in`(Wet量) | OUT: `wave_out`
-  `mode` ir|fdn|fb (fdn) / `time` .2〜10 (2.8。`decay` ではない) / `damp` 500〜16000 (6500) / `space` 0〜1 (.5) / `mix` 0〜1 (.45) / `cvDepth` 0〜2 (1.0)
-  `cv_in` 結線時: Dry=0.85固定、Wet = `cv_in * cvDepth * 1.4`（`mix` を置換）。
+  `mode` ir|fdn|fb (fdn) / `time` .2〜10 (2.8。`decay` ではない) / `damp` 500〜16000 (6500) / `space` 0〜1 (.5) / `mix` 0〜1 (.45)
+  `cv_in` 結線時: Dry=0.85固定、Wet = `cv_in`（`mix` を置換）。
 - **SPK** | IN: `wave_in_l`, `wave_in_r` | OUT: なし ｜ `masterVol` 0〜.5 (.12。推奨 .16〜.35)
 - **SCOPE** | IN: `cv_in`, `gate_in` | OUT: なし ｜ `timeSpan` .001|.005|.01|.02|.05|.1|.25|.5|1|2|5 (1.0) / `vRange` .5|1|2|5|10|20 (2.0) / `trigMode` free|auto (free)
 - **LISS** | IN: `cv_in_x`, `cv_in_y` | OUT: なし ｜ `vRange` .5|1|2|5|10 (2.0)

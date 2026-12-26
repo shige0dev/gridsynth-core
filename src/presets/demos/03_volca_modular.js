@@ -139,7 +139,7 @@ export const preset03 = {
         },
         "SCOPE4": { "type": "SCOPE", "timeSpan": 1, "vRange": 2, "trigMode": "free", "opacity": 0.8 },
         "SLIDER4": { "type": "VALUE", "label": "SPACE", "val": 0.74, "min": 0, "max": 1, "def": 0.74, "step": 0.01, "stepType": "0.01", "name": "VALUE" },
-        "REVERB1": { "type": "REVERB", "time": 1, "damp": 8500, "space": 0.75, "mix": 0.74, "cvDepth": 1, "mode": "fb" },
+        "REVERB1": { "type": "REVERB", "time": 1, "damp": 8500, "space": 0.75, "mix": 0.74, "mode": "fb" },
         "SPK1": { "type": "SPK", "masterVol": 0.4 },
         "SCOPE3": { "type": "SCOPE", "timeSpan": 1, "vRange": 2, "trigMode": "free", "opacity": 0.8 },
         "SCOPE5": { "type": "SCOPE", "timeSpan": 1, "vRange": 2, "trigMode": "free", "opacity": 0.8 },

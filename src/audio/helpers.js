@@ -81,7 +81,7 @@ export const AudioHelpers = {
         const preSamples = Math.min(len - 1, Math.floor((cfg.preMs * 0.001) * sr));
         const attSamples = Math.max(1, Math.floor((cfg.attMs * 0.001) * sr));
         const tailLen = Math.max(1, len - preSamples);
-        const normScale = 1.0 / Math.sqrt(Math.max(0.75, clampedDur * 0.42));
+        const normScale = 1.4 / Math.sqrt(Math.max(0.75, clampedDur * 0.42));
 
         let lpL = 0, lpR = 0;
         let apL = 0, apR = 0;

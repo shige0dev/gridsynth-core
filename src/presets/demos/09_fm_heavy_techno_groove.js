@@ -201,7 +201,6 @@ export const preset09 = {
           "damp": 3800,
           "space": 0.45,
           "mix": 0.3,
-          "cvDepth": 1,
           "mode": "fdn"
         },
         "SEQ16_2": {

@@ -106,8 +106,8 @@ export const REVERB = {
 
         const isCvPatched = !!(patch?.has?.('cv_in'));
         const rawMix = Math.max(0, Math.min(1, d.mix ?? 0.45));
-        const dryGain = isCvPatched ? 0.85 : Math.cos(rawMix * Math.PI * 0.46);
-        const wetGain = isCvPatched ? 0.0 : (Math.sin(rawMix * Math.PI * 0.5) * 1.4);
+        const dryGain = isCvPatched ? 0.85 : Math.cos(rawMix * Math.PI * 0.5);
+        const wetGain = isCvPatched ? 0.0 : Math.sin(rawMix * Math.PI * 0.5);
 
         hpf.type = 'highpass';
         hpf.frequency.value = 95;
@@ -118,7 +118,7 @@ export const REVERB = {
 
         dry.gain.value = dryGain;
         wet.gain.value = wetGain;
-        cvG.gain.value = (d.cvDepth ?? 1.0) * 1.4;
+        cvG.gain.value = 1.0;
 
         const isIr = mode === 'ir';
         irIn.gain.value = isIr ? 1.0 : 0.0;
@@ -168,7 +168,7 @@ export const REVERB = {
                     const curTime = ctx.currentTime;
                     const curPatched = !!(inst.patch?.has?.('cv_in'));
                     const m = Math.max(0, Math.min(1, d.mix ?? 0.45));
-                    const wG = curPatched ? 0.0 : (Math.sin(m * Math.PI * 0.5) * 1.4);
+                    const wG = curPatched ? 0.0 : Math.sin(m * Math.PI * 0.5);
                     wet.gain.cancelScheduledValues(curTime);
                     wet.gain.setValueAtTime(0, curTime);
                     wet.gain.setValueAtTime(wG, curTime + 0.05);
@@ -189,11 +189,10 @@ export const REVERB = {
 
         const isCvPatched = !!(inst.patch?.has?.('cv_in'));
         const rawMix = Math.max(0, Math.min(1, d.mix ?? 0.45));
-        const dryGain = isCvPatched ? 0.85 : Math.cos(rawMix * Math.PI * 0.46);
-        const wetGain = isCvPatched ? 0.0 : (Math.sin(rawMix * Math.PI * 0.5) * 1.4);
+        const dryGain = isCvPatched ? 0.85 : Math.cos(rawMix * Math.PI * 0.5);
+        const wetGain = isCvPatched ? 0.0 : Math.sin(rawMix * Math.PI * 0.5);
         AudioHelpers.set(inst.nodes.wet.gain, wetGain, ctx);
         AudioHelpers.set(inst.nodes.dry.gain, dryGain, ctx);
-        AudioHelpers.set(inst.nodes.cvG.gain, (d.cvDepth ?? 1.0) * 1.4, ctx);
         AudioHelpers.set(inst.nodes.damp.frequency, dampHz, ctx);
 
         const w = inst.nodes.w;
