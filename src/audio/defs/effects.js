@@ -85,6 +85,15 @@ export const LAG = {
 
 const normalizeReverbMode = (m) => (m === 'fdn' || m === 'fb' || m === 'ir') ? m : 'ir';
 
+const calcReverbGains = (d, patch) => {
+    const isCvPatched = !!(patch?.has?.('cv_in'));
+    const rawMix = Math.max(0, Math.min(1, d.mix ?? 0.45));
+    return {
+        dryGain: isCvPatched ? 0.85 : Math.cos(rawMix * Math.PI * 0.5),
+        wetGain: isCvPatched ? 0.0 : Math.sin(rawMix * Math.PI * 0.5)
+    };
+};
+
 export const REVERB = {
     create: (ctx, d, patch) => {
         const inp = ctx.createGain();
@@ -104,10 +113,7 @@ export const REVERB = {
         const dampHz = d.damp ?? 6500;
         const space = d.space ?? 0.5;
 
-        const isCvPatched = !!(patch?.has?.('cv_in'));
-        const rawMix = Math.max(0, Math.min(1, d.mix ?? 0.45));
-        const dryGain = isCvPatched ? 0.85 : Math.cos(rawMix * Math.PI * 0.5);
-        const wetGain = isCvPatched ? 0.0 : Math.sin(rawMix * Math.PI * 0.5);
+        const { dryGain, wetGain } = calcReverbGains(d, patch);
 
         hpf.type = 'highpass';
         hpf.frequency.value = 95;
@@ -166,9 +172,7 @@ export const REVERB = {
             clear: () => {
                 try {
                     const curTime = ctx.currentTime;
-                    const curPatched = !!(inst.patch?.has?.('cv_in'));
-                    const m = Math.max(0, Math.min(1, d.mix ?? 0.45));
-                    const wG = curPatched ? 0.0 : Math.sin(m * Math.PI * 0.5);
+                    const { wetGain: wG } = calcReverbGains(d, inst.patch);
                     wet.gain.cancelScheduledValues(curTime);
                     wet.gain.setValueAtTime(0, curTime);
                     wet.gain.setValueAtTime(wG, curTime + 0.05);
@@ -187,10 +191,7 @@ export const REVERB = {
         const dampHz = d.damp ?? 6500;
         const space = d.space ?? 0.5;
 
-        const isCvPatched = !!(inst.patch?.has?.('cv_in'));
-        const rawMix = Math.max(0, Math.min(1, d.mix ?? 0.45));
-        const dryGain = isCvPatched ? 0.85 : Math.cos(rawMix * Math.PI * 0.5);
-        const wetGain = isCvPatched ? 0.0 : Math.sin(rawMix * Math.PI * 0.5);
+        const { dryGain, wetGain } = calcReverbGains(d, inst.patch);
         AudioHelpers.set(inst.nodes.wet.gain, wetGain, ctx);
         AudioHelpers.set(inst.nodes.dry.gain, dryGain, ctx);
         AudioHelpers.set(inst.nodes.damp.frequency, dampHz, ctx);

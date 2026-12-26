@@ -49,31 +49,15 @@ export class InteractionManager {
         this.rowManager = new RowManager(this.ui, this);
     }
 
+    _clearTimer(key) {
+        if (this[key]) {
+            clearTimeout(this[key]);
+            this[key] = null;
+        }
+    }
+
     cancelPendingPresses() {
-        if (this._pTimer) {
-            clearTimeout(this._pTimer);
-            this._pTimer = null;
-        }
-        if (this._lpTimer) {
-            clearTimeout(this._lpTimer);
-            this._lpTimer = null;
-        }
-        if (this._rowLpTimer) {
-            clearTimeout(this._rowLpTimer);
-            this._rowLpTimer = null;
-        }
-        if (this._dividerLpTimer) {
-            clearTimeout(this._dividerLpTimer);
-            this._dividerLpTimer = null;
-        }
-        if (this._copyTimer) {
-            clearTimeout(this._copyTimer);
-            this._copyTimer = null;
-        }
-        if (this._hoverPortTimer) {
-            clearTimeout(this._hoverPortTimer);
-            this._hoverPortTimer = null;
-        }
+        ['_pTimer', '_lpTimer', '_rowLpTimer', '_dividerLpTimer', '_copyTimer', '_hoverPortTimer'].forEach(k => this._clearTimer(k));
         this._currentHoverPort = null;
         this._dragCandidate = null;
         this._stage2X = undefined;
@@ -621,17 +605,10 @@ export class InteractionManager {
             const dy = e.clientY - this._sY;
             const distSq = dx * dx + dy * dy;
 
-            if (this._pTimer && distSq > 144) {
-                clearTimeout(this._pTimer);
-                this._pTimer = null;
-            }
-            if (this._lpTimer && distSq > 144) {
-                clearTimeout(this._lpTimer);
-                this._lpTimer = null;
-            }
-            if (this._dividerLpTimer && distSq > 144) {
-                clearTimeout(this._dividerLpTimer);
-                this._dividerLpTimer = null;
+            if (distSq > 144) {
+                this._clearTimer('_pTimer');
+                this._clearTimer('_lpTimer');
+                this._clearTimer('_dividerLpTimer');
             }
             if (this._rowLpTimer) {
                 const s2dx = this._stage2X !== undefined ? e.clientX - this._stage2X : dx;

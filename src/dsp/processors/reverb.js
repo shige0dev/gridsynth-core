@@ -18,7 +18,6 @@ export class ReverbProcessor extends AudioWorkletProcessor {
     constructor() {
         super();
         this.mode = 'ir';
-        this.sr = 48000;
         this.hpfState = 0;
         this.hpfPrev = 0;
         this.spaceSmooth = 0.5;
@@ -107,6 +106,31 @@ export class ReverbProcessor extends AudioWorkletProcessor {
         return buf[i0] * (1 - frac) + buf[i1] * frac;
     }
 
+    processPreStage(raw, sr, preMs) {
+        const hp = 0.988 * (this.hpfState + raw - this.hpfPrev);
+        this.hpfPrev = raw;
+        this.hpfState = hp;
+
+        this.preBuf[this.preWrite] = hp;
+        const preSamples = (preMs * 0.001) * sr;
+        const preOut = this.readLinear(this.preBuf, this.preMax, this.preWrite, preSamples);
+        this.preWrite = (this.preWrite + 1) % this.preMax;
+        return preOut;
+    }
+
+    processAllpasses(sig, stages, coeff, srScale44) {
+        for (let a = 0; a < stages; a++) {
+            const ap = this.allpasses[a];
+            const dSamples = Math.min(this.apMax - 2, Math.max(8, Math.round(this.apBase44k[a] * srScale44)));
+            const bufOut = this.readLinear(ap.buf, this.apMax, ap.idx, dSamples);
+            const v = sig + bufOut * coeff;
+            ap.buf[ap.idx] = v;
+            ap.idx = (ap.idx + 1) % this.apMax;
+            sig = bufOut - v * coeff;
+        }
+        return sig;
+    }
+
     process(ins, outs, params) {
         const out = outs[0]?.[0];
         if (!out) return true;
@@ -118,14 +142,12 @@ export class ReverbProcessor extends AudioWorkletProcessor {
 
         const sigIn = ins[0]?.[0];
         const sr = getSR();
-        this.sr = sr;
 
         const timeVal = Math.max(0.2, Math.min(10.0, params.time[0] ?? 2.8));
         const dampHz = Math.max(500, Math.min(16000, params.damp[0] ?? 6500));
         const spaceTarget = Math.max(0.0, Math.min(1.0, params.space[0] ?? 0.5));
 
         const gDamp = Math.exp((-2.0 * Math.PI * dampHz) / sr);
-        const hpfCoeff = 0.988; // ~90Hz DC/rumble cut
         const srScale44 = sr / 44100;
         const srScale48 = sr / 48000;
 
@@ -133,82 +155,37 @@ export class ReverbProcessor extends AudioWorkletProcessor {
             for (let i = 0; i < out.length; i++) {
                 this.spaceSmooth += (spaceTarget - this.spaceSmooth) * 0.002;
                 const sp = this.spaceSmooth;
+                const preOut = this.processPreStage(sigIn ? sigIn[i] : 0, sr, 2 + sp * 34);
 
-                const raw = sigIn ? sigIn[i] : 0;
-                const hp = hpfCoeff * (this.hpfState + raw - this.hpfPrev);
-                this.hpfPrev = raw;
-                this.hpfState = hp;
-
-                // Pre-delay: 2ms .. 36ms based on space
-                this.preBuf[this.preWrite] = hp;
-                const preSamples = ((2 + sp * 34) * 0.001) * sr;
-                const preOut = this.readLinear(this.preBuf, this.preMax, this.preWrite, preSamples);
-                this.preWrite = (this.preWrite + 1) % this.preMax;
-
-                // Size scaling: 0.55x (tight room/plate) .. 1.30x (large hall)
                 const sizeScale = (0.55 + sp * 0.75) * srScale44;
                 let sum = 0;
-
                 for (let c = 0; c < 8; c++) {
                     const comb = this.combs[c];
                     const dSamples = Math.min(this.combMax - 2, Math.max(16, this.combBase44k[c] * sizeScale));
                     const y = this.readLinear(comb.buf, this.combMax, comb.idx, dSamples);
                     comb.lp = y * (1.0 - gDamp) + comb.lp * gDamp;
 
-                    const delaySec = dSamples / sr;
-                    const fb = Math.min(0.985, Math.pow(0.001, delaySec / timeVal));
+                    const fb = Math.min(0.985, Math.pow(0.001, (dSamples / sr) / timeVal));
                     comb.buf[comb.idx] = preOut + comb.lp * fb;
                     comb.idx = (comb.idx + 1) % this.combMax;
                     sum += y;
                 }
 
-                let sig = sum * 0.14;
-                // 4-stage series allpass diffusion
-                const apG = 0.42 + sp * 0.14;
-                for (let a = 0; a < 4; a++) {
-                    const ap = this.allpasses[a];
-                    const dSamples = Math.min(this.apMax - 2, Math.max(8, Math.round(this.apBase44k[a] * srScale44)));
-                    const bufOut = this.readLinear(ap.buf, this.apMax, ap.idx, dSamples);
-                    const v = sig + bufOut * apG;
-                    ap.buf[ap.idx] = v;
-                    ap.idx = (ap.idx + 1) % this.apMax;
-                    sig = bufOut - v * apG;
-                }
-
+                const sig = this.processAllpasses(sum * 0.14, 4, 0.42 + sp * 0.14, srScale44);
                 out[i] = Math.tanh(sig * 1.15);
             }
             return true;
         }
 
         // 'fb': 4ch Householder modulated feedback network + octave-up shimmer
-        const grainSamples = Math.floor(0.065 * sr); // ~65ms shimmer grain
+        const grainSamples = Math.floor(0.065 * sr);
         const invGrain = 1.0 / grainSamples;
 
         for (let i = 0; i < out.length; i++) {
             this.spaceSmooth += (spaceTarget - this.spaceSmooth) * 0.002;
             const sp = this.spaceSmooth;
-
-            const raw = sigIn ? sigIn[i] : 0;
-            const hp = hpfCoeff * (this.hpfState + raw - this.hpfPrev);
-            this.hpfPrev = raw;
-            this.hpfState = hp;
-
-            // Pre-delay: 15ms .. 75ms (swell separation)
-            this.preBuf[this.preWrite] = hp;
-            const preSamples = ((15 + sp * 60) * 0.001) * sr;
-            let preOut = this.readLinear(this.preBuf, this.preMax, this.preWrite, preSamples);
-            this.preWrite = (this.preWrite + 1) % this.preMax;
-
-            // Input smear through 2 allpasses so attack blooms smoothly instead of dry echoes
-            for (let a = 0; a < 2; a++) {
-                const ap = this.allpasses[a];
-                const dSamples = Math.min(this.apMax - 2, Math.max(8, Math.round(this.apBase44k[a] * srScale44)));
-                const bufOut = this.readLinear(ap.buf, this.apMax, ap.idx, dSamples);
-                const v = preOut + bufOut * 0.55;
-                ap.buf[ap.idx] = v;
-                ap.idx = (ap.idx + 1) % this.apMax;
-                preOut = bufOut - v * 0.55;
-            }
+            const rawPre = this.processPreStage(sigIn ? sigIn[i] : 0, sr, 15 + sp * 60);
+            const preOut = this.processAllpasses(rawPre, 2, 0.55, srScale44);
 
             const sizeScale = (0.70 + sp * 0.80) * srScale48;
             const modDepth = (6.0 + sp * 48.0) * srScale48;
