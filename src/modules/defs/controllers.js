@@ -245,12 +245,15 @@ export const KEY = {
 
         const inCv = data.inCv;
 
-        // 3. CV IN オクターブ自動ジャンプ (同一オクターブなら維持、異なるオクターブは150msデバウンスで追従)
-        if (isPatched && inCv !== null && inCv !== undefined) {
+        // 3. CV IN オクターブ自動ジャンプ (入力CVのオクターブが実際に変化したときのみ150msデバウンスで追従し、手動OCT変更を妨げない)
+        if (isPatched && inCv !== null && inCv !== undefined && Number.isFinite(inCv)) {
             const inOct = Math.max(1, Math.min(6, Math.floor(inCv) + 1));
-            if (inOct !== (m?.octave ?? 3)) {
+            if (m._lastInOct === undefined) {
+                m._lastInOct = inOct;
+            } else if (inOct !== m._lastInOct) {
                 const now = performance.now();
                 if (!m._lastOctJump || (now - m._lastOctJump >= 150)) {
+                    m._lastInOct = inOct;
                     m.octave = inOct;
                     m._lastOctJump = now;
 
@@ -265,6 +268,8 @@ export const KEY = {
                     }
                 }
             }
+        } else {
+            delete m._lastInOct;
         }
 
         // 4. Modal header quantize map highlight (DOM換算方式: 選択オクターブ範囲内でのみ均等割スライスを点灯)

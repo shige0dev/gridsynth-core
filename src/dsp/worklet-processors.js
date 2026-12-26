@@ -1,4 +1,4 @@
-// v1.0.0996
+// v1.0.0997
 import './processors/clock.js';
 import './processors/seq.js';
 import './processors/adsr.js';
@@ -23,5 +23,5 @@ import './processors/count.js';
 import './processors/lut.js';
 import './processors/matrix.js';
 import './processors/timeline.js';
-import './processors/vm.js?v=996';
-import './processors/reverb.js?v=996';
+import './processors/vm.js?v=997';
+import './processors/reverb.js?v=997';
