@@ -131,7 +131,9 @@ export const REVERB = {
         irOut.gain.value = isIr ? 1.0 : 0.0;
         algOut.gain.value = isIr ? 0.0 : 1.0;
 
-        conv.buffer = AudioHelpers.buildReverbBuffer(ctx, time, space);
+        if (isIr) {
+            conv.buffer = AudioHelpers.buildReverbBuffer(ctx, time, space);
+        }
 
         const w = new AudioWorkletNode(ctx, 'reverb-processor', { numberOfInputs: 1, numberOfOutputs: 1 });
         const pTime = w.parameters.get('time');
@@ -169,6 +171,7 @@ export const REVERB = {
             _time: time,
             _space: space,
             _mode: mode,
+            _irBuilt: isIr,
             clear: () => {
                 try {
                     const curTime = ctx.currentTime;
@@ -210,9 +213,10 @@ export const REVERB = {
             AudioHelpers.set(inst.nodes.algOut.gain, isIr ? 0.0 : 1.0, ctx, 0.02);
         }
 
-        if (mode === 'ir' && (Math.abs(time - inst._time) > 0.05 || Math.abs(space - inst._space) > 0.02)) {
+        if (mode === 'ir' && (!inst._irBuilt || Math.abs(time - inst._time) > 0.05 || Math.abs(space - inst._space) > 0.02)) {
             inst._time = time;
             inst._space = space;
+            inst._irBuilt = true;
             try { inst.nodes.conv.buffer = AudioHelpers.buildReverbBuffer(ctx, time, space); } catch (e) {}
         }
     }

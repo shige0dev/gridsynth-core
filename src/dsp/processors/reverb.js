@@ -52,6 +52,8 @@ export class ReverbProcessor extends AudioWorkletProcessor {
         }));
         this.lfoPhases = [0.0, 0.25, 0.5, 0.75];
         this.lfoRates = [0.65, 0.95, 1.32, 1.78];
+        this.ys = new Float32Array(4);
+        this.combFb = new Float32Array(8);
 
         // Dual-head granular octave-up shifter for shimmer feedback
         this.shimSize = 4096;
@@ -152,6 +154,11 @@ export class ReverbProcessor extends AudioWorkletProcessor {
         const srScale48 = sr / 48000;
 
         if (this.mode === 'fdn') {
+            const blkSizeScale = (0.55 + this.spaceSmooth * 0.75) * srScale44;
+            for (let c = 0; c < 8; c++) {
+                const dS = Math.min(this.combMax - 2, Math.max(16, this.combBase44k[c] * blkSizeScale));
+                this.combFb[c] = Math.min(0.985, Math.pow(0.001, (dS / sr) / timeVal));
+            }
             for (let i = 0; i < out.length; i++) {
                 this.spaceSmooth += (spaceTarget - this.spaceSmooth) * 0.002;
                 const sp = this.spaceSmooth;
@@ -164,9 +171,7 @@ export class ReverbProcessor extends AudioWorkletProcessor {
                     const dSamples = Math.min(this.combMax - 2, Math.max(16, this.combBase44k[c] * sizeScale));
                     const y = this.readLinear(comb.buf, this.combMax, comb.idx, dSamples);
                     comb.lp = y * (1.0 - gDamp) + comb.lp * gDamp;
-
-                    const fb = Math.min(0.985, Math.pow(0.001, (dSamples / sr) / timeVal));
-                    comb.buf[comb.idx] = preOut + comb.lp * fb;
+                    comb.buf[comb.idx] = preOut + comb.lp * this.combFb[c];
                     comb.idx = (comb.idx + 1) % this.combMax;
                     sum += y;
                 }
@@ -180,6 +185,13 @@ export class ReverbProcessor extends AudioWorkletProcessor {
         // 'fb': 4ch Householder modulated feedback network + octave-up shimmer
         const grainSamples = Math.floor(0.065 * sr);
         const invGrain = 1.0 / grainSamples;
+        const blkFbScale = (0.70 + this.spaceSmooth * 0.80) * srScale48;
+        let avgFb = 0;
+        for (let c = 0; c < 4; c++) {
+            avgFb += Math.pow(0.001, ((this.fbBase48k[c] * blkFbScale) / sr) / timeVal);
+        }
+        const fbGain = Math.min(0.975, avgFb * 0.25);
+        const ys = this.ys;
 
         for (let i = 0; i < out.length; i++) {
             this.spaceSmooth += (spaceTarget - this.spaceSmooth) * 0.002;
@@ -190,8 +202,6 @@ export class ReverbProcessor extends AudioWorkletProcessor {
             const sizeScale = (0.70 + sp * 0.80) * srScale48;
             const modDepth = (6.0 + sp * 48.0) * srScale48;
 
-            const ys = [0, 0, 0, 0];
-            let avgFb = 0;
             for (let c = 0; c < 4; c++) {
                 const line = this.fbLines[c];
                 this.lfoPhases[c] += this.lfoRates[c] / sr;
@@ -203,9 +213,7 @@ export class ReverbProcessor extends AudioWorkletProcessor {
                 const y = this.readLinear(line.buf, this.fbMax, line.idx, dSamples);
                 line.lp = y * (1.0 - gDamp) + line.lp * gDamp;
                 ys[c] = line.lp;
-                avgFb += Math.pow(0.001, (baseD / sr) / timeVal);
             }
-            const fbGain = Math.min(0.975, avgFb * 0.25);
 
             // Octave-up shimmer pitch shifter fed from mixed tank output
             const tankMix = (ys[0] + ys[1] + ys[2] + ys[3]) * 0.25;
@@ -213,7 +221,7 @@ export class ReverbProcessor extends AudioWorkletProcessor {
             this.shimPhase = (this.shimPhase + 1) % grainSamples;
             const phA = this.shimPhase;
             const phB = (this.shimPhase + (grainSamples >> 1)) % grainSamples;
-            const wA = 0.5 - 0.5 * Math.cos(2.0 * Math.PI * phA * invGrain);
+            const wA = 1.0 - Math.abs(2.0 * phA * invGrain - 1.0);
             const wB = 1.0 - wA;
 
             // +1 octave = read advances at 2x speed (delay shrinks by 1 sample per sample)
