@@ -51,8 +51,7 @@ export const REVERB = {
             { port: 'cv_in', color: 'bg-yellow-400' }
         ],
         out: [
-            { port: 'wave_out', color: 'bg-blue-500' },
-            { port: 'wave_out_r', color: 'bg-blue-500' }
+            { port: 'wave_out', color: 'bg-blue-500' }
         ]
     }),
     schema: {

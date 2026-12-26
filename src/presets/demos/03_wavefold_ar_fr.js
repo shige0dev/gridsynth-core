@@ -151,7 +151,7 @@ export const preset03 = {
       },
       "connections": [
         { "from": { "moduleId": "REVERB1", "port": "wave_out" }, "to": { "moduleId": "SPK1", "port": "wave_in_l" } },
-        { "from": { "moduleId": "REVERB1", "port": "wave_out_r" }, "to": { "moduleId": "SPK1", "port": "wave_in_r" } },
+        { "from": { "moduleId": "REVERB1", "port": "wave_out" }, "to": { "moduleId": "SPK1", "port": "wave_in_r" } },
         { "from": { "moduleId": "SLIDER4", "port": "cv_out" }, "to": { "moduleId": "REVERB1", "port": "cv_in" } },
         { "from": { "moduleId": "CLK1", "port": "gate_out" }, "to": { "moduleId": "DIST4_2", "port": "gate_in" } },
         { "from": { "moduleId": "CLK1", "port": "gate_out" }, "to": { "moduleId": "DIST4_1", "port": "gate_in" } },

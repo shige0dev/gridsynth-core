@@ -14,7 +14,7 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
 **出力前チェック**:
 1. `slots` は使用スロットのみ。`modules` の全キーと 1 対 1 で一致させる
 2. `type` とポート名は §4 に実在する名前のみ（大小文字厳守）。結線は `"送信元ID:出力ポート > 送信先ID:入力ポート"`（OUT→IN）
-3. 最終音は `SPK1:wave_in_l` と `SPK1:wave_in_r` の**両方**へ（`SPK1:wave_in` と書いても自動展開される）。`REVERB` 使用時は `wave_out → wave_in_l`、`wave_out_r → wave_in_r`
+3. 最終音は `SPK1:wave_in_l` と `SPK1:wave_in_r` の**両方**へ（`SPK1:wave_in` と書いても自動展開される）
 4. `ADSR`/`AR`/`RF` で VCA を開閉するなら、その VCA は **`"level": 0.0`** を明記する
 5. `SEQ8`/`SEQ16` は **`gate_in`** に `CLK:gate_out` を必ず接続。`reset_in` は**未結線＝常時ループ**、**結線＝ワンショット**、**`eos_out > reset_in` 戻し＝ループ**
 6. ピッチのスケール量子化は **`KEY`**（`cv_in→cv_out`）。**`SCALE` は 3D 拡大縮小専用**
@@ -203,7 +203,7 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
   `channels` 2〜4 (2) / `lvl1..4` 0〜1 (1.0) / `mute1..4` bool (false)
 - **DELAY** | IN: `wave_in` | OUT: `wave_out`(Dry+Wet)
   `delayTime` .005〜2.0s または音価文字列 (.3) / `feedback` 0〜.95 (.4) / `mix` 0〜1 (.5)
-- **REVERB** | IN: `wave_in`, `cv_in`(Wet量) | OUT: `wave_out`(L), `wave_out_r`(R)
+- **REVERB** | IN: `wave_in`, `cv_in`(Wet量) | OUT: `wave_out`
   `mode` room|hall|plate|space (space) / `time` .2〜10 (2.8。`decay` ではない) / `damp` 500〜16000 (6500) / `mix` 0〜1 (.45) / `cvDepth` 0〜2 (1.0)
   `cv_in` 結線時: Dry=0.85固定、Wet = `cv_in * cvDepth * 1.4`（`mix` を置換）。
 - **SPK** | IN: `wave_in_l`, `wave_in_r` | OUT: なし ｜ `masterVol` 0〜.5 (.12。推奨 .16〜.35)
@@ -341,7 +341,7 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
         "VCF1:wave_out > VCA1:wave_in",
         "VCA1:wave_out > REVERB1:wave_in",
         "REVERB1:wave_out > SPK1:wave_in_l",
-        "REVERB1:wave_out_r > SPK1:wave_in_r",
+        "REVERB1:wave_out > SPK1:wave_in_r",
         "REVERB1:wave_out > WAVE3D_1:wave_in",
         "WAVE3D_1:obj_out > RENDER1:obj_in",
         "RENDER1:video_out > VFX1:video_in",

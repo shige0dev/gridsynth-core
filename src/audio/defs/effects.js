@@ -87,8 +87,6 @@ export const REVERB = {
     create: (ctx, d, patch) => {
         const inp = ctx.createGain();
         const out = ctx.createGain();
-        const outR = ctx.createGain();
-        const split = ctx.createChannelSplitter(2);
         const dry = ctx.createGain();
         const wet = ctx.createGain();
         const conv = ctx.createConvolver();
@@ -131,13 +129,10 @@ export const REVERB = {
         wet.connect(out);
         cvG.connect(wet.gain);
 
-        out.connect(split);
-        split.connect(outR, 1);
-
         const inst = {
-            nodes: { inp, out, outR, split, dry, wet, conv, hpf, damp, cvG },
+            nodes: { inp, out, dry, wet, conv, hpf, damp, cvG },
             inputs: { wave_in: inp, cv_in: cvG },
-            outputs: { wave_out: out, wave_out_l: out, wave_out_r: outR },
+            outputs: { wave_out: out },
             patch: patch,
             _time: d.time ?? 1.8,
             _mode: d.mode || 'hall',
