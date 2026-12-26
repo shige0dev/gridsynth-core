@@ -472,9 +472,9 @@ export function parsePatch(patchData, cols = 4, userSubpatches = null, errorSink
             if (type === 'CVDELAY') type = 'LAG';
             if (type === 'VM' || type === 'VMOSC' || type === 'VMVCO') type = 'vmVCO';
             const wasAr = (type === 'AR' || type === 'VMAR' || ((type === 'VMENV' || type === 'vmENV') && raw.mode !== 'rf'));
-            const wasRf = (type === 'RF' || type === 'FR' || type === 'VMFR' || ((type === 'VMENV' || type === 'vmENV') && raw.mode === 'rf'));
+            const wasRf = (type === 'RF' || type === 'FR' || type === 'VMFR' || type === 'vmFR' || type === 'VMRF' || ((type === 'VMENV' || type === 'vmENV') && raw.mode === 'rf'));
             if (wasAr) type = 'vmAR';
-            if (wasRf) type = 'vmFR';
+            if (wasRf) type = 'vmRF';
             if (!MODULE_REGISTRY[type] && !isSubModule(type)) {
                 const msg = `モジュール設定エラー: 未知のモジュールタイプ "${type}" (モジュールID: "${id}") を検出したため除去しました。`;
                 console.warn(`[Gridsynth Parse] ${msg}`);

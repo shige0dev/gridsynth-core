@@ -43,7 +43,7 @@ export const MODAL_WIDTHS = {
     // Modulation & Envelopes
     ADSR: 'w-[215px]',
     vmAR: 'w-[210px]',
-    vmFR: 'w-[210px]',
+    vmRF: 'w-[210px]',
     LFO: 'w-[250px]',
 
     // IO & Monitoring

@@ -83,17 +83,13 @@ export class VmEnvProcessor extends AudioWorkletProcessor {
 
     calcRfDurations(cvP1, cvP2, sr) {
         const n1 = Math.max(0.0, Math.min(1.0, this.isP1Patched ? cvP1 : this.p1));
-        const totalSec = n1 <= 0 ? 0.0 : 2.0 * Math.pow(n1, 2.5);
-        if (totalSec <= 0.0) {
-            this.totalSamples = 0;
-            this.riseSamples = 0;
-            this.fallSamples = 0;
-            return;
-        }
-        this.totalSamples = Math.max(2, Math.round(totalSec * sr));
-        const peak = Math.max(0.01, Math.min(0.99, this.isP2Patched ? cvP2 : this.p2));
-        this.riseSamples = Math.max(1, Math.round(this.totalSamples * peak));
-        this.fallSamples = Math.max(1, this.totalSamples - this.riseSamples);
+        const n2 = Math.max(0.0, Math.min(1.0, this.isP2Patched ? cvP2 : this.p2));
+        const scale = Math.pow(20.0, n1);
+        const riseSec = (0.0006 + 0.0494 * n2) * scale;
+        const fallSec = (0.0006 + 0.0494 * (1.0 - n2)) * scale;
+        this.riseSamples = Math.max(1, Math.round(riseSec * sr));
+        this.fallSamples = Math.max(1, Math.round(fallSec * sr));
+        this.totalSamples = this.riseSamples + this.fallSamples;
     }
 
     process(ins, outs) {

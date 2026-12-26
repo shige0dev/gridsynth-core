@@ -4,7 +4,7 @@ import { UIHelpers } from '../../ui/helpers.js';
 const formatP1 = (v, mode) => {
     const n = Math.max(0, Math.min(1, v));
     if (mode === 'rf') {
-        const sec = n <= 0 ? 0 : 2.0 * Math.pow(n, 2.5);
+        const sec = 0.0506 * Math.pow(20.0, n);
         return UIHelpers.formatTime(sec);
     }
     return UIHelpers.formatTime(0.005 * Math.pow(400.0, n));
@@ -13,7 +13,7 @@ const formatP1 = (v, mode) => {
 const formatP2 = (v, mode) => {
     const n = Math.max(0, Math.min(1, v));
     if (mode === 'rf') {
-        return `${Math.round(Math.max(0.01, Math.min(0.99, n)) * 100)}%`;
+        return `${Math.round(n * 100)}%`;
     }
     return UIHelpers.formatTime(0.005 * Math.pow(600.0, n));
 };
@@ -57,8 +57,11 @@ function renderVmEnvSvg(m, mode) {
             </svg>`;
     }
 
-    const peak = Math.max(0.01, Math.min(0.99, p2));
-    const totalW = Math.max(12, W * (0.12 + 0.88 * Math.pow(p1, 1.2)));
+    const scale = Math.pow(20.0, p1);
+    const riseSec = (0.0006 + 0.0494 * p2) * scale;
+    const fallSec = (0.0006 + 0.0494 * (1.0 - p2)) * scale;
+    const peak = riseSec / (riseSec + fallSec);
+    const totalW = Math.max(12, W * (0.15 + 0.85 * p1));
     const wRise = totalW * peak;
     const wFall = totalW - wRise;
     for (let i = 1; i <= N; i++) {
@@ -215,8 +218,8 @@ export const vmAR = createVmEnvDef({
     hasGateOut: false
 });
 
-export const vmFR = createVmEnvDef({
-    type: 'vmFR',
+export const vmRF = createVmEnvDef({
+    type: 'vmRF',
     mode: 'rf',
     defaultCurve: 'lin',
     defaultP1: 0.40,
@@ -228,4 +231,4 @@ export const vmFR = createVmEnvDef({
     hasGateOut: true
 });
 
-export const vmenvDefs = { vmAR, vmFR };
+export const vmenvDefs = { vmAR, vmRF };

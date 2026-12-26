@@ -67,6 +67,6 @@ function createVmEnvAudio(fixedMode, defaultCurve) {
 }
 
 export const vmAR = createVmEnvAudio('ar', 'exp');
-export const vmFR = createVmEnvAudio('rf', 'lin');
+export const vmRF = createVmEnvAudio('rf', 'lin');
 
-export const vmenvAudioDefs = { vmAR, vmFR };
+export const vmenvAudioDefs = { vmAR, vmRF };
