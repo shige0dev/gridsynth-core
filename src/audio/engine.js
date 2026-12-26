@@ -1,4 +1,4 @@
-iTECport { AUDIO_REGISTRY } from './registry.js';
+import { AUDIO_REGISTRY } from './registry.js';
 import { AudioHelpers } from './helpers.js';
 import { parseConn, normalizeSubPort, PORT_ALIASES } from '../core/utils.js';
 
@@ -30,7 +30,7 @@ export class SynthEngine {
 
             if (this.ctx.audioWorklet) {
                 try {
-                    const workletUrl = new URL('../dsp/worklet-processors.js?v=999', import.meta.url).href;
+                    const workletUrl = new URL('../dsp/worklet-processors.js?v=1000', import.meta.url).href;
                     await this.ctx.audioWorklet.addModule(workletUrl);
                     this.audioWorkletReady = true;
                 } catch (e) {
