@@ -62,6 +62,10 @@ export class InteractionManager {
             clearTimeout(this._rowLpTimer);
             this._rowLpTimer = null;
         }
+        if (this._dividerLpTimer) {
+            clearTimeout(this._dividerLpTimer);
+            this._dividerLpTimer = null;
+        }
         if (this._copyTimer) {
             clearTimeout(this._copyTimer);
             this._copyTimer = null;
@@ -201,6 +205,10 @@ export class InteractionManager {
             clearTimeout(this._rowLpTimer);
             this._rowLpTimer = null;
         }
+        if (this._dividerLpTimer) {
+            clearTimeout(this._dividerLpTimer);
+            this._dividerLpTimer = null;
+        }
         if (targetRow === null || targetRow === undefined || targetRow < 0 || targetRow >= this.ui.ROWS) return;
 
         this._rowLpTimer = setTimeout(() => {
@@ -217,6 +225,45 @@ export class InteractionManager {
             this.rowLongPressed = true;
             this._justLongPressedTimestamp = Date.now();
             this.rowManager?.startRowDragFromModule(targetRow, clientY);
+        }, delay);
+    }
+
+    _findGapBoundaryRow(clientY) {
+        let bestRow = null;
+        let bestDist = Infinity;
+        for (let r = 0; r < this.ui.ROWS - 1; r++) {
+            const rowEl = this.ui.rows?.[r];
+            const nextEl = this.ui.rows?.[r + 1];
+            if (!rowEl || !nextEl) continue;
+            const rRect = rowEl.getBoundingClientRect();
+            const nRect = nextEl.getBoundingClientRect();
+            const gapY = (rRect.bottom + nRect.top) * 0.5;
+            const dist = Math.abs(clientY - gapY);
+            if (dist <= 9 && dist < bestDist) {
+                bestDist = dist;
+                bestRow = r;
+            }
+        }
+        return bestRow;
+    }
+
+    _startDividerLongPress(rowIdx, delay = 450) {
+        if (this._dividerLpTimer) {
+            clearTimeout(this._dividerLpTimer);
+            this._dividerLpTimer = null;
+        }
+        if (rowIdx === null || rowIdx === undefined || rowIdx < 0 || rowIdx >= this.ui.ROWS - 1) return;
+
+        this._dividerLpTimer = setTimeout(() => {
+            this._dividerLpTimer = null;
+            if (this.isDragging) return;
+            this._justLongPressedTimestamp = Date.now();
+            this.ui.saveHistory();
+            const added = this.ui.toggleRowDivider(rowIdx);
+            if (navigator.vibrate) {
+                try { navigator.vibrate(30); } catch (_) {}
+            }
+            this.ui.showToast(added ? `行 ${rowIdx + 1} の下に区切り線を追加` : `行 ${rowIdx + 1} の区切り線を削除`, 1100);
         }, delay);
     }
 
@@ -544,6 +591,12 @@ export class InteractionManager {
                 this.updateSelectionClasses();
             }
 
+            const gapRow = this._findGapBoundaryRow(e.clientY);
+            if (gapRow !== null) {
+                this._startDividerLongPress(gapRow, 450);
+                return;
+            }
+
             if (rowEl) {
                 const targetRow = parseInt(rowEl.dataset.row, 10);
                 if (!isNaN(targetRow)) {
@@ -575,6 +628,10 @@ export class InteractionManager {
             if (this._lpTimer && distSq > 144) {
                 clearTimeout(this._lpTimer);
                 this._lpTimer = null;
+            }
+            if (this._dividerLpTimer && distSq > 144) {
+                clearTimeout(this._dividerLpTimer);
+                this._dividerLpTimer = null;
             }
             if (this._rowLpTimer) {
                 const s2dx = this._stage2X !== undefined ? e.clientX - this._stage2X : dx;

@@ -232,6 +232,38 @@ export class UIController {
         for (let i = 0; i < this.TOTAL_SLOTS; i++) this.renderCell(i, true);
         if (typeof lucide !== 'undefined') lucide.createIcons();
         this.updatePortHighlight();
+        this.updateRowDividers();
+    }
+
+    updateRowDividers() {
+        const curPage = this.pageManager?.currentPageData;
+        const dividers = Array.isArray(curPage?.rowDividers) ? curPage.rowDividers : [];
+        for (let r = 0; r < this.ROWS; r++) {
+            this.rows[r]?.classList.toggle('has-row-divider', dividers.includes(r));
+        }
+    }
+
+    toggleRowDivider(rowIdx) {
+        if (rowIdx === null || rowIdx === undefined || rowIdx < 0 || rowIdx >= this.ROWS - 1) return false;
+        const curPage = this.pageManager?.currentPageData;
+        if (!curPage) return false;
+        const list = Array.isArray(curPage.rowDividers) ? [...curPage.rowDividers] : [];
+        const idx = list.indexOf(rowIdx);
+        let added = false;
+        if (idx >= 0) {
+            list.splice(idx, 1);
+        } else {
+            list.push(rowIdx);
+            list.sort((a, b) => a - b);
+            added = true;
+        }
+        if (list.length > 0) {
+            curPage.rowDividers = list;
+        } else {
+            delete curPage.rowDividers;
+        }
+        this.updateRowDividers();
+        return added;
     }
 
     collectLiveStates() {

@@ -125,6 +125,19 @@ body {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
 }
 
+.grid-row.has-row-divider::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.2), rgba(56, 189, 248, 0.8) 12%, rgba(56, 189, 248, 0.8) 88%, rgba(56, 189, 248, 0.2));
+    border-radius: 9999px;
+    pointer-events: none;
+    z-index: 15;
+}
+
 .bg-grid {
     background-image: none !important;
 }
