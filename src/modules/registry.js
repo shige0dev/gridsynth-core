@@ -23,8 +23,7 @@ import { dist4Defs } from './defs/dist4.js';
 import { patDefs } from './defs/pat.js';
 import { markovDefs } from './defs/markov.js';
 import { fmDefs } from './defs/fm.js';
-import { rfDefs } from './defs/rf.js';
-import { arDefs } from './defs/ar.js';
+import { vmenvDefs } from './defs/vmenv.js';
 import { waveDefs } from './defs/wave.js';
 import { padDefs } from './defs/pad.js';
 import { countDefs } from './defs/count.js';
@@ -69,8 +68,7 @@ export const MODULE_REGISTRY = {
     ...patDefs,
     ...markovDefs,
     ...fmDefs,
-    ...rfDefs,
-    ...arDefs,
+    ...vmenvDefs,
     ...waveDefs,
     ...padDefs,
     ...countDefs,

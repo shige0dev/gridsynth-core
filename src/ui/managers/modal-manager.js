@@ -28,7 +28,7 @@ export const MODAL_WIDTHS = {
 
     // Sound Generation & Processing
     VCO: 'w-[235px]',
-    VM: 'w-[240px]',
+    VMOSC: 'w-[240px]',
     NOISE: 'w-[185px]',
     VCF: 'w-[210px]',
     FOLD: 'w-[220px]',
@@ -42,8 +42,7 @@ export const MODAL_WIDTHS = {
 
     // Modulation & Envelopes
     ADSR: 'w-[215px]',
-    RF: 'w-[210px]',
-    AR: 'w-[210px]',
+    VMENV: 'w-[210px]',
     LFO: 'w-[250px]',
 
     // IO & Monitoring

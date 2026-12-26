@@ -470,6 +470,10 @@ export function parsePatch(patchData, cols = 4, userSubpatches = null, errorSink
             if (type === 'THROUGH') type = 'SWITCH';
             if (type === 'TILT') type = 'GSENSOR';
             if (type === 'CVDELAY') type = 'LAG';
+            if (type === 'VM') type = 'VMOSC';
+            const wasAr = (type === 'AR');
+            const wasRf = (type === 'RF');
+            if (wasAr || wasRf) type = 'VMENV';
             if (!MODULE_REGISTRY[type] && !isSubModule(type)) {
                 const msg = `モジュール設定エラー: 未知のモジュールタイプ "${type}" (モジュールID: "${id}") を検出したため除去しました。`;
                 console.warn(`[Gridsynth Parse] ${msg}`);
@@ -483,6 +487,32 @@ export function parsePatch(patchData, cols = 4, userSubpatches = null, errorSink
                 col: slotIdx % cols,
                 row: Math.floor(slotIdx / cols)
             });
+            if (wasAr) {
+                mod.mode = 'ar';
+                mod.curve = 'exp';
+                if (raw.attack !== undefined) {
+                    const sec = Math.max(0.005, Math.min(2.0, Number(raw.attack) || 0.05));
+                    mod.p1 = Math.log(sec / 0.005) / Math.log(400.0);
+                    delete mod.attack;
+                }
+                if (raw.release !== undefined) {
+                    const sec = Math.max(0.005, Math.min(3.0, Number(raw.release) || 0.2));
+                    mod.p2 = Math.log(sec / 0.005) / Math.log(600.0);
+                    delete mod.release;
+                }
+            } else if (wasRf) {
+                mod.mode = 'rf';
+                mod.curve = 'lin';
+                if (raw.time !== undefined) {
+                    const sec = Math.max(0.0, Math.min(2.0, Number(raw.time) || 0.2));
+                    mod.p1 = sec <= 0 ? 0 : Math.pow(sec / 2.0, 1 / 2.5);
+                    delete mod.time;
+                }
+                if (raw.peak !== undefined) {
+                    mod.p2 = Math.max(0.01, Math.min(0.99, Number(raw.peak) || 0.5));
+                    delete mod.peak;
+                }
+            }
             MODULE_REGISTRY[type]?.onNormalize?.(mod);
             if ((type === 'SEQ8' || type === 'SEQ16') && Array.isArray(mod.steps)) {
                 mod.steps.forEach(st => {

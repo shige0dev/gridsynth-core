@@ -1,7 +1,7 @@
-HNO/ src/dsp/processors/vm.js
-// VM - Volca Modular style Triangle-core Dual Oscillator + Linear/TZFM + Morphing Wavetable
+// src/dsp/processors/vm.js
+// VMOSC - Volca Modular style Triangle-core Dual Oscillator + Linear/TZFM + Morphing Wavetable
 import { getSR } from './common.js';
-import { evalVmWavetable, evalTriWave } from '../vm-wavetable.js?v=1000';
+import { evalVmWavetable, evalTriWave } from '../vm-wavetable.js?v=1001';
 
 export class VmProcessor extends AudioWorkletProcessor {
     constructor() {

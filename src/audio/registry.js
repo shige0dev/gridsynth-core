@@ -23,8 +23,7 @@ import { dist4AudioDefs } from './defs/dist4.js';
 import { patAudioDefs } from './defs/pat.js';
 import { markovAudioDefs } from './defs/markov.js';
 import { fmAudioDefs } from './defs/fm.js';
-import { rfAudioDefs } from './defs/rf.js';
-import { arAudioDefs } from './defs/ar.js';
+import { vmenvAudioDefs } from './defs/vmenv.js';
 import { waveAudioDefs } from './defs/wave.js';
 import { padAudioDefs } from './defs/pad.js';
 import { countAudioDefs } from './defs/count.js';
@@ -69,8 +68,7 @@ export const AUDIO_REGISTRY = {
     ...patAudioDefs,
     ...markovAudioDefs,
     ...fmAudioDefs,
-    ...rfAudioDefs,
-    ...arAudioDefs,
+    ...vmenvAudioDefs,
     ...waveAudioDefs,
     ...padAudioDefs,
     ...countAudioDefs,

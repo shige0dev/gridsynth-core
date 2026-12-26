@@ -111,10 +111,10 @@ const VM_SCHEMA = {
     }
 };
 
-export const VM = {
+export const VMOSC = {
     color: 'emerald',
     defaults: () => ({
-        type: 'VM',
+        type: 'VMOSC',
         quantize: true,
         freq: 220,
         fold: 0.0,
@@ -234,4 +234,4 @@ export const VM = {
     }
 };
 
-export const vmDefs = { VM };
+export const vmDefs = { VMOSC };
