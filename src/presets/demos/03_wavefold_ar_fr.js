@@ -109,7 +109,7 @@ export const preset03 = {
         "VALUE8": {
           "type": "VALUE",
           "label": "RATIO",
-          "val": 0.77,
+          "val": 0,
           "min": -2,
           "max": 2,
           "def": 0,
