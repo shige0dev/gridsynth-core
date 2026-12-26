@@ -1,7 +1,7 @@
-export const APP_VERSION = 'v1.0.0988';
+export const APP_VERSION = 'v1.0.0989';
 
-import { SynthEngine } from './audio/engine.js?v=988';
-import { UIController } from './ui/controller.js?v=988';
+import { SynthEngine } from './audio/engine.js?v=989';
+import { UIController } from './ui/controller.js?v=989';
 import { initExternalAPI } from './core/api.js';
 
 function applyDeviceMode() {
@@ -48,6 +48,8 @@ if (document.readyState === 'loading') {
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+            .then((reg) => { reg.update().catch(() => {}); })
+            .catch(() => {});
     });
 }

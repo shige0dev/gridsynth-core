@@ -30,7 +30,7 @@ export const AudioHelpers = {
         };
         Object.values(nodes).forEach(cleanItem);
     },
-    buildReverbBuffer: (ctx, dur, mode = 'hall') => {
+    buildReverbBuffer: (ctx, dur, space = 0.5) => {
         const sr = ctx.sampleRate;
         const clampedDur = Math.max(0.1, Math.min(dur, 10.0));
         const len = Math.max(128, Math.floor(sr * clampedDur));
@@ -38,12 +38,17 @@ export const AudioHelpers = {
         const l = b.getChannelData(0);
         const r = b.getChannelData(1);
 
+        const sp = Math.max(0, Math.min(1, Number.isFinite(space) ? space : 0.5));
         const cfg = {
-            room:  { dec: 4.2, preMs: 6,  attMs: 4,  width: 1.2,  erGain: 0.55, tailGain: 0.9,  modDepth: 0.04, lpAlpha: 0.55 },
-            hall:  { dec: 2.5, preMs: 16, attMs: 18, width: 1.45, erGain: 0.48, tailGain: 1.05, modDepth: 0.09, lpAlpha: 0.45 },
-            plate: { dec: 2.0, preMs: 4,  attMs: 5,  width: 1.4,  erGain: 0.50, tailGain: 1.05, modDepth: 0.06, lpAlpha: 0.65 },
-            space: { dec: 1.25, preMs: 24, attMs: 55, width: 1.75, erGain: 0.42, tailGain: 1.2, modDepth: 0.14, lpAlpha: 0.38 }
-        }[mode] ?? { dec: 2.5, preMs: 16, attMs: 18, width: 1.45, erGain: 0.48, tailGain: 1.05, modDepth: 0.09, lpAlpha: 0.45 };
+            dec: 4.2 - sp * 2.95,
+            preMs: 4 + sp * 22,
+            attMs: 4 + sp * 52,
+            width: 1.2 + sp * 0.55,
+            erGain: 0.56 - sp * 0.16,
+            tailGain: 0.9 + sp * 0.3,
+            modDepth: 0.04 + sp * 0.10,
+            lpAlpha: 0.60 - sp * 0.22
+        };
 
         // 1. Asymmetric Stereo Early Reflections (Haas effect for instant spatial width)
         const tapsL = [

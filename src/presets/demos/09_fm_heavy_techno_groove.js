@@ -199,9 +199,10 @@ export const preset09 = {
           "type": "REVERB",
           "time": 2.8,
           "damp": 3800,
+          "space": 0.45,
           "mix": 0.3,
           "cvDepth": 1,
-          "mode": "hall"
+          "mode": "fdn"
         },
         "SEQ16_2": {
           "type": "SEQ16",

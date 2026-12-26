@@ -44,7 +44,7 @@ export const LAG = {
 
 export const REVERB = {
     color: 'violet',
-    defaults: () => ({ type: 'REVERB', time: 2.8, damp: 6500, mix: 0.45, cvDepth: 1.0, mode: 'space' }),
+    defaults: () => ({ type: 'REVERB', time: 2.8, damp: 6500, space: 0.5, mix: 0.45, cvDepth: 1.0, mode: 'fdn' }),
     ports: () => ({
         in: [
             { port: 'wave_in', color: 'bg-blue-500' },
@@ -56,15 +56,19 @@ export const REVERB = {
     }),
     schema: {
         color: 'violet',
-        groups: [{ key: 'mode', label: 'Mode', cols: 4, options: [{ val: 'room', label: 'ROOM' }, { val: 'hall', label: 'HALL' }, { val: 'plate', label: 'PLATE' }, { val: 'space', label: 'SPACE' }] }],
+        groups: [{ key: 'mode', label: 'Engine', cols: 3, options: [{ val: 'ir', label: 'IR' }, { val: 'fdn', label: 'FDN' }, { val: 'fb', label: 'FB' }] }],
         sliders: [
             { key: 'time', label: 'TIME', min: 0.2, max: 10.0, step: 0.1, default: 2.8, unit: 's', format: v => v.toFixed(1) + 's' },
             { key: 'damp', label: 'DAMP', min: 500, max: 16000, step: 100, default: 6500, unit: 'hz', format: v => (v>=1000?`${(v/1000).toFixed(1)}k`:Math.round(v))+'hz' },
+            { key: 'space', label: 'SPACE', min: 0, max: 1.0, step: 0.01, default: 0.5, unit: '%', format: v => Math.round(v * 100) + '%' },
             { key: 'mix', label: 'MIX', min: 0, max: 1.0, step: 0.02, default: 0.45, unit: 'wet', cvPort: 'cv_in', patchedVal: 0, patchedText: 'EXT', format: v => v.toFixed(2) },
             { key: 'cvDepth', label: 'CV MOD', min: 0, max: 2.0, step: 0.05, default: 1.0, unit: 'depth', color: 'amber', requirePort: 'cv_in', format: v => v.toFixed(2) }
         ]
     },
-    renderGrid: (m) => `<div class="flex flex-col items-center justify-center leading-none gap-0.5 pointer-events-none text-cyan-400"><span class="text-[8px] font-bold uppercase">${m.mode||'HALL'}</span><span class="text-[13px] font-mono font-bold">${(m.time??1.8).toFixed(1)}s</span></div>`
+    renderGrid: (m) => {
+        const modeLabel = (m.mode === 'fdn' || m.mode === 'fb' || m.mode === 'ir') ? m.mode.toUpperCase() : 'IR';
+        return `<div class="flex flex-col items-center justify-center leading-none gap-0.5 pointer-events-none text-cyan-400"><span class="text-[8px] font-bold uppercase">${modeLabel}</span><span class="text-[13px] font-mono font-bold">${(m.time??2.8).toFixed(1)}s</span></div>`;
+    }
 };
 
 export const effectsDefs = {

@@ -99,8 +99,9 @@ export const preset12 = {
           "type": "REVERB",
           "time": 1.6,
           "damp": 4500,
+          "space": 0.5,
           "mix": 0.24,
-          "mode": "hall"
+          "mode": "fdn"
         },
         "SCOPE1": {
           "type": "SCOPE",

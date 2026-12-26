@@ -204,7 +204,7 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
 - **DELAY** | IN: `wave_in` | OUT: `wave_out`(Dry+Wet)
   `delayTime` .005〜2.0s または音価文字列 (.3) / `feedback` 0〜.95 (.4) / `mix` 0〜1 (.5)
 - **REVERB** | IN: `wave_in`, `cv_in`(Wet量) | OUT: `wave_out`
-  `mode` room|hall|plate|space (space) / `time` .2〜10 (2.8。`decay` ではない) / `damp` 500〜16000 (6500) / `mix` 0〜1 (.45) / `cvDepth` 0〜2 (1.0)
+  `mode` ir|fdn|fb (fdn) / `time` .2〜10 (2.8。`decay` ではない) / `damp` 500〜16000 (6500) / `space` 0〜1 (.5) / `mix` 0〜1 (.45) / `cvDepth` 0〜2 (1.0)
   `cv_in` 結線時: Dry=0.85固定、Wet = `cv_in * cvDepth * 1.4`（`mix` を置換）。
 - **SPK** | IN: `wave_in_l`, `wave_in_r` | OUT: なし ｜ `masterVol` 0〜.5 (.12。推奨 .16〜.35)
 - **SCOPE** | IN: `cv_in`, `gate_in` | OUT: なし ｜ `timeSpan` .001|.005|.01|.02|.05|.1|.25|.5|1|2|5 (1.0) / `vRange` .5|1|2|5|10|20 (2.0) / `trigMode` free|auto (free)
@@ -324,7 +324,7 @@ Gridsynth = ブラウザ上の 4列×32行モジュラーシンセ＆3Dビジュ
         "VCF1": { "type": "VCF", "filterType": "lowpass", "cutoff": 900, "q": 5.0, "modDepth": 2400 },
         "ADSR1": { "type": "ADSR", "attack": 0.005, "decay": 0.18, "sustain": 0.25, "release": 0.25 },
         "VCA1": { "type": "VCA", "level": 0.0, "cvDepth": 1.0 },
-        "REVERB1": { "type": "REVERB", "mode": "space", "time": 3.8, "damp": 7500, "mix": 0.42 },
+        "REVERB1": { "type": "REVERB", "mode": "fb", "time": 3.8, "damp": 7500, "space": 0.75, "mix": 0.42 },
         "SPK1": { "type": "SPK", "masterVol": 0.18 },
         "WAVE3D_1": { "type": "WAVE3D", "sourceMode": "spec", "style": "ribbon", "slices": 44, "cols": 64, "gain": 2.2, "glow": 0.85, "color": "#38bdf8" },
         "RENDER1": { "type": "RENDER", "camX": 0.0, "camY": 2.1, "camZ": 6.2, "targetY": -0.2, "fov": 45 },
