@@ -45,8 +45,8 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399', modPhaseOffset = 0.2
         if (i === 0) c.moveTo(px, py);
         else c.lineTo(px, py);
 
-        // Integrate carrier phase with Volca Modular style non-through-zero fixed-Hz linear FM (A-taper curve: mod^2 * 75 Hz)
-        const instCarFreq = Math.max(0.0, carFreq + (mod * mod) * 75.0 * modVal);
+        // Integrate carrier phase with hybrid pitch-scaled + fixed-Hz linear FM (A-taper)
+        const instCarFreq = Math.max(0.0, carFreq + (mod * mod) * (0.62 * carFreq + 15.0) * modVal);
         pCar += (cycles * (instCarFreq / carFreq)) / samples;
         pCar -= Math.floor(pCar);
     }
