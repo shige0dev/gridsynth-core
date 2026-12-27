@@ -31,7 +31,7 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399', modPhaseOffset = 0.2
     c.beginPath();
 
     const samples = Math.max(64, Math.min(480, W * cycles));
-    const fmDev = (mod * mod) * (0.62 * carFreq + 15.0);
+    const fmDev = (mod * mod) * (2.48 * carFreq + 60.0);
     let pCar = 0.0;
     for (let i = 0; i <= samples; i++) {
         const t = i / samples;
@@ -106,7 +106,7 @@ const VM_SCHEMA = {
             {
                 key: 'mod',
                 label: 'MOD',
-                min: 0.0, max: 2.0, step: 0.001, default: 0.0,
+                min: 0.0, max: 1.0, step: 0.001, default: 0.0,
                 unit: '',
                 cvPort: 'mod_cv',
                 patchedText: 'CV MOD',

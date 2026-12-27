@@ -1,7 +1,7 @@
 // src/dsp/processors/vm.js
 // vmVCO - Volca Modular style Triangle-core Dual Oscillator + Linear FM + Morphing Wavetable
 import { getSR } from './common.js';
-import { evalVmWavetable, evalTriWave } from '../vm-wavetable.js?v=1040';
+import { evalVmWavetable, evalTriWave } from '../vm-wavetable.js?v=1041';
 
 export class VmProcessor extends AudioWorkletProcessor {
     constructor() {
@@ -31,7 +31,7 @@ export class VmProcessor extends AudioWorkletProcessor {
                 this.hasRatioCv = !!d.hasRatioCv;
                 if (d.freq !== undefined) this.freq = Math.max(10.0, Math.min(8000.0, Number(d.freq) || 220.0));
                 if (d.ratio !== undefined) this.ratio = Math.max(0.25, Math.min(4.0, Number(d.ratio) || 2.0));
-                if (d.mod !== undefined) this.mod = Math.max(0.0, Math.min(2.0, Number(d.mod) || 0.0));
+                if (d.mod !== undefined) this.mod = Math.max(0.0, Math.min(1.0, Number(d.mod) || 0.0));
                 if (d.fold !== undefined) this.fold = Math.max(0.0, Math.min(1.0, Number(d.fold) || 0.0));
             } else if (d.type === 'RESET') {
                 this.phaseCar = 0.0;
@@ -70,7 +70,7 @@ export class VmProcessor extends AudioWorkletProcessor {
             const modFreq = Math.max(0.5, carFreq * ratio);
 
             const modDepth = this.hasModCv
-                ? Math.max(0.0, Math.min(2.0, modCvIn ? modCvIn[i] : 0.0))
+                ? Math.max(0.0, Math.min(1.0, modCvIn ? modCvIn[i] : 0.0))
                 : this.mod;
 
             const foldGain = this.hasFoldCv
@@ -82,7 +82,7 @@ export class VmProcessor extends AudioWorkletProcessor {
             repMod = modDepth;
             repFold = foldGain;
 
-            const fmDev = (modDepth * modDepth) * (0.62 * carFreq + 15.0);
+            const fmDev = (modDepth * modDepth) * (2.48 * carFreq + 60.0);
             const modStep = modFreq * dtHalf;
 
             let sumWave = 0.0;
