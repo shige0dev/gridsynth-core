@@ -26,22 +26,16 @@ const renderDualCanvases = (cell, modal, cellSel, modalSel, drawFn) => {
 // -------------------------------------------------------------
 // 1. Single-Channel Oscilloscope Canvas
 // -------------------------------------------------------------
-const drawScopeCanvas = (ctx2d, w, h, data, m, isModal = false) => {
-    ctx2d.clearRect(0, 0, w, h);
-
-    UIHelpers.drawGraticule(ctx2d, w, h, { isModal, cols: 10, rows: 8 });
-
-    const vR = m.vRange || 2.0;
+const getScopeTriggerStart = (data, trigMode) => {
     const b1 = data?.buf1;
-    if (!b1) return;
+    if (!b1) return 0;
     const len = b1.length;
     const isExtTrig = Boolean(data?.hasTrig);
     const trg = isExtTrig ? (data?.trigBuf || b1) : b1;
 
     // Trigger offset search (auto trigger on rising zero-crossing or pulse edge)
     let startIdx = 0;
-    const isAuto = (m.trigMode || 'free') === 'auto';
-    if (isAuto && trg && len > 128) {
+    if ((trigMode || 'free') === 'auto' && trg && len > 128) {
         const searchLimit = Math.min(128, len - 256);
         let minVal = trg[0], maxVal = trg[0];
         for (let i = 1; i < searchLimit + 64; i++) {
@@ -50,8 +44,6 @@ const drawScopeCanvas = (ctx2d, w, h, data, m, isModal = false) => {
         }
         const span = maxVal - minVal;
         if (span > 0.05) {
-            // Determine threshold:
-            // If zero-crossing exists within the range, use 0.0; otherwise midpoint
             const thresh = (minVal < -0.02 && maxVal > 0.02) ? 0.0 : (minVal + maxVal) * 0.5;
             for (let i = 0; i < searchLimit; i++) {
                 if (trg[i] < thresh && trg[i + 1] >= thresh) {
@@ -61,21 +53,46 @@ const drawScopeCanvas = (ctx2d, w, h, data, m, isModal = false) => {
             }
         }
     }
+    return startIdx;
+};
 
-    // Fixed display points: 384 points (invariant horizontal timebase, prevents stretching on trigger shift)
-    const displayPts = Math.min(384, len - startIdx);
+const drawScopeTrace = (ctx2d, w, h, buf, startIdx, displayPts, vR, color, lineWidth) => {
+    if (!buf || displayPts < 2) return;
     const sW = w / Math.max(1, displayPts - 1);
-
-    // Single-trace waveform (Cyan)
-    ctx2d.lineWidth = isModal ? 1.8 : 1.4;
-    ctx2d.strokeStyle = '#22d3ee';
+    ctx2d.lineWidth = lineWidth;
+    ctx2d.strokeStyle = color;
     ctx2d.beginPath();
     for (let i = 0; i < displayPts; i++) {
-        const idx = startIdx + i;
-        const y = Math.max(1, Math.min(h - 1, (h / 2) - ((b1[idx] / vR) * (h * 0.44))));
+        const y = Math.max(1, Math.min(h - 1, (h / 2) - ((buf[startIdx + i] / vR) * (h * 0.44))));
         i === 0 ? ctx2d.moveTo(i * sW, y) : ctx2d.lineTo(i * sW, y);
     }
     ctx2d.stroke();
+};
+
+const drawScopeCanvas = (ctx2d, w, h, data, m, isModal = false) => {
+    ctx2d.clearRect(0, 0, w, h);
+
+    UIHelpers.drawGraticule(ctx2d, w, h, { isModal, cols: 10, rows: 8 });
+
+    const vR = m.vRange || 2.0;
+    const activeData = (m._frozen && m._frozenData) ? m._frozenData : data;
+    const b1 = activeData?.buf1;
+    if (!b1) return;
+
+    const startIdx = getScopeTriggerStart(activeData, m.trigMode);
+    const displayPts = Math.min(384, b1.length - startIdx);
+
+    // Single-trace waveform (Cyan)
+    drawScopeTrace(ctx2d, w, h, b1, startIdx, displayPts, vR, '#22d3ee', isModal ? 1.8 : 1.4);
+
+    if (isModal && m._frozen) {
+        ctx2d.save();
+        ctx2d.font = 'bold 9px ui-monospace, monospace';
+        ctx2d.textAlign = 'right';
+        ctx2d.fillStyle = '#fbbf24';
+        ctx2d.fillText('SNAP', w - 6, 12);
+        ctx2d.restore();
+    }
 };
 
 export const SCOPE = {
@@ -98,19 +115,45 @@ export const SCOPE = {
         </div>`,
     updateLive: (cell, data, isP, modal, m) => {
         if (!data || !m) return;
+        if (!m._frozen && data.buf1) {
+            const len = data.buf1.length;
+            if (!m._lastData || m._lastData.buf1.length !== len) {
+                m._lastData = {
+                    buf1: new Float32Array(len),
+                    trigBuf: data.trigBuf ? new Float32Array(data.trigBuf.length) : null,
+                    hasTrig: Boolean(data.hasTrig)
+                };
+            }
+            m._lastData.buf1.set(data.buf1);
+            if (data.trigBuf) {
+                if (!m._lastData.trigBuf || m._lastData.trigBuf.length !== data.trigBuf.length) {
+                    m._lastData.trigBuf = new Float32Array(data.trigBuf.length);
+                }
+                m._lastData.trigBuf.set(data.trigBuf);
+            } else {
+                m._lastData.trigBuf = null;
+            }
+            m._lastData.hasTrig = Boolean(data.hasTrig);
+        }
         renderDualCanvases(cell, modal, '.scope-canvas', '#scope-modal-canvas', (c, w, h, isM) => drawScopeCanvas(c, w, h, data, m, isM));
     },
     renderModal: (m) => {
         const curT = m.timeSpan || 1.0;
         const curV = m.vRange || 2.0;
         const curTrig = m.trigMode || 'free';
+        const isFrozen = Boolean(m._frozen);
 
         return `
             <div class="space-y-1.5 select-none w-full">
                 <div class="h-5 flex items-center justify-between gap-1 pb-1 border-b border-slate-800 select-none">
-                    <button id="scope-trig-toggle" class="h-4 px-2 rounded text-[8px] font-bold border leading-none inline-flex items-center justify-center transition-colors ${curTrig === 'auto' ? 'bg-amber-950 text-amber-300 border-amber-600/70 shadow-sm shadow-amber-500/30' : 'bg-slate-800 text-slate-400 border-slate-700'}" title="トリガー同期切替 (PIN6)">
-                        TRIG: ${curTrig.toUpperCase()}
-                    </button>
+                    <div class="flex items-center gap-1">
+                        <button id="scope-trig-toggle" class="h-4 px-2 rounded text-[8px] font-bold border leading-none inline-flex items-center justify-center transition-colors ${curTrig === 'auto' ? 'bg-amber-950 text-amber-300 border-amber-600/70 shadow-sm shadow-amber-500/30' : 'bg-slate-800 text-slate-400 border-slate-700'}" title="トリガー同期切替 (PIN6)">
+                            TRIG: ${curTrig.toUpperCase()}
+                        </button>
+                        <button id="scope-snap-toggle" class="h-4 px-2 rounded text-[8px] font-bold border leading-none inline-flex items-center justify-center transition-colors ${isFrozen ? 'bg-amber-950 text-amber-300 border-amber-600/70 shadow-sm shadow-amber-500/30' : 'bg-slate-800 text-slate-400 border-slate-700'}" title="画面更新を停止 (スナップショット)">
+                            SNAP
+                        </button>
+                    </div>
                     <div class="flex items-center gap-2">
                         <div class="flex items-center gap-1">
                             <span class="text-[8px] text-slate-400 font-bold uppercase tracking-tight">V/DIV:</span>
@@ -133,12 +176,33 @@ export const SCOPE = {
     },
     bindEvents: (m, ctx, cb) => {
         const root = ctx?.getDialogElement ? (ctx.getDialogElement() || document) : document;
+        const redrawModal = () => {
+            const r = ctx?.getDialogElement ? (ctx.getDialogElement() || document) : document;
+            const cvs = r.querySelector('#scope-modal-canvas');
+            const src = (m._frozen && m._frozenData) ? m._frozenData : m._lastData;
+            if (cvs && src) {
+                drawScopeCanvas(cvs.getContext('2d'), cvs.width, cvs.height, src, m, true);
+            }
+        };
         bindStepPair('scope-t-down', 'scope-t-up', SCOPE.T_STEPS, m, 'timeSpan', 1.0, ctx, cb);
         bindStepPair('scope-v-down', 'scope-v-up', SCOPE.V_STEPS, m, 'vRange', 2.0, ctx, cb);
         root.querySelector('#scope-trig-toggle')?.addEventListener('click', () => {
             m.trigMode = (m.trigMode || 'free') === 'auto' ? 'free' : 'auto';
             ctx.reRenderModal();
+            redrawModal();
             cb();
+        });
+        root.querySelector('#scope-snap-toggle')?.addEventListener('click', () => {
+            m._frozen = !m._frozen;
+            if (m._frozen && m._lastData?.buf1) {
+                m._frozenData = {
+                    buf1: new Float32Array(m._lastData.buf1),
+                    trigBuf: m._lastData.trigBuf ? new Float32Array(m._lastData.trigBuf) : null,
+                    hasTrig: Boolean(m._lastData.hasTrig)
+                };
+            }
+            ctx.reRenderModal();
+            redrawModal();
         });
     }
 };
