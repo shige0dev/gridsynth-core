@@ -1,7 +1,7 @@
 // src/dsp/processors/vm.js
 // VMOSC - Volca Modular style Triangle-core Dual Oscillator + Linear/TZFM + Morphing Wavetable
 import { getSR } from './common.js';
-import { evalVmWavetable, evalTriWave } from '../vm-wavetable.js?v=1029';
+import { evalVmWavetable, evalTriWave } from '../vm-wavetable.js?v=1030';
 
 export class VmProcessor extends AudioWorkletProcessor {
     constructor() {
@@ -30,14 +30,7 @@ export class VmProcessor extends AudioWorkletProcessor {
                 this.hasFoldCv = !!d.hasFoldCv;
                 this.hasRatioCv = !!d.hasRatioCv;
                 if (d.freq !== undefined) this.freq = Math.max(10.0, Math.min(8000.0, Number(d.freq) || 220.0));
-                if (d.ratio !== undefined) {
-                    const nextRatio = Math.max(0.25, Math.min(4.0, Number(d.ratio) || 2.0));
-                    if (Math.abs(nextRatio - this.ratio) > 1e-6) {
-                        this.ratio = nextRatio;
-                        this.phaseCar = 0.0;
-                        this.phaseMod = 0.5;
-                    }
-                }
+                if (d.ratio !== undefined) this.ratio = Math.max(0.25, Math.min(4.0, Number(d.ratio) || 2.0));
                 if (d.mod !== undefined) this.mod = Math.max(0.0, Math.min(1.5, Number(d.mod) || 0.0));
                 if (d.fold !== undefined) this.fold = Math.max(0.0, Math.min(1.0, Number(d.fold) || 0.0));
             } else if (d.type === 'RESET') {
@@ -92,9 +85,8 @@ export class VmProcessor extends AudioWorkletProcessor {
             let sumWave = 0.0;
             let lastMod = 0.0;
 
-            // 2x Oversampling for clean Linear FM + phase-locked sync + multi-stage wavefolding
+            // 2x Oversampling for clean Linear FM + soft modulator phase sync + multi-stage wavefolding
             for (let os = 0; os < 2; os++) {
-                const prevMod = this.phaseMod;
                 this.phaseMod += modFreq * dtHalf;
                 this.phaseMod -= Math.floor(this.phaseMod);
 
@@ -109,9 +101,6 @@ export class VmProcessor extends AudioWorkletProcessor {
                     if (ratio >= 1.0) {
                         this.phaseMod = 0.5;
                     }
-                }
-                if (ratio < 1.0 && prevMod < 0.5 && this.phaseMod >= 0.5) {
-                    this.phaseCar = 0.0;
                 }
 
                 const shaped = evalVmWavetable(this.phaseCar, foldGain) * 0.9;
