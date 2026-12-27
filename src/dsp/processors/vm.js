@@ -1,7 +1,7 @@
 // src/dsp/processors/vm.js
-// VMOSC - Volca Modular style Triangle-core Dual Oscillator + Linear/TZFM + Morphing Wavetable
+// vmVCO - Volca Modular style Triangle-core Dual Oscillator + Linear FM + Morphing Wavetable
 import { getSR } from './common.js';
-import { evalVmWavetable, evalTriWave } from '../vm-wavetable.js?v=1038';
+import { evalVmWavetable, evalTriWave } from '../vm-wavetable.js?v=1039';
 
 export class VmProcessor extends AudioWorkletProcessor {
     constructor() {
@@ -82,30 +82,28 @@ export class VmProcessor extends AudioWorkletProcessor {
             repMod = modDepth;
             repFold = foldGain;
 
+            const fmDev = (modDepth * modDepth) * (0.62 * carFreq + 15.0);
+            const modStep = modFreq * dtHalf;
+
             let sumWave = 0.0;
             let lastMod = 0.0;
 
-            // 2x Oversampling for clean Linear FM + soft modulator phase sync + multi-stage wavefolding
+            // 2x Oversampling for clean Linear FM + modulator phase sync + multi-stage wavefolding
             for (let os = 0; os < 2; os++) {
-                this.phaseMod += modFreq * dtHalf;
+                this.phaseMod += modStep;
                 this.phaseMod -= Math.floor(this.phaseMod);
 
                 const modVal = evalTriWave(this.phaseMod) - 0.05;
                 lastMod = modVal;
 
-                // Hybrid pitch-scaled + fixed-Hz linear FM (A-taper: balances A2 ~83Hz and A4 ~288Hz at MOD=1.0)
-                const fmDev = (modDepth * modDepth) * (0.62 * carFreq + 15.0);
                 const instCarFreq = Math.max(0.0, carFreq + fmDev * modVal);
                 this.phaseCar += instCarFreq * dtHalf;
                 if (this.phaseCar >= 1.0) {
                     this.phaseCar -= Math.floor(this.phaseCar);
-                    if (ratio >= 1.0) {
-                        this.phaseMod = 0.25;
-                    }
+                    if (ratio >= 1.0) this.phaseMod = 0.25;
                 }
 
-                const shaped = evalVmWavetable(this.phaseCar, foldGain) * 0.9;
-                sumWave += shaped;
+                sumWave += evalVmWavetable(this.phaseCar, foldGain) * 0.9;
             }
 
             waveOut[i] = sumWave * 0.5;

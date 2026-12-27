@@ -31,6 +31,7 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399', modPhaseOffset = 0.2
     c.beginPath();
 
     const samples = Math.max(64, Math.min(480, W * cycles));
+    const fmDev = (mod * mod) * (0.62 * carFreq + 15.0);
     let pCar = 0.0;
     for (let i = 0; i <= samples; i++) {
         const t = i / samples;
@@ -45,8 +46,7 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399', modPhaseOffset = 0.2
         if (i === 0) c.moveTo(px, py);
         else c.lineTo(px, py);
 
-        // Integrate carrier phase with hybrid pitch-scaled + fixed-Hz linear FM (A-taper)
-        const instCarFreq = Math.max(0.0, carFreq + (mod * mod) * (0.62 * carFreq + 15.0) * modVal);
+        const instCarFreq = Math.max(0.0, carFreq + fmDev * modVal);
         pCar += (cycles * (instCarFreq / carFreq)) / samples;
         pCar -= Math.floor(pCar);
     }
@@ -173,7 +173,7 @@ export const vmVCO = {
             const key = `${Math.round(st.freq)}_${st.fold.toFixed(2)}_${st.ratio.toFixed(2)}_${st.mod.toFixed(2)}`;
             if (gridCvs._lastKey !== key) {
                 gridCvs._lastKey = key;
-                drawVmWaveform(gridCvs, st, '#34d399', 0.0, 1);
+                drawVmWaveform(gridCvs, st, '#34d399', 0.25, 1);
                 const topEl = cell.querySelector(`#vm-grid-top-${m.id}`);
                 if (topEl) topEl.textContent = `F:${Number(st.fold ?? 0).toFixed(2)} R:${Number(st.ratio ?? 2).toFixed(1)}`;
             }
@@ -196,7 +196,7 @@ export const vmVCO = {
     bindEvents: (m, ctx, cb) => {
         const uid = ctx?.id || m?.id || 'vm';
         const modalCvs = document.getElementById(`vm-modal-canvas-${uid}`);
-        let modPhaseOffset = 0.0;
+        let modPhaseOffset = 0.25;
         let lastTime = performance.now();
 
         const getDrawState = () => m._liveState || m;
@@ -204,7 +204,7 @@ export const vmVCO = {
             const st = getDrawState();
             if (modalCvs) drawVmWaveform(modalCvs, st, '#34d399', modPhaseOffset, 3);
             const gridCvs = document.getElementById(`vm-grid-canvas-${m.id}`);
-            if (gridCvs) drawVmWaveform(gridCvs, st, '#34d399', 0.0, 1);
+            if (gridCvs) drawVmWaveform(gridCvs, st, '#34d399', 0.25, 1);
         };
         redraw();
 
