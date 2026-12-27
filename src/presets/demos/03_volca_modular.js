@@ -5,11 +5,11 @@ export const preset03 = {
       "name": "03_VolcaModuler",
       "rowDividers": [
         1,
-        3,
-        5,
-        7,
+        4,
+        6,
         8,
-        10
+        9,
+        11
       ],
       "slots": {
         "0": "DIST4_1",
@@ -18,38 +18,38 @@ export const preset03 = {
         "3": "CLK1",
         "4": "KEY1",
         "5": "SEQ16_1",
-        "8": "VALUE8",
-        "9": "SLIDER1",
-        "10": "VALUE6",
-        "11": "VM1",
-        "14": "SCOPE1",
-        "15": "SCOPE2",
-        "16": "SLIDER2",
-        "17": "VALUE5",
-        "18": "AR1",
-        "19": "SCOPE5",
-        "20": "VALUE4",
-        "21": "VALUE3",
-        "22": "RF1",
-        "23": "SCOPE6",
-        "27": "SCOPE7",
-        "29": "VALUE7",
-        "30": "SUB4",
-        "31": "SCOPE8",
-        "32": "LFO1",
-        "33": "NOISE1",
-        "34": "SH1",
-        "37": "VALUE1",
-        "38": "SUB2",
-        "39": "SCOPE4",
-        "41": "VALUE2",
-        "42": "SUB3",
-        "43": "SCOPE9",
-        "45": "SLIDER4",
-        "46": "REVERB1",
-        "47": "SPK1",
-        "50": "DELAY1",
-        "51": "SCOPE3"
+        "9": "VALUE8",
+        "13": "SLIDER1",
+        "14": "VM1",
+        "15": "SCOPE1",
+        "17": "VALUE6",
+        "19": "SCOPE2",
+        "20": "SLIDER2",
+        "21": "VALUE5",
+        "22": "AR1",
+        "23": "SCOPE5",
+        "24": "VALUE4",
+        "25": "VALUE3",
+        "26": "RF1",
+        "27": "SCOPE6",
+        "31": "SCOPE7",
+        "33": "VALUE7",
+        "34": "SUB4",
+        "35": "SCOPE8",
+        "36": "LFO1",
+        "37": "NOISE1",
+        "38": "SH1",
+        "41": "VALUE1",
+        "42": "SUB2",
+        "43": "SCOPE4",
+        "45": "VALUE2",
+        "46": "SUB3",
+        "47": "SCOPE9",
+        "49": "SLIDER4",
+        "51": "SPK1",
+        "53": "REVERB1",
+        "54": "DELAY1",
+        "55": "SCOPE3"
       },
       "modules": {
         "DIST4_1": {
@@ -75,7 +75,7 @@ export const preset03 = {
         },
         "KEY1": {
           "type": "KEY",
-          "octave": 2,
+          "octave": 3,
           "root": 0,
           "scale": "CHROMATIC",
           "mask": [
@@ -92,9 +92,9 @@ export const preset03 = {
             1,
             1
           ],
-          "lastNote": "A2",
-          "currentMidi": 45,
-          "cv": 1.75,
+          "lastNote": "C3",
+          "currentMidi": 48,
+          "cv": 2,
           "legato": false
         },
         "SEQ16_1": {
@@ -202,7 +202,7 @@ export const preset03 = {
         "VALUE8": {
           "type": "VALUE",
           "label": "RATIO",
-          "val": -1.97,
+          "val": -2,
           "min": -2,
           "max": 2,
           "def": 0,
@@ -224,7 +224,7 @@ export const preset03 = {
         "VALUE6": {
           "type": "VALUE",
           "label": "MOD",
-          "val": 0,
+          "val": 0.42,
           "min": 0,
           "max": 1,
           "def": 0,
@@ -355,12 +355,12 @@ export const preset03 = {
         },
         "LFO1": {
           "type": "LFO",
-          "waveType": "sine",
+          "waveType": "triangle",
           "polarity": "unipolar",
           "syncMode": "free",
           "division": "4/1",
-          "period": 12.157666687493752,
-          "rate": 0.08225262508871639,
+          "period": 16.708979937499997,
+          "rate": 0.059848057974843695,
           "depth": 1,
           "phase": 0,
           "duty": 0.5
@@ -484,7 +484,7 @@ export const preset03 = {
           "type": "DELAY",
           "delayTime": 0.3,
           "feedback": 0.4,
-          "mix": 0.5
+          "mix": 0
         },
         "SCOPE3": {
           "type": "SCOPE",
@@ -495,26 +495,6 @@ export const preset03 = {
         }
       },
       "connections": [
-        {
-          "from": {
-            "moduleId": "REVERB1",
-            "port": "wave_out"
-          },
-          "to": {
-            "moduleId": "SPK1",
-            "port": "wave_in_l"
-          }
-        },
-        {
-          "from": {
-            "moduleId": "REVERB1",
-            "port": "wave_out"
-          },
-          "to": {
-            "moduleId": "SPK1",
-            "port": "wave_in_r"
-          }
-        },
         {
           "from": {
             "moduleId": "SLIDER4",
@@ -677,16 +657,6 @@ export const preset03 = {
         },
         {
           "from": {
-            "moduleId": "KEY1",
-            "port": "cv_out"
-          },
-          "to": {
-            "moduleId": "VM1",
-            "port": "cv_in"
-          }
-        },
-        {
-          "from": {
             "moduleId": "VM1",
             "port": "mod_out"
           },
@@ -817,16 +787,6 @@ export const preset03 = {
         },
         {
           "from": {
-            "moduleId": "SEQ16_1",
-            "port": "cv_out"
-          },
-          "to": {
-            "moduleId": "VM1",
-            "port": "cv_in"
-          }
-        },
-        {
-          "from": {
             "moduleId": "VALUE8",
             "port": "cv_out"
           },
@@ -857,12 +817,62 @@ export const preset03 = {
         },
         {
           "from": {
-            "moduleId": "DIST4_2",
-            "port": "cv_out1"
+            "moduleId": "SEQ16_1",
+            "port": "cv_out"
           },
           "to": {
             "moduleId": "VM1",
             "port": "cv_in"
+          }
+        },
+        {
+          "from": {
+            "moduleId": "REVERB1",
+            "port": "wave_out"
+          },
+          "to": {
+            "moduleId": "DELAY1",
+            "port": "wave_in"
+          }
+        },
+        {
+          "from": {
+            "moduleId": "DELAY1",
+            "port": "wave_out"
+          },
+          "to": {
+            "moduleId": "SPK1",
+            "port": "wave_in_l"
+          }
+        },
+        {
+          "from": {
+            "moduleId": "DELAY1",
+            "port": "wave_out"
+          },
+          "to": {
+            "moduleId": "SPK1",
+            "port": "wave_in_r"
+          }
+        },
+        {
+          "from": {
+            "moduleId": "KEY1",
+            "port": "cv_out"
+          },
+          "to": {
+            "moduleId": "VM1",
+            "port": "cv_in"
+          }
+        },
+        {
+          "from": {
+            "moduleId": "LFO1",
+            "port": "cv_out"
+          },
+          "to": {
+            "moduleId": "VM1",
+            "port": "fold_cv"
           }
         }
       ]
