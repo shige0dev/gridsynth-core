@@ -3,7 +3,7 @@
 import { UIHelpers } from '../../ui/helpers.js';
 import { evalVmWavetable, evalTriWave } from '../../dsp/vm-wavetable.js';
 
-function drawVmWaveform(canvas, m, strokeColor = '#34d399', modPhaseOffset = 0.5, cycles = 1) {
+function drawVmWaveform(canvas, m, strokeColor = '#34d399', modPhaseOffset = 0.25, cycles = 1) {
     if (!canvas) return;
     const c = canvas.getContext('2d');
     if (!c) return;

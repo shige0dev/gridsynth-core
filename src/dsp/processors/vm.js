@@ -1,13 +1,13 @@
 // src/dsp/processors/vm.js
 // VMOSC - Volca Modular style Triangle-core Dual Oscillator + Linear/TZFM + Morphing Wavetable
 import { getSR } from './common.js';
-import { evalVmWavetable, evalTriWave } from '../vm-wavetable.js?v=1030';
+import { evalVmWavetable, evalTriWave } from '../vm-wavetable.js?v=1031';
 
 export class VmProcessor extends AudioWorkletProcessor {
     constructor() {
         super();
         this.phaseCar = 0.0;
-        this.phaseMod = 0.5;
+        this.phaseMod = 0.25;
         this.reportCounter = 0;
         this.lastReported = { freq: -1, ratio: -1, mod: -1, fold: -1 };
 
@@ -35,7 +35,7 @@ export class VmProcessor extends AudioWorkletProcessor {
                 if (d.fold !== undefined) this.fold = Math.max(0.0, Math.min(1.0, Number(d.fold) || 0.0));
             } else if (d.type === 'RESET') {
                 this.phaseCar = 0.0;
-                this.phaseMod = 0.5;
+                this.phaseMod = 0.25;
             }
         };
     }
@@ -99,7 +99,7 @@ export class VmProcessor extends AudioWorkletProcessor {
                 if (this.phaseCar >= 1.0) {
                     this.phaseCar -= Math.floor(this.phaseCar);
                     if (ratio >= 1.0) {
-                        this.phaseMod = 0.5;
+                        this.phaseMod = 0.25;
                     }
                 }
 
