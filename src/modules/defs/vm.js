@@ -101,11 +101,11 @@ const VM_SCHEMA = {
             {
                 key: 'mod',
                 label: 'MOD',
-                min: 0.0, max: 1.0, step: 0.01, default: 0.0,
+                min: 0.0, max: 1.0, step: 0.001, default: 0.0,
                 unit: '',
                 cvPort: 'mod_cv',
                 patchedText: 'CV MOD',
-                format: (v) => Number(v).toFixed(2)
+                format: (v) => Number(v).toFixed(3)
             }
         ];
     }
