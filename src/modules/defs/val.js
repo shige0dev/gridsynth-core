@@ -173,7 +173,7 @@ export const VALUE = {
         VALUE.bindVerticalDrag(
             valBox,
             m,
-            8.0,
+            4.0,
             (e) => (Boolean(ctx?.ui?.isPerformanceMode || window.__GS_APP__?.isPerformanceMode) || Boolean(e.target.closest('.val-center-hit'))) && !e.target.closest('.port'),
             (clamped) => {
                 const valDisp = cell.querySelector('.val-val-disp');
