@@ -109,9 +109,9 @@ function createVmEnvDef({ type, mode, defaultCurve, defaultP1, defaultP2, p1Port
         }),
         ports: () => ({
             in: [
-                { port: p1Port, pin: 2, color: 'bg-yellow-400' },
-                { port: p2Port, pin: 3, color: 'bg-yellow-400' },
-                { port: 'gate_in', pin: 4, color: 'bg-red-500' }
+                { port: p1Port, pin: 3, color: 'bg-yellow-400' },
+                { port: p2Port, pin: 4, color: 'bg-yellow-400' },
+                { port: 'gate_in', pin: 5, color: 'bg-red-500' }
             ],
             out: hasGateOut
                 ? [
