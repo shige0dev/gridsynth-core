@@ -36,7 +36,7 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399', modPhaseOffset = 0.2
         const t = i / samples;
         let pMod = (t * cycles * ratio + modPhaseOffset) % 1.0;
         if (pMod < 0) pMod += 1.0;
-        const modVal = evalTriWave(pMod) - 0.15;
+        const modVal = evalTriWave(pMod) - 0.05;
 
         const yVal = evalVmWavetable(pCar, fold);
 
