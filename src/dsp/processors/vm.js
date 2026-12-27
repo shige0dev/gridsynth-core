@@ -1,7 +1,7 @@
 // src/dsp/processors/vm.js
 // VMOSC - Volca Modular style Triangle-core Dual Oscillator + Linear/TZFM + Morphing Wavetable
 import { getSR } from './common.js';
-import { evalVmWavetable, evalTriWave } from '../vm-wavetable.js?v=1009';
+import { evalVmWavetable, evalTriWave } from '../vm-wavetable.js?v=1010';
 
 export class VmProcessor extends AudioWorkletProcessor {
     constructor() {
@@ -93,8 +93,8 @@ export class VmProcessor extends AudioWorkletProcessor {
                 const modVal = evalTriWave(this.phaseMod);
                 lastMod = modVal;
 
-                // Volca Modular style non-through-zero fixed-Hz linear FM (0..1 scaled to 0..675 Hz, clamped at 0 Hz)
-                const instCarFreq = Math.max(0.0, carFreq + modDepth * 675.0 * modVal);
+                // Deep 1920 Hz linear FM (1.5x of 1280 Hz); clamps negative excursion at -1600 Hz so pitch holds until near max
+                const instCarFreq = Math.max(-1600.0, carFreq + modDepth * 1920.0 * modVal);
                 this.phaseCar += instCarFreq * dtHalf;
                 this.phaseCar -= Math.floor(this.phaseCar);
 
