@@ -1,7 +1,7 @@
 // src/dsp/processors/vm.js
 // VMOSC - Volca Modular style Triangle-core Dual Oscillator + Linear/TZFM + Morphing Wavetable
 import { getSR } from './common.js';
-import { evalVmWavetable, evalTriWave } from '../vm-wavetable.js?v=1035';
+import { evalVmWavetable, evalTriWave } from '../vm-wavetable.js?v=1036';
 
 export class VmProcessor extends AudioWorkletProcessor {
     constructor() {
@@ -30,7 +30,7 @@ export class VmProcessor extends AudioWorkletProcessor {
                 this.hasFoldCv = !!d.hasFoldCv;
                 this.hasRatioCv = !!d.hasRatioCv;
                 if (d.freq !== undefined) this.freq = Math.max(10.0, Math.min(8000.0, Number(d.freq) || 220.0));
-                if (d.ratio !== undefined) this.ratio = Math.max(0.25, Math.min(4.0, Number(d.ratio) || 2.0));
+                if (d.ratio !== undefined) this.ratio = Math.max(1 / 3, Math.min(4.0, Number(d.ratio) || 2.0));
                 if (d.mod !== undefined) this.mod = Math.max(0.0, Math.min(2.0, Number(d.mod) || 0.0));
                 if (d.fold !== undefined) this.fold = Math.max(0.0, Math.min(1.0, Number(d.fold) || 0.0));
             } else if (d.type === 'RESET') {
@@ -64,7 +64,7 @@ export class VmProcessor extends AudioWorkletProcessor {
                 : this.freq;
 
             const ratio = this.hasRatioCv
-                ? Math.max(0.25, Math.min(4.0, Math.pow(2.0, Math.max(-2.0, Math.min(2.0, ratioCvIn ? ratioCvIn[i] : 0.0)))))
+                ? Math.max(1 / 3, Math.min(4.0, Math.pow(2.0, Math.max(-1.585, Math.min(2.0, ratioCvIn ? ratioCvIn[i] : 0.0)))))
                 : this.ratio;
 
             const modFreq = Math.max(0.5, carFreq * ratio);
@@ -90,7 +90,7 @@ export class VmProcessor extends AudioWorkletProcessor {
                 this.phaseMod += modFreq * dtHalf;
                 this.phaseMod -= Math.floor(this.phaseMod);
 
-                const modVal = evalTriWave(this.phaseMod);
+                const modVal = evalTriWave(this.phaseMod) - 0.15;
                 lastMod = modVal;
 
                 // Hybrid pitch-scaled + fixed-Hz linear FM (A-taper: balances A2 ~83Hz and A4 ~288Hz at MOD=1.0)

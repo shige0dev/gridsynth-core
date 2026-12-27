@@ -36,7 +36,7 @@ function drawVmWaveform(canvas, m, strokeColor = '#34d399', modPhaseOffset = 0.2
         const t = i / samples;
         let pMod = (t * cycles * ratio + modPhaseOffset) % 1.0;
         if (pMod < 0) pMod += 1.0;
-        const modVal = evalTriWave(pMod);
+        const modVal = evalTriWave(pMod) - 0.15;
 
         const yVal = evalVmWavetable(pCar, fold);
 
@@ -92,15 +92,15 @@ const VM_SCHEMA = {
             {
                 key: 'ratio',
                 label: 'RATIO',
-                min: -2.0, max: 2.0, step: 0.01, default: 1.0,
+                min: -1.585, max: 2.0, step: 0.005, default: 1.0,
                 unit: '',
                 cvPort: 'ratio_cv',
                 patchedText: 'CV MOD',
-                getVal: (mod) => Math.log2(Math.max(0.25, Math.min(4.0, mod.ratio ?? 2.0))),
-                setVal: (mod, v) => { mod.ratio = Math.pow(2.0, v); },
+                getVal: (mod) => Math.log2(Math.max(1 / 3, Math.min(4.0, mod.ratio ?? 2.0))),
+                setVal: (mod, v) => { mod.ratio = Math.max(1 / 3, Math.min(4.0, Math.pow(2.0, v))); },
                 format: (v) => {
                     const r = Math.pow(2.0, Number(v));
-                    return Math.abs(r - 0.25) < 0.005 ? '/4' : Math.abs(r - 0.5) < 0.005 ? '/2' : `x${r.toFixed(2)}`;
+                    return Math.abs(r - 1 / 3) < 0.01 ? '/3' : Math.abs(r - 0.5) < 0.01 ? '/2' : `x${r.toFixed(2)}`;
                 }
             },
             {
