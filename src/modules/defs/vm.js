@@ -99,9 +99,8 @@ const VM_SCHEMA = {
                 getVal: (mod) => Math.log2(Math.max(0.25, Math.min(4.0, mod.ratio ?? 2.0))),
                 setVal: (mod, v) => { mod.ratio = Math.pow(2.0, v); },
                 format: (v) => {
-                    const exp = Number(v);
-                    const sign = exp > 0.004 ? '+' : '';
-                    return `2^${sign}${exp.toFixed(2)}`;
+                    const r = Math.pow(2.0, Number(v));
+                    return Math.abs(r - 0.25) < 0.005 ? '/4' : Math.abs(r - 0.5) < 0.005 ? '/2' : `x${r.toFixed(2)}`;
                 }
             },
             {
