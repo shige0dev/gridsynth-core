@@ -26,7 +26,8 @@ const QUANTIZE_OPTIONS = [
     { label: '1/16', ticks: 24 },
     { label: '1/32', ticks: 12 },
     { label: '1/8T', ticks: 32 },
-    { label: '1/16T', ticks: 16 }
+    { label: '1/16T', ticks: 16 },
+    { label: '1/32T', ticks: 8 }
 ];
 
 const RATE_OPTIONS = [
