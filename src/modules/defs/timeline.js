@@ -95,6 +95,21 @@ function ensureEventsNormalized(m) {
     m.events.sort((a, b) => a.tick - b.tick);
 }
 
+function pushUndoSnapshot(m) {
+    if (!Array.isArray(m._undoStack)) m._undoStack = [];
+    m._undoStack.push({
+        bars: m.bars || 1,
+        events: (Array.isArray(m.events) ? m.events : []).map(ev => ({
+            _id: ev._id,
+            tick: ev.tick,
+            len: ev.len,
+            midi: ev.midi,
+            val: ev.val !== undefined ? ev.val : 1.0
+        }))
+    });
+    if (m._undoStack.length > 50) m._undoStack.shift();
+}
+
 function buildStatusText(m) {
     const selIds = Array.isArray(m._selIds) ? m._selIds : [];
     const selectedEvents = m.events.filter(ev => selIds.includes(ev._id));
@@ -377,6 +392,7 @@ export const TIMELINE = {
                             </select>
                         </label>
                         <button id="tl-all-${uid}" class="px-1.5 h-5 rounded text-[7.5px] font-mono font-bold border ${m.events.length > 0 && selectedEvents.length === m.events.length ? 'bg-amber-600 text-white border-amber-400' : 'bg-slate-900 hover:bg-slate-800 text-amber-300 border-slate-700'}" title="Select All Notes (Toggle)">ALL</button>
+                        <button id="tl-undo-${uid}" class="px-1.5 h-5 rounded text-[7.5px] font-mono font-bold border ${Array.isArray(m._undoStack) && m._undoStack.length > 0 ? 'bg-slate-900 hover:bg-slate-800 text-cyan-300 border-slate-700' : 'bg-slate-950 text-slate-600 border-slate-800 cursor-not-allowed'}" title="戻る (Undo)" ${Array.isArray(m._undoStack) && m._undoStack.length > 0 ? '' : 'disabled'}>戻る</button>
                     </div>
                 </div>
 
@@ -506,6 +522,7 @@ export const TIMELINE = {
 
         // Row 1 controls
         root.querySelector(`#tl-bars-${uid}`)?.addEventListener('change', (e) => {
+            pushUndoSnapshot(m);
             m.bars = parseInt(e.target.value, 10) || 1;
             refresh();
         });
@@ -527,6 +544,16 @@ export const TIMELINE = {
             }
             ctx?.reRenderModal?.();
         });
+        root.querySelector(`#tl-undo-${uid}`)?.addEventListener('click', () => {
+            if (!Array.isArray(m._undoStack) || m._undoStack.length === 0) return;
+            const snap = m._undoStack.pop();
+            m.bars = snap.bars;
+            m.events = snap.events;
+            const validIds = new Set(m.events.map(ev => ev._id));
+            m._selIds = (Array.isArray(m._selIds) ? m._selIds : []).filter(id => validIds.has(id));
+            ctx?.ui?.showToast?.('1つ戻しました', 700);
+            refresh();
+        });
 
         // Row 4 mode & action buttons
         root.querySelectorAll('.tl-mode-btn').forEach(btn => {
@@ -539,6 +566,7 @@ export const TIMELINE = {
         const transposeSelected = (deltaSemi) => {
             const sel = getSelected();
             if (sel.length === 0) return;
+            pushUndoSnapshot(m);
             sel.forEach(ev => {
                 ev.midi = Math.max(24, Math.min(119, ev.midi + deltaSemi));
                 m._lastMidi = ev.midi;
@@ -698,6 +726,7 @@ export const TIMELINE = {
                 const moved = st.deltaTick !== 0 || st.deltaSemi !== 0;
                 const candidates = evaluateDragValidity(st);
                 if (moved && st.isValid) {
+                    pushUndoSnapshot(m);
                     if (st.dragMode === 'copy') {
                         candidates.forEach(c => {
                             m.events.push({
@@ -735,6 +764,7 @@ export const TIMELINE = {
             const evId = st.evId;
             const cur = Array.isArray(m._selIds) ? m._selIds : [];
             if (cur.includes(evId)) {
+                pushUndoSnapshot(m);
                 const delCount = cur.length;
                 m.events = m.events.filter(ev => !cur.includes(ev._id));
                 m._selIds = [];
@@ -818,6 +848,7 @@ export const TIMELINE = {
                 const baseOct = Math.floor(((m._lastMidi ?? 36) - 24) / 12);
                 const midi = Math.max(24, Math.min(119, 24 + baseOct * 12 + semi));
 
+                pushUndoSnapshot(m);
                 const newEv = {
                     _id: genEventId(),
                     tick,
@@ -878,13 +909,17 @@ export const TIMELINE = {
         // External Jog Dial (horizontal drag - in-place updates so drag never drops)
         const jogEl = root.querySelector(`#tl-jog-${uid}`);
         if (jogEl) {
-            let active = false, lastX = 0, accumPx = 0;
+            let active = false, lastX = 0, accumPx = 0, jogUndoSaved = false;
             const stepPx = 12;
 
             const applyJogSteps = (steps) => {
                 if (steps === 0) return;
                 const sel = getSelected();
                 if (sel.length === 0) return;
+                if (!jogUndoSaved) {
+                    pushUndoSnapshot(m);
+                    jogUndoSaved = true;
+                }
                 const mode = ['pitch', 'len', 'shift', 'value'].includes(m._jogMode) ? m._jogMode : 'pitch';
                 const total = (m.bars || 1) * TICKS_PER_BAR;
 
@@ -933,11 +968,15 @@ export const TIMELINE = {
                 window.removeEventListener('pointerup', onUp);
                 window.removeEventListener('pointercancel', onUp);
                 try { jogEl.releasePointerCapture(e.pointerId); } catch (_) {}
+                if (jogUndoSaved) {
+                    ctx?.reRenderModal?.();
+                }
             };
             jogEl.addEventListener('pointerdown', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
                 active = true;
+                jogUndoSaved = false;
                 lastX = e.clientX;
                 accumPx = 0;
                 try { jogEl.setPointerCapture(e.pointerId); } catch (_) {}
