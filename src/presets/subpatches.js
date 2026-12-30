@@ -1224,5 +1224,72 @@ export const FACTORY_SUBPATCHES = {
                 { from: { moduleId: "VCA1", port: "wave_out" }, to: { moduleId: "SUB_IO1", port: "PIN10_in" } }
             ]
         }
+    },
+    'FACTORY_FM_PLUCK': {
+        id: 'FACTORY_FM_PLUCK',
+        subType: 'FmPluckVoice',
+        format: 'gridsynth-submodule',
+        version: '2.1',
+        name: 'FMPLACK',
+        category: 'Synth Voice',
+        isSystem: true,
+        description: '3-Op FM Marimba/Woody Pluck (FMCORE x11->x4->x1 + Pink Noise Strike + Warm LPF)',
+        manifest: {
+            description: '3オペレータFMマリンバ／木琴プラック（FMCORE 11:4:1 + ピンクノイズ打撃 + LPF）',
+            ports: {
+                cv_in: { pin: 'PIN5', signal: 'cv' },
+                gate_in: { pin: 'PIN4', signal: 'gate' },
+                wave_out: { pin: 'PIN10', signal: 'audio' }
+            }
+        },
+        pageData: {
+            name: 'FMPLACK',
+            slots: {
+                "2": "SUB_IO1",
+                "4": "FMCORE3",
+                "5": "FMCORE2",
+                "6": "FMCORE1",
+                "7": "NOISE1",
+                "8": "ADSR1",
+                "9": "ADSR2",
+                "10": "ADSR3",
+                "12": "VCA2",
+                "13": "VCF1",
+                "14": "VCA1"
+            },
+            modules: {
+                "SUB_IO1": { "type": "SUB_IO", "col": 2, "row": 0 },
+                "FMCORE3": { "type": "FMCORE", "level": 0.9, "ratio": 11.0, "fine": 18, "index": 1.0, "feedback": 0.15, "wave": "sine", "rootMidi": 48, "col": 0, "row": 1 },
+                "FMCORE2": { "type": "FMCORE", "level": 0.9, "ratio": 4.0, "fine": 4, "index": 1.6, "feedback": 0.08, "wave": "sine", "rootMidi": 48, "col": 1, "row": 1 },
+                "FMCORE1": { "type": "FMCORE", "level": 0.9, "ratio": 1.0, "fine": 0, "index": 1.45, "feedback": 0.04, "wave": "sine", "rootMidi": 48, "col": 2, "row": 1 },
+                "NOISE1": { "type": "NOISE", "noiseType": "pink", "tone": 2200, "level": 0.14, "col": 3, "row": 1 },
+                "ADSR1": { "type": "ADSR", "curve": "exp", "attack": 0.001, "decay": 0.02, "sustain": 0.0, "release": 0.015, "col": 0, "row": 2 },
+                "ADSR2": { "type": "ADSR", "curve": "exp", "attack": 0.001, "decay": 0.085, "sustain": 0.0, "release": 0.06, "col": 1, "row": 2 },
+                "ADSR3": { "type": "ADSR", "curve": "exp", "attack": 0.001, "decay": 0.28, "sustain": 0.0, "release": 0.18, "col": 2, "row": 2 },
+                "VCA2": { "type": "VCA", "level": 0.0, "cvDepth": 1.0, "col": 0, "row": 3 },
+                "VCF1": { "type": "VCF", "filterType": "lowpass", "cutoff": 1800, "q": 0.9, "modDepth": 2400, "col": 1, "row": 3 },
+                "VCA1": { "type": "VCA", "level": 0.0, "cvDepth": 1.0, "col": 2, "row": 3 }
+            },
+            connections: [
+                { from: { moduleId: "SUB_IO1", port: "PIN5_out" }, to: { moduleId: "FMCORE3", port: "cv_in" } },
+                { from: { moduleId: "SUB_IO1", port: "PIN5_out" }, to: { moduleId: "FMCORE2", port: "cv_in" } },
+                { from: { moduleId: "SUB_IO1", port: "PIN5_out" }, to: { moduleId: "FMCORE1", port: "cv_in" } },
+                { from: { moduleId: "SUB_IO1", port: "PIN4_out" }, to: { moduleId: "ADSR1", port: "gate_in" } },
+                { from: { moduleId: "SUB_IO1", port: "PIN4_out" }, to: { moduleId: "ADSR2", port: "gate_in" } },
+                { from: { moduleId: "SUB_IO1", port: "PIN4_out" }, to: { moduleId: "ADSR3", port: "gate_in" } },
+                { from: { moduleId: "FMCORE3", port: "wave_out" }, to: { moduleId: "FMCORE2", port: "mod_in" } },
+                { from: { moduleId: "ADSR1", port: "cv_out" }, to: { moduleId: "FMCORE2", port: "index_cv" } },
+                { from: { moduleId: "FMCORE2", port: "wave_out" }, to: { moduleId: "FMCORE1", port: "mod_in" } },
+                { from: { moduleId: "ADSR2", port: "cv_out" }, to: { moduleId: "FMCORE1", port: "index_cv" } },
+                { from: { moduleId: "NOISE1", port: "wave_out" }, to: { moduleId: "VCA2", port: "wave_in" } },
+                { from: { moduleId: "ADSR1", port: "cv_out" }, to: { moduleId: "VCA2", port: "cv_in" } },
+                { from: { moduleId: "FMCORE1", port: "wave_out" }, to: { moduleId: "VCF1", port: "wave_in" } },
+                { from: { moduleId: "VCA2", port: "wave_out" }, to: { moduleId: "VCF1", port: "wave_in" } },
+                { from: { moduleId: "ADSR2", port: "cv_out" }, to: { moduleId: "VCF1", port: "cv_in" } },
+                { from: { moduleId: "VCF1", port: "wave_out" }, to: { moduleId: "VCA1", port: "wave_in" } },
+                { from: { moduleId: "ADSR3", port: "cv_out" }, to: { moduleId: "VCA1", port: "cv_in" } },
+                { from: { moduleId: "VCA1", port: "wave_out" }, to: { moduleId: "SUB_IO1", port: "PIN10_in" } }
+            ]
+        }
     }
 };

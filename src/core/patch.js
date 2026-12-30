@@ -24,6 +24,8 @@ export function resolveSubpatchTemplate(idOrSubType, userSubpatches = null) {
         'acidbass': 'FACTORY_ACID',
         'pluck': 'FACTORY_PLUCK',
         'plucky': 'FACTORY_PLUCK',
+        'fmplack': 'FACTORY_FM_PLUCK',
+        'fmpluck': 'FACTORY_FM_PLUCK',
         'kick': 'FACTORY_KICK',
         'bassdrum': 'FACTORY_KICK',
         'kick2': 'FACTORY_KICK2',
