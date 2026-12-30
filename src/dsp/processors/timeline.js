@@ -18,9 +18,10 @@ export class TimelineProcessor extends AudioWorkletProcessor {
         this.bars = 1;
         this.rate = 1.0;
         this.gateLen = 0.9;
-        this.events = []; // sorted [{ tick, len, midi }]
+        this.events = []; // sorted [{ tick, len, midi, val }]
         this.curTick = 0.0;
         this.lastCv = 1.0; // C2 (MIDI 36)
+        this.lastVal = 1.0;
         this.lastRstHi = false;
         this.eosPulseSamples = 0;
         this.uiCounter = 0;
@@ -38,11 +39,15 @@ export class TimelineProcessor extends AudioWorkletProcessor {
                 const raw = Array.isArray(d.events) ? d.events : [];
                 this.events = raw
                     .filter(ev => ev && Number.isFinite(ev.tick) && Number.isFinite(ev.midi))
-                    .map(ev => ({
-                        tick: ((Math.round(ev.tick) % total) + total) % total,
-                        len: Math.max(1, Math.round(ev.len || 24)),
-                        midi: Math.max(24, Math.min(119, Math.round(ev.midi)))
-                    }))
+                    .map(ev => {
+                        const rawVal = ev.val !== undefined ? Number(ev.val) : 1.0;
+                        return {
+                            tick: ((Math.round(ev.tick) % total) + total) % total,
+                            len: Math.max(1, Math.round(ev.len || 24)),
+                            midi: Math.max(24, Math.min(119, Math.round(ev.midi))),
+                            val: Number.isFinite(rawVal) ? Math.max(0, Math.min(1, rawVal)) : 1.0
+                        };
+                    })
                     .sort((a, b) => a.tick - b.tick);
                 if (this.curTick >= total) this.curTick = this.curTick % total;
             } else if (d.type === 'SET_STATE') {
@@ -81,6 +86,7 @@ export class TimelineProcessor extends AudioWorkletProcessor {
         const cvOut = outputs[0]?.[0];
         const gtOut = outputs[1]?.[0];
         const eosOut = outputs[2]?.[0];
+        const valOut = outputs[3]?.[0];
         if (!cvOut || !gtOut) return true;
 
         const rstIn = inputs[0]?.[0];
@@ -107,6 +113,7 @@ export class TimelineProcessor extends AudioWorkletProcessor {
                 cvOut[i] = this.lastCv;
                 gtOut[i] = 0.0;
                 if (eosOut) eosOut[i] = 0.0;
+                if (valOut) valOut[i] = this.lastVal;
                 continue;
             }
 
@@ -117,6 +124,7 @@ export class TimelineProcessor extends AudioWorkletProcessor {
                 }
                 const ev = this.events[idx];
                 this.lastCv = (ev.midi - 24) / 12.0;
+                this.lastVal = ev.val ?? 1.0;
                 activeMidi = ev.midi;
                 if (this.retrigGapSamples > 0) {
                     this.retrigGapSamples--;
@@ -133,6 +141,7 @@ export class TimelineProcessor extends AudioWorkletProcessor {
             }
             this.lastEventIdx = idx;
             cvOut[i] = this.lastCv;
+            if (valOut) valOut[i] = this.lastVal;
 
             if (eosOut) {
                 if (this.eosPulseSamples > 0) {

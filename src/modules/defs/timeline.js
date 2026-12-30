@@ -88,6 +88,8 @@ function ensureEventsNormalized(m) {
         ev.tick = ((Math.round(ev.tick || 0) % total) + total) % total;
         ev.len = Math.max(6, Math.min(total, Math.round(ev.len || 24)));
         ev.midi = Math.max(24, Math.min(119, Math.round(ev.midi ?? 36)));
+        const rawVal = ev.val !== undefined ? Number(ev.val) : 1.0;
+        ev.val = Number.isFinite(rawVal) ? Math.max(0, Math.min(1, Math.round(rawVal * 100) / 100)) : 1.0;
     });
     m.events.sort((a, b) => a.tick - b.tick);
 }
@@ -102,7 +104,8 @@ function buildStatusText(m) {
         return `SEL:${selectedEvents.length} (${maxEnd - minT}t) · TAP=DEL / DRAG=MOVE`;
     }
     if (primaryEv) {
-        return `${formatBeatPos(primaryEv.tick)} | ${UIHelpers.midiToNoteName(primaryEv.midi)} | ${formatLenLabel(primaryEv.len)} · TAP=DEL`;
+        const v = primaryEv.val !== undefined ? primaryEv.val : 1.0;
+        return `${formatBeatPos(primaryEv.tick)} | ${UIHelpers.midiToNoteName(primaryEv.midi)} | ${formatLenLabel(primaryEv.len)} | VAL:${v.toFixed(2)}`;
     }
     return 'TAP LANE TO ADD · TAP NOTE TO SELECT';
 }
@@ -179,6 +182,8 @@ function buildLaneGridAndNotesHtml(m, uid) {
         const widthPct = Math.max(0.8, Math.min(100 - leftPct, (ev.len / total) * 100));
         const color = getOctColor(ev.midi);
         const isSel = selIds.includes(ev._id);
+        const val = ev.val !== undefined ? Math.max(0, Math.min(1, ev.val)) : 1.0;
+        const fillPct = (val * 100).toFixed(1);
         const selRing = isSel
             ? 'ring-2 ring-amber-300 shadow-[0_0_8px_rgba(251,191,36,0.9)]'
             : 'opacity-90';
@@ -186,8 +191,11 @@ function buildLaneGridAndNotesHtml(m, uid) {
             <div class="tl-note absolute flex items-center cursor-pointer ${isSel ? 'z-20' : 'z-10'}"
                  data-ev-id="${ev._id}"
                  style="left:${leftPct.toFixed(4)}%; width:${widthPct.toFixed(4)}%; top:${topPct.toFixed(3)}%; height:${hPct.toFixed(3)}%; min-width:8px;">
-                <div class="w-full h-[80%] rounded-[2px] ${selRing}"
-                     style="background:${color};"></div>
+                <div class="w-full h-[80%] rounded-[2px] relative overflow-hidden ${selRing}"
+                     style="border:1px solid ${color}; background:rgba(2,6,23,0.65);">
+                    <div class="absolute bottom-0 left-0 right-0 pointer-events-none"
+                         style="height:${fillPct}%; background:${color};"></div>
+                </div>
             </div>`;
     }).join('');
 
@@ -249,7 +257,8 @@ export const TIMELINE = {
         out: [
             { port: 'eos_out', pin: 9, color: 'bg-amber-500', label: 'EOS' },
             { port: 'gate_out', pin: 10, color: 'bg-red-500', label: 'GATE' },
-            { port: 'cv_out', pin: 11, color: 'bg-yellow-400', label: 'CV' }
+            { port: 'cv_out', pin: 11, color: 'bg-yellow-400', label: 'CV' },
+            { port: 'val_out', pin: 12, color: 'bg-emerald-400', label: 'VAL' }
         ]
     }),
     renderPorts: (m, renderP, ports) => UIHelpers.renderChassisPorts(renderP, ports),
@@ -286,16 +295,25 @@ export const TIMELINE = {
             c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke();
         }
 
-        // Draw note events (12-semitone Y height x 8-octave color)
+        // Draw note events (12-semitone Y height x 8-octave color, fill scaled by val)
         const evs = Array.isArray(m.events) ? m.events : [];
         for (let i = 0; i < evs.length; i++) {
             const ev = evs[i];
             const semi = ((ev.midi - 24) % 12 + 12) % 12;
             const y = H - 3 - (semi / 11) * (H - 5);
             const x = (ev.tick / total) * W;
-            const w = Math.max(2, (ev.len / total) * W);
-            c.fillStyle = getOctColor(ev.midi);
-            c.fillRect(x, y, Math.min(w, W - x), 2.5);
+            const w = Math.min(Math.max(2, (ev.len / total) * W), W - x);
+            const val = ev.val !== undefined ? Math.max(0, Math.min(1, ev.val)) : 1.0;
+            const col = getOctColor(ev.midi);
+            const boxH = 2.5;
+            c.strokeStyle = col;
+            c.lineWidth = 0.6;
+            c.strokeRect(x, y, w, boxH);
+            if (val > 0) {
+                const fillH = boxH * val;
+                c.fillStyle = col;
+                c.fillRect(x, y + (boxH - fillH), w, fillH);
+            }
         }
 
         // Playhead
@@ -312,7 +330,7 @@ export const TIMELINE = {
         const bars = m.bars || 1;
         const rate = m.rate ?? 1;
         const qTicks = m.quantize || 24;
-        const jogMode = ['pitch', 'len', 'shift'].includes(m._jogMode) ? m._jogMode : 'pitch';
+        const jogMode = ['pitch', 'len', 'shift', 'value'].includes(m._jogMode) ? m._jogMode : 'pitch';
         const selIds = Array.isArray(m._selIds) ? m._selIds : [];
         const selectedEvents = m.events.filter(ev => selIds.includes(ev._id));
         const hasSel = selectedEvents.length > 0;
@@ -328,7 +346,9 @@ export const TIMELINE = {
             ? '±1 SEMI'
             : jogMode === 'len'
                 ? 'NOTE LEN'
-                : '±1 TICK';
+                : jogMode === 'value'
+                    ? '0.00-1.00'
+                    : '±1 TICK';
 
         return `
             <div id="tl-root-${uid}" class="flex flex-col gap-1.5 p-0.5 select-none touch-none w-full">
@@ -394,7 +414,8 @@ export const TIMELINE = {
                             ${[
                                 { id: 'pitch', label: 'PITCH' },
                                 { id: 'len', label: 'LEN' },
-                                { id: 'shift', label: 'SHIFT' }
+                                { id: 'shift', label: 'SHIFT' },
+                                { id: 'value', label: 'VALUE' }
                             ].map(md => `<button class="tl-mode-btn px-2 h-5 rounded text-[7.5px] font-mono font-bold border ${jogMode === md.id ? 'bg-cyan-600 text-white border-cyan-400' : 'bg-slate-900 text-slate-400 border-slate-700'}" data-mode="${md.id}">${md.label}</button>`).join('')}
                         </div>
                         <div class="flex gap-0.5">
@@ -541,7 +562,8 @@ export const TIMELINE = {
             const candidates = st.items.map(item => ({
                 tick: item.tick + st.deltaTick,
                 len: item.len,
-                midi: Math.max(24, Math.min(119, item.midi + st.deltaSemi))
+                midi: Math.max(24, Math.min(119, item.midi + st.deltaSemi)),
+                val: item.ev.val !== undefined ? item.ev.val : 1.0
             }));
             const ignoreIds = st.dragMode === 'copy'
                 ? new Set()
@@ -681,7 +703,8 @@ export const TIMELINE = {
                                 _id: genEventId(),
                                 tick: c.tick,
                                 len: c.len,
-                                midi: c.midi
+                                midi: c.midi,
+                                val: c.val
                             });
                         });
                         ctx?.ui?.showToast?.(`${st.items.length}個コピーしました`, 900);
@@ -721,7 +744,10 @@ export const TIMELINE = {
 
             m._selIds = [...cur, evId];
             const hit = m.events.find(ev => ev._id === evId);
-            if (hit) m._lastMidi = hit.midi;
+            if (hit) {
+                m._lastMidi = hit.midi;
+                m._lastVal = hit.val !== undefined ? hit.val : 1.0;
+            }
             ctx?.reRenderModal?.();
         };
 
@@ -795,7 +821,8 @@ export const TIMELINE = {
                     _id: genEventId(),
                     tick,
                     len: q,
-                    midi
+                    midi,
+                    val: m._lastVal !== undefined ? m._lastVal : 1.0
                 };
                 m.events.push(newEv);
                 m._lastMidi = midi;
@@ -857,7 +884,7 @@ export const TIMELINE = {
                 if (steps === 0) return;
                 const sel = getSelected();
                 if (sel.length === 0) return;
-                const mode = ['pitch', 'len', 'shift'].includes(m._jogMode) ? m._jogMode : 'pitch';
+                const mode = ['pitch', 'len', 'shift', 'value'].includes(m._jogMode) ? m._jogMode : 'pitch';
                 const total = (m.bars || 1) * TICKS_PER_BAR;
 
                 if (mode === 'pitch') {
@@ -871,6 +898,13 @@ export const TIMELINE = {
                         if (curIdx === -1) curIdx = LEN_PRESETS.length - 1;
                         const nextIdx = Math.max(0, Math.min(LEN_PRESETS.length - 1, curIdx + steps));
                         ev.len = Math.min(total, LEN_PRESETS[nextIdx].ticks);
+                    });
+                } else if (mode === 'value') {
+                    sel.forEach(ev => {
+                        const curV = ev.val !== undefined ? ev.val : 1.0;
+                        const nextV = Math.max(0, Math.min(1, Math.round((curV + steps * 0.05) * 100) / 100));
+                        ev.val = nextV;
+                        m._lastVal = nextV;
                     });
                 } else if (mode === 'shift') {
                     sel.forEach(ev => {

@@ -5,8 +5,8 @@ export const TIMELINE = {
     create: (ctx, d, patch, eng) => {
         const w = new AudioWorkletNode(ctx, 'timeline-processor', {
             numberOfInputs: 1,
-            numberOfOutputs: 3,
-            outputChannelCount: [1, 1, 1],
+            numberOfOutputs: 4,
+            outputChannelCount: [1, 1, 1, 1],
             parameterData: { bpm: eng?.masterBPM || 120 }
         });
 
@@ -16,9 +16,11 @@ export const TIMELINE = {
         const cv = ctx.createGain();
         const gt = ctx.createGain();
         const eos = ctx.createGain();
+        const val = ctx.createGain();
         w.connect(cv, 0, 0);
         w.connect(gt, 1, 0);
         w.connect(eos, 2, 0);
+        w.connect(val, 3, 0);
         AudioHelpers.connectSilentSink(eng, gt, eos);
 
         let latestTick = 0, latestTotal = (d.bars || 1) * 384, latestMidi = -1, latestGate = false;
@@ -32,9 +34,9 @@ export const TIMELINE = {
         };
 
         const inst = {
-            nodes: { w, rstIn, cv, gt, eos },
+            nodes: { w, rstIn, cv, gt, eos, val },
             inputs: { reset_in: rstIn },
-            outputs: { cv_out: cv, gate_out: gt, eos_out: eos },
+            outputs: { cv_out: cv, gate_out: gt, eos_out: eos, val_out: val },
             resetStep: () => {
                 latestTick = 0;
                 latestMidi = -1;
