@@ -1179,9 +1179,9 @@ export const FACTORY_SUBPATCHES = {
         name: 'PLUCK',
         category: 'Synth Voice',
         isSystem: true,
-        description: 'Snappy Plucky Synth Voice (3-Voice Detuned Saw + Warm VCF + Exponential Filter/Amp ADSR)',
+        description: 'Woody Marimba/Xylophone Pluck (Triangle vmVCO + 35ms Mallet Fold/Filter Transient + Exp Decay)',
         manifest: {
-            description: '抜けの良いプラッキーサウンド（3chデチューンSaw + VCF + 指数カーブADSR×2）',
+            description: '木琴・マリンバ風のウッディなプラック（Triangle主体 + 短時間マレット倍音アタック）',
             ports: {
                 cv_in: { pin: 'PIN5', signal: 'cv' },
                 gate_in: { pin: 'PIN4', signal: 'gate' },
@@ -1192,7 +1192,7 @@ export const FACTORY_SUBPATCHES = {
             name: 'PLUCK',
             slots: {
                 "2": "SUB_IO1",
-                "5": "VCO1",
+                "5": "VM1",
                 "6": "VCF1",
                 "7": "VCA1",
                 "9": "ADSR1",
@@ -1200,19 +1200,18 @@ export const FACTORY_SUBPATCHES = {
             },
             modules: {
                 "SUB_IO1": { "type": "SUB_IO", "col": 2, "row": 0 },
-                "VCO1": { "type": "VCO", "channels": 3, "freq1": 130.81, "freq2": 131.45, "freq3": 130.18, "wave": "sawtooth", "col": 1, "row": 1 },
-                "VCF1": { "type": "VCF", "filterType": "lowpass", "cutoff": 280, "q": 1.6, "modDepth": 5200, "col": 2, "row": 1 },
+                "VM1": { "type": "vmVCO", "quantize": true, "freq": 220, "fold": 0.0, "ratio": 4.0, "mod": 0.0, "col": 1, "row": 1 },
+                "VCF1": { "type": "VCF", "filterType": "lowpass", "cutoff": 650, "q": 1.2, "modDepth": 2600, "col": 2, "row": 1 },
                 "VCA1": { "type": "VCA", "level": 0.0, "cvDepth": 1.0, "col": 3, "row": 1 },
-                "ADSR1": { "type": "ADSR", "curve": "exp", "attack": 0.001, "decay": 0.19, "sustain": 0.0, "release": 0.15, "col": 1, "row": 2 },
-                "ADSR2": { "type": "ADSR", "curve": "exp", "attack": 0.001, "decay": 0.36, "sustain": 0.02, "release": 0.28, "col": 2, "row": 2 }
+                "ADSR1": { "type": "ADSR", "curve": "exp", "attack": 0.001, "decay": 0.035, "sustain": 0.0, "release": 0.03, "col": 1, "row": 2 },
+                "ADSR2": { "type": "ADSR", "curve": "exp", "attack": 0.001, "decay": 0.24, "sustain": 0.0, "release": 0.18, "col": 2, "row": 2 }
             },
             connections: [
-                { from: { moduleId: "SUB_IO1", port: "PIN5_out" }, to: { moduleId: "VCO1", port: "cv_in" } },
-                { from: { moduleId: "SUB_IO1", port: "PIN5_out" }, to: { moduleId: "VCO1", port: "cv_in2" } },
-                { from: { moduleId: "SUB_IO1", port: "PIN5_out" }, to: { moduleId: "VCO1", port: "cv_in3" } },
+                { from: { moduleId: "SUB_IO1", port: "PIN5_out" }, to: { moduleId: "VM1", port: "cv_in" } },
                 { from: { moduleId: "SUB_IO1", port: "PIN4_out" }, to: { moduleId: "ADSR1", port: "gate_in" } },
                 { from: { moduleId: "SUB_IO1", port: "PIN4_out" }, to: { moduleId: "ADSR2", port: "gate_in" } },
-                { from: { moduleId: "VCO1", port: "wave_out" }, to: { moduleId: "VCF1", port: "wave_in" } },
+                { from: { moduleId: "ADSR1", port: "cv_out" }, to: { moduleId: "VM1", port: "fold_cv" } },
+                { from: { moduleId: "VM1", port: "wave_out" }, to: { moduleId: "VCF1", port: "wave_in" } },
                 { from: { moduleId: "ADSR1", port: "cv_out" }, to: { moduleId: "VCF1", port: "cv_in" } },
                 { from: { moduleId: "VCF1", port: "wave_out" }, to: { moduleId: "VCA1", port: "wave_in" } },
                 { from: { moduleId: "ADSR2", port: "cv_out" }, to: { moduleId: "VCA1", port: "cv_in" } },
