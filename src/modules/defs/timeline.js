@@ -258,7 +258,7 @@ export const TIMELINE = {
             { port: 'eos_out', pin: 9, color: 'bg-amber-500', label: 'EOS' },
             { port: 'gate_out', pin: 10, color: 'bg-red-500', label: 'GATE' },
             { port: 'cv_out', pin: 11, color: 'bg-yellow-400', label: 'CV' },
-            { port: 'val_out', pin: 12, color: 'bg-emerald-400', label: 'VAL' }
+            { port: 'cv2_out', pin: 12, color: 'bg-yellow-400', label: 'CV2' }
         ]
     }),
     renderPorts: (m, renderP, ports) => UIHelpers.renderChassisPorts(renderP, ports),

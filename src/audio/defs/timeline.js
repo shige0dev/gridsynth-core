@@ -16,11 +16,11 @@ export const TIMELINE = {
         const cv = ctx.createGain();
         const gt = ctx.createGain();
         const eos = ctx.createGain();
-        const val = ctx.createGain();
+        const cv2 = ctx.createGain();
         w.connect(cv, 0, 0);
         w.connect(gt, 1, 0);
         w.connect(eos, 2, 0);
-        w.connect(val, 3, 0);
+        w.connect(cv2, 3, 0);
         AudioHelpers.connectSilentSink(eng, gt, eos);
 
         let latestTick = 0, latestTotal = (d.bars || 1) * 384, latestMidi = -1, latestGate = false;
@@ -34,9 +34,9 @@ export const TIMELINE = {
         };
 
         const inst = {
-            nodes: { w, rstIn, cv, gt, eos, val },
+            nodes: { w, rstIn, cv, gt, eos, cv2 },
             inputs: { reset_in: rstIn },
-            outputs: { cv_out: cv, gate_out: gt, eos_out: eos, val_out: val },
+            outputs: { cv_out: cv, gate_out: gt, eos_out: eos, cv2_out: cv2 },
             resetStep: () => {
                 latestTick = 0;
                 latestMidi = -1;
