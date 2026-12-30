@@ -1170,5 +1170,53 @@ export const FACTORY_SUBPATCHES = {
                 { from: { moduleId: "VCA1", port: "wave_out" }, to: { moduleId: "SUB_IO1", port: "PIN10_in" } }
             ]
         }
+    },
+    'FACTORY_PLUCK': {
+        id: 'FACTORY_PLUCK',
+        subType: 'PluckVoice',
+        format: 'gridsynth-submodule',
+        version: '2.1',
+        name: 'PLUCK',
+        category: 'Synth Voice',
+        isSystem: true,
+        description: 'Snappy Plucky Synth Voice (Dual Saw + Lowpass VCF + Separate Filter/Amp ADSR)',
+        manifest: {
+            description: '抜けの良いプラッキーサウンド（デチューンVCO + VCF + Filter/Amp個別ADSR）',
+            ports: {
+                cv_in: { pin: 'PIN5', signal: 'cv' },
+                gate_in: { pin: 'PIN4', signal: 'gate' },
+                wave_out: { pin: 'PIN10', signal: 'audio' }
+            }
+        },
+        pageData: {
+            name: 'PLUCK',
+            slots: {
+                "2": "SUB_IO1",
+                "5": "VCO1",
+                "6": "VCF1",
+                "7": "VCA1",
+                "9": "ADSR1",
+                "10": "ADSR2"
+            },
+            modules: {
+                "SUB_IO1": { "type": "SUB_IO", "col": 2, "row": 0 },
+                "VCO1": { "type": "VCO", "channels": 2, "freq1": 130.81, "freq2": 131.35, "wave": "sawtooth", "col": 1, "row": 1 },
+                "VCF1": { "type": "VCF", "filterType": "lowpass", "cutoff": 220, "q": 3.2, "modDepth": 3600, "col": 2, "row": 1 },
+                "VCA1": { "type": "VCA", "level": 0.0, "cvDepth": 1.0, "col": 3, "row": 1 },
+                "ADSR1": { "type": "ADSR", "attack": 0.002, "decay": 0.14, "sustain": 0.0, "release": 0.12, "col": 1, "row": 2 },
+                "ADSR2": { "type": "ADSR", "attack": 0.002, "decay": 0.28, "sustain": 0.04, "release": 0.22, "col": 2, "row": 2 }
+            },
+            connections: [
+                { from: { moduleId: "SUB_IO1", port: "PIN5_out" }, to: { moduleId: "VCO1", port: "cv_in" } },
+                { from: { moduleId: "SUB_IO1", port: "PIN5_out" }, to: { moduleId: "VCO1", port: "cv_in2" } },
+                { from: { moduleId: "SUB_IO1", port: "PIN4_out" }, to: { moduleId: "ADSR1", port: "gate_in" } },
+                { from: { moduleId: "SUB_IO1", port: "PIN4_out" }, to: { moduleId: "ADSR2", port: "gate_in" } },
+                { from: { moduleId: "VCO1", port: "wave_out" }, to: { moduleId: "VCF1", port: "wave_in" } },
+                { from: { moduleId: "ADSR1", port: "cv_out" }, to: { moduleId: "VCF1", port: "cv_in" } },
+                { from: { moduleId: "VCF1", port: "wave_out" }, to: { moduleId: "VCA1", port: "wave_in" } },
+                { from: { moduleId: "ADSR2", port: "cv_out" }, to: { moduleId: "VCA1", port: "cv_in" } },
+                { from: { moduleId: "VCA1", port: "wave_out" }, to: { moduleId: "SUB_IO1", port: "PIN10_in" } }
+            ]
+        }
     }
 };

@@ -22,6 +22,8 @@ export function resolveSubpatchTemplate(idOrSubType, userSubpatches = null) {
         'spacefxvoice': 'FACTORY_SPACE_FX',
         'spacefx': 'FACTORY_SPACE_FX',
         'acidbass': 'FACTORY_ACID',
+        'pluck': 'FACTORY_PLUCK',
+        'plucky': 'FACTORY_PLUCK',
         'kick': 'FACTORY_KICK',
         'bassdrum': 'FACTORY_KICK',
         'kick2': 'FACTORY_KICK2',
